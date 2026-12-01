@@ -25,15 +25,11 @@ export default defineConfig([
   eslintConfigPrettier,
   globalIgnores([
     '.next/**',
-    '.open-next/**',
-    '.wrangler/**',
     'out/**',
     'build/**',
     'next-env.d.ts',
-    'cloudflare-env.d.ts',
     'src/payload-types.ts',
     'src/app/(payload)/admin/importMap.js',
     'src/migrations/**',
-    'cloudflare/stubs/**',
   ]),
 ])

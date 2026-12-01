@@ -13,33 +13,38 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# Coolify passes variables marked "Available at Buildtime" as build args.
+# ARG values are visible to the RUN steps below and are not kept in the
+# runner image. The build runs migrations and prerenders ISR pages, so it
+# needs the database, Payload, auth and storage settings, not just the
+# migration URL.
+ARG DATABASE_URL
 ARG DATABASE_DIRECT_URL
+ARG PAYLOAD_SECRET
+ARG BETTER_AUTH_SECRET
 ARG SENTRY_AUTH_TOKEN
-ENV DATABASE_DIRECT_URL=${DATABASE_DIRECT_URL}
-ENV SENTRY_AUTH_TOKEN=${SENTRY_AUTH_TOKEN}
+ARG S3_ENDPOINT
+ARG S3_BUCKET
+ARG S3_ACCESS_KEY_ID
+ARG S3_SECRET_ACCESS_KEY
+ARG S3_REGION=auto
+ARG MEDIA_URL
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 
-# Source maps are uploaded by withSentryConfig during `pnpm build`. Refuse to
-# create a production image that cannot authenticate that upload.
-RUN test -n "${SENTRY_AUTH_TOKEN}"
+RUN test -n "${DATABASE_URL}" \
+  && test -n "${DATABASE_DIRECT_URL}" \
+  && test -n "${PAYLOAD_SECRET}" \
+  && test -n "${BETTER_AUTH_SECRET}"
 
-# Analytics only. NEXT_PUBLIC_* is inlined into the bundle by `next build`
-# below, not read at runtime — passing these at `docker run` is too late. A
-# missing one does not fail the build; it ships as undefined and the feature
-# silently does nothing, which is how analytics can look wired up and capture
-# zero.
-#
-# Every ARG here has a default, and that is load-bearing rather than tidiness.
-# `ARG FOO` with no default followed by `ENV FOO=${FOO}` does not leave FOO
-# unset — it sets it to the empty string, and an empty-but-present key still
-# counts as "defined at build time" to Next, so it gets inlined as empty and
-# `docker run --env-file` can never supply it afterwards. Defaults mean an
-# omitted --build-arg reproduces the previous behaviour instead of blanking it.
-#
-# NEXT_PUBLIC_SITE_URL is deliberately NOT listed. It has no ARG, so it stays
-# absent at build time and therefore stays a real runtime lookup in the server
-# bundle — which is how --env-file supplies it today. Adding it here would
-# freeze it at build and break every non-production deployment.
+# Source maps are uploaded by withSentryConfig during `pnpm build`. Coolify
+# supplies SENTRY_AUTH_TOKEN from Infisical; local builds may omit it.
+RUN if [ -z "${SENTRY_AUTH_TOKEN}" ]; then \
+      echo "WARNING: SENTRY_AUTH_TOKEN is empty; source maps will not upload"; \
+    fi
+
+# NEXT_PUBLIC_SITE_URL is deliberately NOT a build arg. Next inlines
+# NEXT_PUBLIC_* at build time, so leaving it out keeps it a runtime lookup on
+# the server that Coolify / `--env-file` supplies.
 RUN pnpm generate:importmap
 RUN pnpm payload:migrate -- --force-accept-warning
 RUN node scripts/migrate.mjs

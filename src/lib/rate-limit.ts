@@ -1,7 +1,7 @@
 /**
  * In-memory sliding window rate limiter.
- * Works per-isolate — suitable for a single Node process or a Workers isolate.
- * For a globally consistent limit, replace with a KV / Durable Object store.
+ * Suitable for a single Node process. For a globally consistent limit,
+ * replace with a shared store.
  */
 
 import { NextResponse, type NextRequest } from 'next/server'

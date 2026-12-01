@@ -1,6 +1,5 @@
 import type { CollectionConfig } from 'payload'
 import { isAuthenticated, isAdminOrEditor } from '../access/roles'
-import { isCloudflareWorkers } from '@/lib/runtime'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -15,8 +14,6 @@ export const Media: CollectionConfig = {
     delete: isAdminOrEditor,
   },
   upload: {
-    // Workers cannot use undici’s SSRF-safe fetch. Keep it on Node/Docker.
-    skipSafeFetch: isCloudflareWorkers(),
     mimeTypes: [
       'image/png',
       'image/jpeg',

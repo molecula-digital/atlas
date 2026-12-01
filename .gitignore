@@ -27,9 +27,6 @@ pnpm-debug.log*
 *.swp
 *.swo
 
-# Payload generated types (importMap.js is committed so Cloudflare webpack
-# can resolve it on a clean clone even if generate:importmap is skipped).
-
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
@@ -37,16 +34,6 @@ next-env.d.ts
 # Vercel
 .vercel
 .superpowers/
-
-# Cloudflare Workers / OpenNext
-.open-next
-.wrangler
-# Sidecar copies of sharp while the Workers build stubs native binaries
-**/*.workers-stub-orig
-**/*.workers-socket-orig
-.dev.vars
-.dev.vars.*
-!.dev.vars.example
 
 # Wallet certificates
 certs/

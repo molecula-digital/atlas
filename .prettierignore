@@ -1,7 +1,5 @@
 .agents/
 .next/
-.open-next/
-.wrangler/
 build/
 coverage/
 docs/
@@ -13,5 +11,3 @@ public/
 src/migrations/
 src/payload-types.ts
 src/app/(payload)/admin/importMap.js
-wrangler.jsonc
-cloudflare-env.d.ts
