@@ -16,7 +16,7 @@ export default function SignInPage() {
         <LogIn className="h-5 w-5 text-accent" />
       </div>
 
-      <h1 className="font-sans text-xl font-bold uppercase tracking-tight text-primary">
+      <h1 className="font-display text-xl font-bold uppercase tracking-tight text-primary">
         Iniciar sesion
       </h1>
       <p className="mt-2 text-xs leading-relaxed text-muted">

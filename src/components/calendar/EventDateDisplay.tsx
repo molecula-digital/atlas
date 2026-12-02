@@ -29,7 +29,7 @@ export function EventDateDisplay({
   return (
     <div className={cn('flex items-center gap-3', className)}>
       <div
-        className="flex size-10 shrink-0 flex-col items-center justify-center rounded-xl border border-border bg-elevated"
+        className="flex size-10 shrink-0 flex-col items-center justify-center rounded-md border border-border bg-elevated"
         aria-hidden
       >
         <span className="text-[9px] font-mono font-semibold uppercase leading-none text-muted">

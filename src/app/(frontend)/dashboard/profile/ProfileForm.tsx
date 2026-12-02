@@ -51,11 +51,13 @@ function FormSection({
   return (
     <section className="space-y-4">
       <div className="flex items-start gap-2.5">
-        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-elevated">
+        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-elevated">
           <Icon className="h-3.5 w-3.5 text-accent" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-primary">{title}</h2>
+          <h2 className="font-sans text-sm font-semibold text-primary">
+            {title}
+          </h2>
           {description && (
             <p className="mt-0.5 text-xs text-muted font-mono leading-relaxed">
               {description}
@@ -114,7 +116,7 @@ export function ProfileForm() {
         {[1, 2, 3].map((section) => (
           <div key={section} className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-lg bg-elevated animate-pulse" />
+              <div className="h-8 w-8 rounded-md bg-elevated animate-pulse" />
               <div className="space-y-1.5 flex-1">
                 <div className="h-4 w-32 bg-elevated rounded animate-pulse" />
                 <div className="h-3 w-48 bg-elevated rounded animate-pulse" />
@@ -457,11 +459,13 @@ export function ProfileForm() {
 
       <div className="border-t border-border pt-8">
         <div className="flex items-start gap-2.5 mb-4">
-          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-elevated">
+          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-elevated">
             <AtSign className="h-3.5 w-3.5 text-accent" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-primary">Cuenta</h2>
+            <h2 className="font-sans text-sm font-semibold text-primary">
+              Cuenta
+            </h2>
             <p className="mt-0.5 text-xs text-muted font-mono">
               Sesión iniciada con Google
               {session?.user?.email ? ` (${session.user.email})` : ''}.

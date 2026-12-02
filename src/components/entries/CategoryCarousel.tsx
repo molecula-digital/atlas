@@ -55,7 +55,7 @@ export default function CategoryCarousel({
                 className="group block bg-card border border-border rounded-lg p-5 hover:border-accent/50 transition-all duration-300 h-full"
               >
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
+                  <div className="w-10 h-10 rounded-md bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
                     {Icon && <Icon className="w-5 h-5 text-accent" />}
                   </div>
                   <span className="text-2xl font-mono font-bold text-primary">

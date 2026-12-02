@@ -288,7 +288,7 @@ export default function DirectoryFilter({
       />
 
       {/* Heading */}
-      <h1 className="terminal-title text-3xl md:text-4xl font-sans font-bold text-primary">
+      <h1 className="terminal-title text-3xl md:text-4xl font-display font-bold text-primary">
         {heading}
       </h1>
       <p className="mt-2 text-secondary mb-6">

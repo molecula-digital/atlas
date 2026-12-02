@@ -59,6 +59,7 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { LivePreviewRefresh } from '@/components/payload/LivePreviewRefresh'
 import { EntryLogoLightbox } from '@/components/entries/EntryLogoLightbox'
 import { safeStaticParams } from '@/lib/static-params'
+import { Reveal, Stagger, StaggerItem } from '@/components/motion/Reveal'
 
 export const revalidate = 3600
 
@@ -429,222 +430,237 @@ export default async function EntryDetailPage({
           className={`space-y-8${!isCompactLayout ? ' max-w-3xl mx-auto lg:mx-0 lg:max-w-none' : ''}`}
         >
           {/* Cover image — logo+blur fallback matches EntryCard when no cover. */}
-          <div className="relative">
-            <div className="group relative aspect-video rounded-lg overflow-hidden bg-elevated">
-              {coverUrl ? (
-                <Image
-                  src={coverUrl}
-                  alt={entry.name as string}
-                  fill
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
-                  sizes="(max-width: 768px) 100vw, 1200px"
-                  priority
-                />
-              ) : logoUrl ? (
-                <div className="relative flex h-full items-center justify-center overflow-hidden p-8 sm:p-12">
-                  {/* Same optimized variant as the crisp logo — blur hides the low res */}
+          <Reveal>
+            <div className="relative">
+              <div className="group relative aspect-video rounded-lg overflow-hidden bg-elevated">
+                {coverUrl ? (
                   <Image
-                    src={logoUrl}
-                    alt=""
-                    aria-hidden="true"
-                    width={160}
-                    height={160}
-                    className="absolute inset-0 h-full w-full scale-150 object-cover opacity-70 blur-2xl saturate-150"
+                    src={coverUrl}
+                    alt={entry.name as string}
+                    fill
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                    sizes="(max-width: 768px) 100vw, 1200px"
                     priority
                   />
-                  <div className="absolute inset-0 bg-gradient-to-br from-card/20 via-transparent to-card/60" />
-                  <div className="relative z-10">
-                    <EntryLogoLightbox
+                ) : logoUrl ? (
+                  <div className="relative flex h-full items-center justify-center overflow-hidden p-8 sm:p-12">
+                    {/* Same optimized variant as the crisp logo — blur hides the low res */}
+                    <Image
                       src={logoUrl}
-                      alt={`${entry.name as string} logo`}
+                      alt=""
+                      aria-hidden="true"
                       width={160}
                       height={160}
-                      className="max-h-32 w-auto object-contain drop-shadow-md sm:max-h-40"
+                      className="absolute inset-0 h-full w-full scale-150 object-cover opacity-70 blur-2xl saturate-150"
+                      priority
                     />
+                    <div className="absolute inset-0 bg-gradient-to-br from-card/20 via-transparent to-card/60" />
+                    <div className="relative z-10">
+                      <EntryLogoLightbox
+                        src={logoUrl}
+                        alt={`${entry.name as string} logo`}
+                        width={160}
+                        height={160}
+                        className="max-h-32 w-auto object-contain drop-shadow-md sm:max-h-40"
+                      />
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="flex h-full items-center justify-center bg-gradient-to-br from-accent/25 via-elevated to-card text-6xl font-mono font-bold text-accent sm:text-7xl">
-                  {(entry.name as string).charAt(0)}
+                ) : (
+                  <div className="flex h-full items-center justify-center bg-gradient-to-br from-accent/25 via-elevated to-card text-6xl font-mono font-bold text-accent sm:text-7xl">
+                    {(entry.name as string).charAt(0)}
+                  </div>
+                )}
+              </div>
+              {/* Logo overlapping cover at bottom-left */}
+              {coverUrl && logoUrl && (
+                <div className="absolute -bottom-7 left-5">
+                  <EntryLogoLightbox
+                    src={logoUrl}
+                    alt={`${entry.name as string} logo`}
+                    width={56}
+                    height={56}
+                    className="object-contain rounded-xl border-4 border-card bg-card shadow-lg"
+                  />
                 </div>
               )}
             </div>
-            {/* Logo overlapping cover at bottom-left */}
-            {coverUrl && logoUrl && (
-              <div className="absolute -bottom-7 left-5">
-                <EntryLogoLightbox
-                  src={logoUrl}
-                  alt={`${entry.name as string} logo`}
-                  width={56}
-                  height={56}
-                  className="object-contain rounded-xl border-4 border-card bg-card shadow-lg"
-                />
-              </div>
-            )}
-          </div>
+          </Reveal>
 
           {/* Header */}
-          <div className={coverUrl && logoUrl ? 'space-y-4 pt-4' : 'space-y-4'}>
-            <div className="flex items-center gap-3">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <EntryBadge entryType={entry.entryType as AtlasEntryType} />
-                  {entry.verified && (
-                    <span className="inline-flex items-center gap-1 text-xs font-mono text-accent">
-                      <BadgeCheck className="w-3 h-3" />
-                      Verificado
-                    </span>
-                  )}
-                </div>
-                <h1 className="terminal-title text-2xl md:text-3xl font-sans font-bold text-primary">
-                  {entry.name as string}
-                </h1>
-              </div>
-            </div>
-
-            {entry.tagline && (
-              <p className="text-lg text-secondary">
-                {entry.tagline as string}
-              </p>
-            )}
-
-            {/* Action buttons */}
-            <div className="flex flex-wrap gap-3">
-              {entry.website && (
-                <ExternalLink
-                  href={track(entry.website as string)!}
-                  className={buttonVariants({
-                    variant: 'accent-filled',
-                    size: 'md',
-                  })}
-                >
-                  Visitar sitio
-                  <ExternalLinkIcon className="w-4 h-4" />
-                </ExternalLink>
-              )}
-              {/* Hiring badge */}
-              {startupLike && entry.hiringUrl && (
-                <ExternalLink
-                  href={entry.hiringUrl as string}
-                  className="inline-flex items-center gap-2 px-4 py-2 border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-mono font-semibold text-sm rounded-lg hover:bg-emerald-500/20 transition-colors"
-                >
-                  <Briefcase className="w-4 h-4" />
-                  Contratando
-                </ExternalLink>
-              )}
-              {/* Available for hire badge */}
-              {entry.availableForHire && (
-                <span className="inline-flex items-center gap-2 px-4 py-2 border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-mono font-semibold text-sm rounded-lg">
-                  <UserCheck className="w-4 h-4" />
-                  Disponible
-                </span>
-              )}
-              {/* Available for mentoring badge */}
-              {entry.availableForMentoring && (
-                <span className="inline-flex items-center gap-2 px-4 py-2 border border-blue-500/30 bg-blue-500/10 text-blue-400 font-mono font-semibold text-sm rounded-lg">
-                  <GraduationCap className="w-4 h-4" />
-                  Mentoria
-                </span>
-              )}
-              <ShareButton
-                title={`${entry.name as string} | Tech Atlas`}
-                url={pageUrl}
-                contentType="entry"
-                contentId={entry.slug as string}
-              />
-            </div>
-
-            {/* Compact layout: inline details strip */}
-            {isCompactLayout && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-secondary">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-accent" />
-                  {entry.city === 'global'
-                    ? 'Global'
-                    : getCityName(entry.city as string)}
-                  {entry.state ? `, ${entry.state as string}` : ''}
-                </span>
-                {details
-                  .filter((d) => d.label !== 'Categoria')
-                  .map((detail) => (
-                    <span
-                      key={detail.label}
-                      className="inline-flex items-center gap-1.5"
-                    >
-                      <detail.Icon className="w-3.5 h-3.5 text-accent" />
-                      {detail.label}:{' '}
-                      <span className="font-mono text-primary">
-                        {detail.value}
+          <Reveal delay={0.04}>
+            <div
+              className={coverUrl && logoUrl ? 'space-y-4 pt-4' : 'space-y-4'}
+            >
+              <div className="flex items-center gap-3">
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <EntryBadge entryType={entry.entryType as AtlasEntryType} />
+                    {entry.verified && (
+                      <span className="inline-flex items-center gap-1 text-xs font-mono text-accent">
+                        <BadgeCheck className="w-3 h-3" />
+                        Verificado
                       </span>
-                    </span>
-                  ))}
-                {links.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-secondary hover:text-accent transition-colors"
-                  >
-                    <SocialLinkIcon icon={link.icon} className="w-3.5 h-3.5" />
-                    {link.label}
-                  </a>
-                ))}
+                    )}
+                  </div>
+                  <h1 className="terminal-title text-2xl md:text-3xl font-display font-bold text-primary">
+                    {entry.name as string}
+                  </h1>
+                </div>
               </div>
-            )}
-          </div>
+
+              {entry.tagline && (
+                <p className="text-lg text-secondary">
+                  {entry.tagline as string}
+                </p>
+              )}
+
+              {/* Action buttons */}
+              <div className="flex flex-wrap gap-3">
+                {entry.website && (
+                  <ExternalLink
+                    href={track(entry.website as string)!}
+                    className={buttonVariants({
+                      variant: 'accent-filled',
+                      size: 'md',
+                    })}
+                  >
+                    Visitar sitio
+                    <ExternalLinkIcon className="w-4 h-4" />
+                  </ExternalLink>
+                )}
+                {/* Hiring badge */}
+                {startupLike && entry.hiringUrl && (
+                  <ExternalLink
+                    href={entry.hiringUrl as string}
+                    className="inline-flex items-center gap-2 px-4 py-2 border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-mono font-semibold text-sm rounded-lg hover:bg-emerald-500/20 transition-colors"
+                  >
+                    <Briefcase className="w-4 h-4" />
+                    Contratando
+                  </ExternalLink>
+                )}
+                {/* Available for hire badge */}
+                {entry.availableForHire && (
+                  <span className="inline-flex items-center gap-2 px-4 py-2 border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 font-mono font-semibold text-sm rounded-lg">
+                    <UserCheck className="w-4 h-4" />
+                    Disponible
+                  </span>
+                )}
+                {/* Available for mentoring badge */}
+                {entry.availableForMentoring && (
+                  <span className="inline-flex items-center gap-2 px-4 py-2 border border-blue-500/30 bg-blue-500/10 text-blue-400 font-mono font-semibold text-sm rounded-lg">
+                    <GraduationCap className="w-4 h-4" />
+                    Mentoria
+                  </span>
+                )}
+                <ShareButton
+                  title={`${entry.name as string} | Tech Atlas`}
+                  url={pageUrl}
+                  contentType="entry"
+                  contentId={entry.slug as string}
+                />
+              </div>
+
+              {/* Compact layout: inline details strip */}
+              {isCompactLayout && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-secondary">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-accent" />
+                    {entry.city === 'global'
+                      ? 'Global'
+                      : getCityName(entry.city as string)}
+                    {entry.state ? `, ${entry.state as string}` : ''}
+                  </span>
+                  {details
+                    .filter((d) => d.label !== 'Categoria')
+                    .map((detail) => (
+                      <span
+                        key={detail.label}
+                        className="inline-flex items-center gap-1.5"
+                      >
+                        <detail.Icon className="w-3.5 h-3.5 text-accent" />
+                        {detail.label}:{' '}
+                        <span className="font-mono text-primary">
+                          {detail.value}
+                        </span>
+                      </span>
+                    ))}
+                  {links.map((link) => (
+                    <a
+                      key={link.label}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-secondary hover:text-accent transition-colors"
+                    >
+                      <SocialLinkIcon
+                        icon={link.icon}
+                        className="w-3.5 h-3.5"
+                      />
+                      {link.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </Reveal>
 
           {/* About / Body */}
           {entry.body && (
-            <Card>
-              <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                <Info className="w-4 h-4 text-accent" />
-                Acerca de
-              </h2>
-              <div className="prose prose-sm dark:prose-invert prose-p:text-secondary prose-headings:text-primary prose-a:text-accent max-w-none">
-                <Markdown>{entry.body as string}</Markdown>
-              </div>
-            </Card>
+            <Reveal>
+              <Card>
+                <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
+                  <Info className="w-4 h-4 text-accent" />
+                  Acerca de
+                </h2>
+                <div className="prose prose-sm dark:prose-invert prose-p:text-secondary prose-headings:text-primary prose-a:text-accent max-w-none">
+                  <Markdown>{entry.body as string}</Markdown>
+                </div>
+              </Card>
+            </Reveal>
           )}
 
           {/* Tags */}
           {tags.length > 0 && (
-            <Card>
-              <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                <TagIcon className="w-4 h-4 text-accent" />
-                Etiquetas
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                {tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="text-xs font-mono px-2 py-1 rounded bg-accent/10 text-accent border border-accent/20"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </Card>
+            <Reveal>
+              <Card>
+                <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
+                  <TagIcon className="w-4 h-4 text-accent" />
+                  Etiquetas
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-xs font-mono px-2 py-1 rounded bg-accent/10 text-accent border border-accent/20"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </Card>
+            </Reveal>
           )}
 
           {/* Technologies */}
           {technologies.length > 0 && (
-            <Card>
-              <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-accent" />
-                Tecnologias
-              </h2>
-              <div className="flex flex-wrap gap-2">
-                {technologies.map((t) => (
-                  <span
-                    key={t}
-                    className="text-xs font-mono px-2 py-1 rounded bg-elevated text-secondary border border-border"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </Card>
+            <Reveal>
+              <Card>
+                <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
+                  <Cpu className="w-4 h-4 text-accent" />
+                  Tecnologias
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {technologies.map((t) => (
+                    <span
+                      key={t}
+                      className="text-xs font-mono px-2 py-1 rounded bg-elevated text-secondary border border-border"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </Card>
+            </Reveal>
           )}
         </div>
 
@@ -653,66 +669,68 @@ export default async function EntryDetailPage({
         {/* ============================================================ */}
         {!isCompactLayout && (
           <aside className="space-y-4 mt-8 lg:sticky lg:top-14 lg:mt-0 max-w-3xl mx-auto lg:mx-0 lg:max-w-none">
-            {/* Details card */}
-            <Card className="p-4">
-              <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                <LayoutList className="w-4 h-4 text-accent" />
-                Detalles
-              </h2>
-              <div className="space-y-4">
-                {/* Location always shown */}
-                <div className="space-y-1.5">
-                  <span className="text-xs text-muted flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-muted" />
-                    Ubicacion
-                  </span>
-                  <span className="block text-xs font-mono text-primary break-words">
-                    {entry.city === 'global'
-                      ? 'Global'
-                      : getCityName(entry.city as string)}
-                    {entry.state ? `, ${entry.state as string}` : ''}
-                  </span>
-                </div>
-                {details.map((detail) => (
-                  <div key={detail.label} className="space-y-1.5">
-                    <span className="text-xs text-muted flex items-center gap-1.5 shrink-0">
-                      <detail.Icon className="w-3.5 h-3.5 text-muted shrink-0" />
-                      {detail.label}
-                    </span>
-                    <span className="flex items-center gap-1.5 text-xs font-mono text-primary break-words">
-                      {detail.ValueIcon && (
-                        <detail.ValueIcon className="w-3.5 h-3.5 text-accent shrink-0" />
-                      )}
-                      {detail.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </Card>
-
-            {/* Links card */}
-            {links.length > 0 && (
+            <Reveal delay={0.06} className="space-y-4">
+              {/* Details card */}
               <Card className="p-4">
                 <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                  <LinkIcon className="w-4 h-4 text-accent" />
-                  Enlaces
+                  <LayoutList className="w-4 h-4 text-accent" />
+                  Detalles
                 </h2>
-                <div className="space-y-2">
-                  {links.map((link) => (
-                    <a
-                      key={link.label}
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-xs text-secondary hover:text-accent transition-colors"
-                    >
-                      <SocialLinkIcon icon={link.icon} className="w-4 h-4" />
-                      {link.label}
-                    </a>
+                <div className="space-y-4">
+                  {/* Location always shown */}
+                  <div className="space-y-1.5">
+                    <span className="text-xs text-muted flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5 text-muted" />
+                      Ubicacion
+                    </span>
+                    <span className="block text-xs font-mono text-primary break-words">
+                      {entry.city === 'global'
+                        ? 'Global'
+                        : getCityName(entry.city as string)}
+                      {entry.state ? `, ${entry.state as string}` : ''}
+                    </span>
+                  </div>
+                  {details.map((detail) => (
+                    <div key={detail.label} className="space-y-1.5">
+                      <span className="text-xs text-muted flex items-center gap-1.5 shrink-0">
+                        <detail.Icon className="w-3.5 h-3.5 text-muted shrink-0" />
+                        {detail.label}
+                      </span>
+                      <span className="flex items-center gap-1.5 text-xs font-mono text-primary break-words">
+                        {detail.ValueIcon && (
+                          <detail.ValueIcon className="w-3.5 h-3.5 text-accent shrink-0" />
+                        )}
+                        {detail.value}
+                      </span>
+                    </div>
                   ))}
                 </div>
               </Card>
-            )}
+
+              {/* Links card */}
+              {links.length > 0 && (
+                <Card className="p-4">
+                  <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <LinkIcon className="w-4 h-4 text-accent" />
+                    Enlaces
+                  </h2>
+                  <div className="space-y-2">
+                    {links.map((link) => (
+                      <a
+                        key={link.label}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 text-xs text-secondary hover:text-accent transition-colors"
+                      >
+                        <SocialLinkIcon icon={link.icon} className="w-4 h-4" />
+                        {link.label}
+                      </a>
+                    ))}
+                  </div>
+                </Card>
+              )}
+            </Reveal>
           </aside>
         )}
       </div>
@@ -720,25 +738,31 @@ export default async function EntryDetailPage({
       <div
         className={!isCompactLayout ? 'max-w-3xl mx-auto lg:max-w-none' : ''}
       >
-        <WhatsAppCta className="mt-6" surface={WHATSAPP_SURFACE.entryDetail} />
+        <Reveal>
+          <WhatsAppCta
+            className="mt-6"
+            surface={WHATSAPP_SURFACE.entryDetail}
+          />
+        </Reveal>
 
         {/* Suggestions */}
         {suggestions.length > 0 && (
           <section className="mt-6">
             <h2 className="text-lg font-bold text-primary mb-4">Mira mas</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <Stagger className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {suggestions.map((s) => (
-                <EntryCard
-                  key={String(s.id)}
-                  slug={s.slug as string}
-                  name={s.name as string}
-                  tagline={s.tagline as string | undefined}
-                  entryType={s.entryType as AtlasEntryType}
-                  logo={s.logo as { url: string; alt?: string } | null}
-                  city={s.city as string}
-                />
+                <StaggerItem key={String(s.id)}>
+                  <EntryCard
+                    slug={s.slug as string}
+                    name={s.name as string}
+                    tagline={s.tagline as string | undefined}
+                    entryType={s.entryType as AtlasEntryType}
+                    logo={s.logo as { url: string; alt?: string } | null}
+                    city={s.city as string}
+                  />
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </section>
         )}
       </div>

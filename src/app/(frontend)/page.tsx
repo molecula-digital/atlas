@@ -6,11 +6,10 @@ import { FAQS, SITE_URL, SITE_DESCRIPTION } from '@/config'
 
 import { HeroSection } from '@/components/sections/HeroSection'
 import { FeaturedSection } from '@/components/sections/FeaturedSection'
-import MapSection from '@/components/sections/MapSection'
-import { FaqSection } from '@/components/sections/FaqSection'
 import { CommunitySection } from '@/components/sections/CommunitySection'
-import { CombinedCtaSection } from '@/components/sections/CombinedCtaSection'
+import { FaqCtaSection } from '@/components/sections/FaqCtaSection'
 import UpcomingEventsStrip from '@/components/calendar/UpcomingEventsStrip'
+import { Reveal } from '@/components/motion/Reveal'
 
 export const revalidate = 3600
 
@@ -99,13 +98,16 @@ export default async function HomePage() {
         }}
       />
 
-      <HeroSection cityCounts={counts.byCity} typeCounts={counts.byType} />
+      <HeroSection counts={counts} />
+
+      <SectionBlock id="eventos" className="pt-8">
+        <Reveal>
+          <UpcomingEventsStrip />
+        </Reveal>
+      </SectionBlock>
 
       <CommunitySection />
 
-      <SectionBlock id="eventos">
-        <UpcomingEventsStrip />
-      </SectionBlock>
       <FeaturedSection
         entries={featured.map((entry) => ({
           slug: entry.slug,
@@ -130,12 +132,7 @@ export default async function HomePage() {
               : null,
         }))}
       />
-      <MapSection
-        cityCounts={counts.byCity}
-        cityTypeCounts={counts.byCityAndType}
-      />
-      <FaqSection />
-      <CombinedCtaSection />
+      <FaqCtaSection total={counts.total} />
     </>
   )
 }

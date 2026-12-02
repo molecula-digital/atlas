@@ -3,7 +3,7 @@ import { ENTRY_TYPES, type StepProps } from './types'
 export default function StepTypeSelect({ state, setField }: StepProps) {
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-sans font-bold text-primary">
+      <h2 className="text-xl font-display font-bold text-primary">
         Tipo de registro
       </h2>
       <p className="text-sm text-secondary">

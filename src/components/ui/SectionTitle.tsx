@@ -33,7 +33,7 @@ export function SectionTitle({
     <div className={cn(centered && 'text-center', className)}>
       <h2
         className={cn(
-          'text-2xl md:text-3xl font-sans font-bold text-primary',
+          'text-2xl md:text-3xl font-display font-bold text-primary',
           Icon
             ? cn('flex items-center gap-[0.35em]', centered && 'justify-center')
             : 'terminal-title',

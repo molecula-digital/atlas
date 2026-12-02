@@ -71,7 +71,7 @@ function UnsubscribeForm() {
 
   return (
     <div>
-      <h1 className="terminal-title text-2xl font-sans font-bold text-primary mb-2">
+      <h1 className="terminal-title text-2xl font-display font-bold text-primary mb-2">
         {NEWSLETTER.unsubscribeTitle}
       </h1>
       <p className="text-sm text-secondary mb-8">

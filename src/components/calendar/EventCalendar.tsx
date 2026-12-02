@@ -211,7 +211,7 @@ export default function EventCalendar({
                       isToday
                         ? 'bg-accent/10 ring-1 ring-accent/40'
                         : hasEvents
-                          ? 'bg-card hover:bg-accent/5'
+                          ? 'bg-elevated hover:bg-accent/5'
                           : isWeekend
                             ? 'bg-transparent'
                             : 'bg-elevated/30',
@@ -236,7 +236,7 @@ export default function EventCalendar({
                           key={ev.id}
                           event={ev}
                           surface={gridSurface}
-                          className="block w-full truncate rounded-sm bg-accent/10 px-1 py-0.5 text-left font-mono text-[9px] text-accent transition-colors hover:bg-accent/15 md:text-2xs"
+                          className="block w-full truncate rounded-xs bg-accent/10 px-1 py-0.5 text-left font-mono text-[9px] text-accent transition-colors hover:bg-accent/15 md:text-2xs"
                           title={ev.title}
                         >
                           {ev.title}

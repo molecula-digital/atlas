@@ -1,0 +1,14 @@
+/* Neutral banner behind featured logos: the brand's dot texture over the
+   elevated surface, identical for every entry so logos are the only variable. */
+.banner {
+  background:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-accent) 16%, transparent) 0.7px,
+      transparent 0.9px
+    ),
+    var(--color-elevated);
+  background-size:
+    6px 6px,
+    auto;
+}

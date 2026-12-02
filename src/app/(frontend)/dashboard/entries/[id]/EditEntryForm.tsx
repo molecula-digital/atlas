@@ -218,7 +218,7 @@ export function EditEntryForm() {
                 >
                   {/* ── Images ── */}
                   <div className="space-y-4">
-                    <h2 className="text-lg font-sans font-bold text-primary">
+                    <h2 className="text-lg font-display font-bold text-primary">
                       Imagenes
                     </h2>
                     <div className="space-y-3">
@@ -316,7 +316,7 @@ export function EditEntryForm() {
 
                   {/* ── Basic info ── */}
                   <div className="space-y-4">
-                    <h2 className="text-lg font-sans font-bold text-primary">
+                    <h2 className="text-lg font-display font-bold text-primary">
                       Informacion basica
                     </h2>
                     <div className="space-y-3">
@@ -371,7 +371,7 @@ export function EditEntryForm() {
 
                   {/* ���─ Body (Markdown) ── */}
                   <div className="space-y-4">
-                    <h2 className="text-lg font-sans font-bold text-primary">
+                    <h2 className="text-lg font-display font-bold text-primary">
                       Descripcion
                     </h2>
                     <label className="block">
@@ -393,7 +393,7 @@ export function EditEntryForm() {
                   {/* ── Type-specific: Startup-like ── */}
                   {isStartupLike(entry.entryType) && (
                     <div className="space-y-4">
-                      <h2 className="text-lg font-sans font-bold text-primary">
+                      <h2 className="text-lg font-display font-bold text-primary">
                         Detalles
                       </h2>
                       <div className="space-y-3">
@@ -512,7 +512,7 @@ export function EditEntryForm() {
                   {/* ── Type-specific: Community ── */}
                   {entry.entryType === 'community' && (
                     <div className="space-y-4">
-                      <h2 className="text-lg font-sans font-bold text-primary">
+                      <h2 className="text-lg font-display font-bold text-primary">
                         Detalles de comunidad
                       </h2>
                       <div className="space-y-3">
@@ -550,7 +550,7 @@ export function EditEntryForm() {
                   {/* ── Type-specific: Person ── */}
                   {entry.entryType === 'person' && (
                     <div className="space-y-4">
-                      <h2 className="text-lg font-sans font-bold text-primary">
+                      <h2 className="text-lg font-display font-bold text-primary">
                         Perfil profesional
                       </h2>
                       <div className="space-y-3">
@@ -634,7 +634,7 @@ export function EditEntryForm() {
 
                   {/* ── Social links ── */}
                   <div className="space-y-4">
-                    <h2 className="text-lg font-sans font-bold text-primary">
+                    <h2 className="text-lg font-display font-bold text-primary">
                       Redes sociales
                     </h2>
                     <div className="space-y-3">
@@ -717,7 +717,7 @@ export function EditEntryForm() {
 
                   {/* ── Tags ── */}
                   <div className="space-y-4">
-                    <h2 className="text-lg font-sans font-bold text-primary">
+                    <h2 className="text-lg font-display font-bold text-primary">
                       Etiquetas
                     </h2>
                     <p className="text-sm text-secondary">

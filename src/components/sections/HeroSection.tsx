@@ -1,24 +1,25 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
-import { ENTRY_TYPES, ENTRY_TYPE_CONFIG, SINALOA_CITIES } from '@/config'
+import { ArrowRight, Plus } from 'lucide-react'
+import { ENTRY_TYPES, ENTRY_TYPE_CONFIG } from '@/config'
 import type { AtlasEntryType } from '@/config'
-import SinaloaMap from '@/components/maps/SinaloaMapLazy'
+import { HeroMap } from '@/components/maps/HeroMap'
+import { CountUp } from '@/components/motion/CountUp'
+import { Stagger, StaggerItem } from '@/components/motion/Reveal'
+import { buildCityStats } from '@/lib/city-stats'
+import type { EntryCounts } from '@/lib/entry-counts'
 import { ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
 import { DirectoryCtaLink } from '@/components/entries/DirectoryCtaLink'
 import { WhatsAppJoinLink } from '@/components/community/WhatsAppJoinLink'
 import { WhatsAppIcon } from '@/components/icons/SocialIcons'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { DIRECTORY_CTA, WHATSAPP_SURFACE } from '@/lib/analytics-events'
+import { SiteFrame } from '@/components/layout/SiteFrame'
+import { cn } from '@/lib/utils'
+import styles from './bands.module.css'
 
-interface HeroSectionProps {
-  cityCounts?: Record<string, number>
-  typeCounts?: Record<string, number>
-}
-
-export function HeroSection({
-  cityCounts = {},
-  typeCounts = {},
-}: HeroSectionProps) {
+export function HeroSection({ counts }: { counts: EntryCounts }) {
+  const typeCounts = counts.byType
+  const cities = buildCityStats(counts)
   const ecosystemStats = ENTRY_TYPES.map((type: AtlasEntryType) => ({
     type,
     label: ENTRY_TYPE_CONFIG[type].labelPlural,
@@ -29,92 +30,107 @@ export function HeroSection({
   }))
 
   return (
-    <section id="hero" className="pt-8 pb-2 lg:pt-14">
-      <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)] lg:gap-12">
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-            Directorio y comunidad
-          </p>
-          <h1 className="mt-3 max-w-xl font-sans text-4xl font-bold leading-[0.98] tracking-tight text-primary sm:text-5xl lg:text-6xl">
-            El directorio tech de <span className="text-accent">Sinaloa</span>
-          </h1>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-secondary md:text-base">
-            Startups, consultoras, comunidades y personas del estado. También el
-            grupo donde se habla de tecnología, IA y software.
-          </p>
-          <div className="mt-6 flex flex-col items-start gap-3">
-            <WhatsAppJoinLink
-              surface={WHATSAPP_SURFACE.hero}
-              className={buttonVariants({
-                variant: 'accent-filled',
-                size: 'lg',
-                className: 'px-4 py-2.5',
-              })}
-            >
-              <WhatsAppIcon className="size-4" />
-              Grupo de WhatsApp
-            </WhatsAppJoinLink>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs">
+    // -mt-4 cancels main's top padding so the band meets the header.
+    <section id="hero" className={cn(styles.bleed, styles.heroBand, '-mt-4')}>
+      <SiteFrame className="pt-12 pb-12 lg:pt-16 lg:pb-16">
+        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,30rem)] lg:gap-12">
+          <Stagger>
+            <StaggerItem>
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
+                Directorio y comunidad
+              </p>
+            </StaggerItem>
+            {/* The title stays out of the animation so it paints with the
+                server HTML (largest contentful paint). */}
+            <h1 className="mt-3 max-w-xl font-display text-[2.1rem] font-bold leading-[1.05] tracking-[-0.04em] text-primary sm:text-5xl lg:text-[3.4rem]">
+              El directorio tech de <span className="text-accent">Sinaloa</span>
+            </h1>
+            <StaggerItem>
+              <p className="mt-5 max-w-md text-sm leading-relaxed text-secondary md:text-base">
+                Startups, consultoras, comunidades y personas del estado.
+                También el grupo donde se habla de tecnología, IA y software.
+              </p>
+            </StaggerItem>
+            <StaggerItem className="mt-6 flex flex-col items-start gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <WhatsAppJoinLink
+                  surface={WHATSAPP_SURFACE.hero}
+                  className={buttonVariants({
+                    variant: 'accent-filled',
+                    size: 'lg',
+                    className: 'px-4 py-2.5',
+                  })}
+                >
+                  <WhatsAppIcon className="size-4" />
+                  Grupo de WhatsApp
+                </WhatsAppJoinLink>
+                <Link
+                  href="/dashboard"
+                  className={buttonVariants({
+                    variant: 'neutral',
+                    size: 'lg',
+                    className: 'px-4 py-2.5',
+                  })}
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  Agrega tu perfil
+                </Link>
+              </div>
               <DirectoryCtaLink
                 cta={DIRECTORY_CTA.hero}
-                className="inline-flex items-center gap-1 text-accent hover:underline"
+                className="inline-flex items-center gap-1 font-mono text-xs text-accent hover:underline"
               >
                 Ver el directorio completo
                 <ArrowRight className="size-3.5" />
               </DirectoryCtaLink>
-              <Link
-                href="/dashboard"
-                className="text-secondary hover:text-primary"
-              >
-                Agregar un perfil
-              </Link>
-            </div>
-          </div>
-        </div>
+            </StaggerItem>
 
-        <div className="relative h-80 overflow-hidden rounded-2xl border border-border bg-card/70 sm:h-96 lg:h-[32rem]">
-          <SinaloaMap
-            compact
-            linkOnClick
-            dither
-            pulseActive
-            cityCounts={cityCounts}
-          />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-card via-card/80 to-transparent px-4 pt-14 pb-3">
-            <span className="font-sans text-sm font-semibold text-primary">
-              Sinaloa
-            </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-              {SINALOA_CITIES.length} municipios
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-        {ecosystemStats.map(
-          ({ type, label, description, slug, Icon, count }) => (
-            <Link
-              key={type}
-              href={`/${slug}`}
-              className="group flex items-start justify-between gap-4 bg-card px-4 py-4 transition-colors hover:bg-elevated"
+            <Stagger
+              as="ul"
+              delay={0.1}
+              className="mt-9 grid max-w-xl grid-cols-2 gap-x-6 border-t border-border sm:grid-cols-3"
             >
-              <span className="min-w-0">
-                <span className="flex items-center gap-2 font-sans text-base font-semibold text-primary group-hover:text-accent">
-                  {Icon && <Icon className="size-4 shrink-0 text-accent" />}
-                  {label}
-                </span>
-                <span className="mt-1 block text-xs leading-relaxed text-muted">
-                  {description}
-                </span>
-              </span>
-              <span className="shrink-0 font-mono text-sm tabular-nums text-secondary">
-                {count}
-              </span>
-            </Link>
-          ),
-        )}
-      </div>
+              {ecosystemStats.map(
+                ({ type, label, description, slug, Icon, count }) => (
+                  <StaggerItem
+                    as="li"
+                    key={type}
+                    className="border-b border-border"
+                  >
+                    <Link
+                      href={`/${slug}`}
+                      title={description}
+                      className="group flex items-end justify-between gap-2 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      <span className="min-w-0">
+                        <CountUp
+                          value={count}
+                          className="block font-display text-3xl font-bold tabular-nums tracking-tight text-primary transition-colors group-hover:text-accent"
+                        />
+                        <span className="mt-0.5 flex items-start gap-1.5 text-xs leading-tight text-secondary">
+                          {Icon && (
+                            <Icon
+                              className="size-3.5 shrink-0 text-accent"
+                              aria-hidden="true"
+                            />
+                          )}
+                          {label}
+                        </span>
+                      </span>
+                      <ArrowRight
+                        className="mb-1 size-3.5 shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </StaggerItem>
+                ),
+              )}
+            </Stagger>
+          </Stagger>
+
+          <HeroMap cities={cities} total={counts.total} />
+        </div>
+      </SiteFrame>
     </section>
   )
 }

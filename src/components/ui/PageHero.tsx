@@ -25,7 +25,7 @@ export function PageHero({
       <Breadcrumb items={breadcrumb} />
 
       <div className="space-y-5">
-        <h1 className="flex items-center gap-[0.3em] text-3xl md:text-4xl lg:text-5xl font-sans font-bold text-primary leading-[1.1] tracking-tight uppercase">
+        <h1 className="flex items-center gap-[0.3em] text-3xl md:text-4xl lg:text-5xl font-display font-bold text-primary leading-[1.1] tracking-tight uppercase">
           {/* Sized in em so the icon tracks the title at every breakpoint. */}
           <Icon
             className="icon-glow size-[0.8em] shrink-0 text-accent"

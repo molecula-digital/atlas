@@ -19,6 +19,7 @@ import {
 } from './EventDetailHero'
 import { LivePreviewRefresh } from '@/components/payload/LivePreviewRefresh'
 import { safeStaticParams } from '@/lib/static-params'
+import { Reveal } from '@/components/motion/Reveal'
 
 export const revalidate = 3600
 
@@ -151,12 +152,12 @@ export default async function EventDetailPage({
       */}
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <aside className="contents lg:sticky lg:top-14 lg:block lg:space-y-4">
-          <div className="order-1 space-y-4">
+          <Reveal className="order-1 space-y-4">
             <EventDetailCover event={event} />
             <EventDetailOrganizer event={event} />
-          </div>
+          </Reveal>
 
-          <div className="order-5 space-y-4">
+          <Reveal delay={0.1} className="order-5 space-y-4">
             <EventDetailsCard
               event={event}
               showLocation={false}
@@ -165,21 +166,23 @@ export default async function EventDetailPage({
             />
 
             <EventSidebarActions event={event} showMapsLink={!mapEmbedUrl} />
-          </div>
+          </Reveal>
         </aside>
 
         <div className="contents lg:block lg:space-y-6">
-          <div className="order-2">
+          <Reveal delay={0.04} className="order-2">
             <EventDetailIntro event={event} mapEmbedUrl={mapEmbedUrl} />
-          </div>
+          </Reveal>
 
-          <div className="order-3">
+          <Reveal delay={0.06} className="order-3">
             <EventDetailPageClient event={event} />
-          </div>
+          </Reveal>
         </div>
       </div>
 
-      <OtherEventsSection events={otherEvents} />
+      <Reveal>
+        <OtherEventsSection events={otherEvents} />
+      </Reveal>
     </article>
   )
 }

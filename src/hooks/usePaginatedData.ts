@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { fetchPaginated, type PaginatedResponse } from '@/lib/api'
 
 interface UsePaginatedDataOptions {
@@ -42,8 +42,13 @@ export function usePaginatedData<T>({
   // Stabilize params reference to avoid infinite re-fetch loops
   const paramsKey = useMemo(() => JSON.stringify(params ?? {}), [params])
 
+  // Only the newest request may update state. Changing params resets the
+  // page in a second render, so two requests can be in flight at once.
+  const latestRequest = useRef(0)
+
   const fetchData = useCallback(
     async (target: number) => {
+      const requestId = ++latestRequest.current
       setLoading(true)
       try {
         const stableParams = JSON.parse(paramsKey) as Record<string, string>
@@ -52,12 +57,14 @@ export function usePaginatedData<T>({
           page: String(target),
           limit: String(pageSize),
         })
+        if (requestId !== latestRequest.current) return
         setData(result)
       } catch (err) {
+        if (requestId !== latestRequest.current) return
         console.error('usePaginatedData fetch error:', err)
         setData(null)
       } finally {
-        setLoading(false)
+        if (requestId === latestRequest.current) setLoading(false)
       }
     },
     [endpoint, paramsKey, pageSize],

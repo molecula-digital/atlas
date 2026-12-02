@@ -6,6 +6,7 @@ import {
 } from './hooks/revalidateOnPublish'
 import { getPayloadPreviewUrl } from '../lib/payload-preview'
 import { slugify } from '../lib/slug'
+import { NEWS_CATEGORY_OPTIONS } from '../lib/news-categories'
 
 export const News: CollectionConfig = {
   slug: 'news',
@@ -69,6 +70,14 @@ export const News: CollectionConfig = {
       admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly' } },
     },
     {
+      name: 'category',
+      label: 'Categoría',
+      type: 'select',
+      options: NEWS_CATEGORY_OPTIONS,
+      index: true,
+      admin: { position: 'sidebar' },
+    },
+    {
       name: 'featured',
       label: 'Destacada',
       type: 'checkbox',
@@ -108,6 +117,39 @@ export const News: CollectionConfig = {
               label: 'Contenido',
               type: 'richText',
               required: true,
+            },
+            {
+              name: 'source',
+              label: 'Fuente',
+              type: 'group',
+              admin: {
+                description:
+                  'Medio original de la nota. Se muestra como enlace en la página; ya no hace falta escribir "Fuente:" en el contenido.',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'name',
+                      label: 'Medio',
+                      type: 'text',
+                      admin: { width: '40%', placeholder: 'Noroeste' },
+                    },
+                    {
+                      name: 'url',
+                      label: 'URL de la nota',
+                      type: 'text',
+                      admin: { width: '60%', placeholder: 'https://…' },
+                      validate: (value: unknown) =>
+                        !value ||
+                        (typeof value === 'string' &&
+                          /^https?:\/\//i.test(value)) ||
+                        'Debe empezar con http:// o https://',
+                    },
+                  ],
+                },
+              ],
             },
           ],
         },

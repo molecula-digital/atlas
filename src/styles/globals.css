@@ -15,6 +15,7 @@
 }
 
 @theme {
+  --font-display: var(--font-display), 'Space Mono', ui-monospace, monospace;
   --font-mono:
     var(--font-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   --font-sans:
@@ -22,6 +23,33 @@
   --breakpoint-xs: 30rem;
   --text-2xs: 0.625rem;
   --text-2xs--line-height: 1.2;
+
+  /* Corner radii: two sizes, used everywhere, plus one for tiny chips.
+     Tiny chips (square badges, calendar event chips, under ~20px tall) use
+     rounded-xs: 4px.
+     Controls (buttons, inputs, badges, small icon/logo/date tiles) use
+     rounded, rounded-sm or rounded-md: 8px.
+     Surfaces (cards, panels, images, dialogs) use rounded-lg, rounded-xl or
+     rounded-2xl: 14px. Pills keep rounded-full. */
+  --radius: 0.5rem;
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 0.875rem;
+}
+
+/* Three typefaces, one role each:
+   - font-display (Space Mono): page and section titles (h1, h2), big numbers.
+   - font-sans (Space Grotesk): body, subtitles and small titles (h3, h4,
+     card and list names, FAQ questions).
+   - font-mono (JetBrains Mono): UI details: labels, buttons, badges, data. */
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
 }
 
 html {
@@ -32,15 +60,16 @@ html {
 
 /* Theme CSS Custom Properties */
 :root {
-  /* Light theme (default) — warm stone neutrals without a green canvas tint. */
-  --color-accent: #4b7f52;
-  --color-background: #e9e6e0;
-  --color-primary: #1c1917;
-  --color-secondary: #44403c;
-  --color-muted: #78716c;
-  --color-border: #d9d4ca;
-  --color-card: #fdfcfa;
-  --color-elevated: #f2efe9;
+  /* Light theme (default): warm paper background, cards defined by their
+     border. Accent and muted text clear WCAG AA (4.5:1) on page and cards. */
+  --color-accent: #2a7238;
+  --color-background: #ede8de;
+  --color-primary: #161615;
+  --color-secondary: #3d3934;
+  --color-muted: #6b665f;
+  --color-border: #d1cec6;
+  --color-card: #efeee7;
+  --color-elevated: #e6e1d6;
   --color-accent-foreground: #ffffff;
 }
 
@@ -111,13 +140,17 @@ html {
   color: var(--color-accent);
   font-family: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
   font-weight: 700;
+}
+
+/* Neon glows are a dark-theme effect only; on light they read as blur. */
+:root.dark .terminal-title::before {
   text-shadow:
     0 0 0.35rem color-mix(in srgb, var(--color-accent) 70%, transparent),
     0 0 1rem color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
 /* Neon halo for icons standing in for the terminal `>` on headings. */
-.icon-glow {
+:root.dark .icon-glow {
   filter: drop-shadow(
       0 0 0.3rem color-mix(in srgb, var(--color-accent) 55%, transparent)
     )
@@ -126,90 +159,10 @@ html {
     );
 }
 
-.terminal-glow {
+:root.dark .terminal-glow {
   text-shadow:
     0 0 0.35rem color-mix(in srgb, var(--color-accent) 65%, transparent),
     0 0 1.25rem color-mix(in srgb, var(--color-accent) 30%, transparent);
-}
-
-/* Printed dot-screen texture over the hero map. */
-.map-dither::after {
-  position: absolute;
-  z-index: 20;
-  inset: 0;
-  pointer-events: none;
-  content: '';
-  background-image: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-primary) 30%, transparent) 0.65px,
-    transparent 0.8px
-  );
-  background-size: 4px 4px;
-  opacity: 0.28;
-  mix-blend-mode: multiply;
-  -webkit-mask-image: linear-gradient(
-    to bottom right,
-    black 5%,
-    transparent 82%
-  );
-  mask-image: linear-gradient(to bottom right, black 5%, transparent 82%);
-}
-
-:root.dark .map-dither::after {
-  mix-blend-mode: screen;
-  opacity: 0.2;
-}
-
-/* Map "radar ping" over municipalities with entries */
-@keyframes map-ping-ring {
-  0% {
-    transform: scale(0.5);
-    opacity: 0.85;
-  }
-  70% {
-    transform: scale(3);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(3);
-    opacity: 0;
-  }
-}
-
-@keyframes map-ping-dot {
-  0%,
-  100% {
-    opacity: 0.9;
-  }
-  50% {
-    opacity: 0.35;
-  }
-}
-
-/* fill-box keeps the scale centered on each circle instead of the SVG origin */
-.map-ping-ring,
-.map-ping-dot {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.map-ping-ring {
-  animation: map-ping-ring 2.6s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-.map-ping-dot {
-  animation: map-ping-dot 2.6s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .map-ping-ring {
-    animation: none;
-    opacity: 0.4;
-  }
-
-  .map-ping-dot {
-    animation: none;
-  }
 }
 
 /* Hero backdrop (index only) — full-bleed ambient layer behind the hero:
@@ -221,7 +174,7 @@ html {
      alpha is tuned to sit between the old invader fills. */
   --hero-matrix-color: var(--color-muted);
   --hero-matrix-alpha: 0.16;
-  /* Icon-field depth tiers — per-theme because the light accent (#4B7F52)
+  /* Icon-field depth tiers — per-theme because the light accent (#2A7238)
      carries far more contrast on white than the dark accent (#7DD181) does
      on near-black. Target: roughly the visual weight of the grid lines. */
   --hero-icon-near: 0.18;
@@ -306,17 +259,6 @@ html {
   .hero-icon {
     animation: none;
   }
-}
-
-/* Community photo marquee — light edge fade (keeps scroll soft without extra inset) */
-.community-photo-marquee {
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black 1.5%,
-    black 98.5%,
-    transparent
-  );
 }
 
 /* Community / newsletter CTA — neon grid panel */

@@ -355,6 +355,7 @@ export interface News {
   slug: string;
   author?: (number | null) | User;
   publishDate: string;
+  category?: ('producto' | 'startups' | 'ecosistema' | 'talento' | 'comunidad' | 'gobierno') | null;
   featured?: boolean | null;
   title: string;
   /**
@@ -376,6 +377,13 @@ export interface News {
       version: number;
     };
     [k: string]: unknown;
+  };
+  /**
+   * Medio original de la nota. Se muestra como enlace en la página; ya no hace falta escribir "Fuente:" en el contenido.
+   */
+  source?: {
+    name?: string | null;
+    url?: string | null;
   };
   tags?:
     | {
@@ -858,11 +866,18 @@ export interface NewsSelect<T extends boolean = true> {
   slug?: T;
   author?: T;
   publishDate?: T;
+  category?: T;
   featured?: T;
   title?: T;
   excerpt?: T;
   coverImage?: T;
   body?: T;
+  source?:
+    | T
+    | {
+        name?: T;
+        url?: T;
+      };
   tags?:
     | T
     | {

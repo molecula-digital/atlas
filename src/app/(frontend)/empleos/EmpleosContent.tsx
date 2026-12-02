@@ -20,7 +20,7 @@ function JobCard({ job }: { job: Job }) {
     >
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1">
-          <h2 className="text-base font-semibold text-primary">
+          <h2 className="font-sans text-base font-semibold text-primary">
             {job.title as string}
           </h2>
           {entryName && (

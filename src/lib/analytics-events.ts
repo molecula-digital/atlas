@@ -148,4 +148,4 @@ export type EventLinkType = 'website' | 'maps' | 'meet'
  * button appears rather than in anticipation of one, so an empty breakdown
  * always means "nobody shared it" and never "nobody passed the prop".
  */
-export type ShareContentType = 'event' | 'entry'
+export type ShareContentType = 'event' | 'entry' | 'news'
