@@ -23,9 +23,7 @@ export default function StepDetails({ state, setField }: StepProps) {
       </p>
       <div className="space-y-3">
         <label className="block">
-          <span className="text-xs font-mono text-muted uppercase tracking-wider">
-            Sector
-          </span>
+          <span className="text-xs font-mono text-muted lowercase">Sector</span>
           <select
             value={state.sector}
             onChange={(e) => setField('sector', e.target.value)}
@@ -42,7 +40,7 @@ export default function StepDetails({ state, setField }: StepProps) {
         {isStartupLike(entryType as string) && (
           <>
             <label className="block">
-              <span className="text-xs font-mono text-muted uppercase tracking-wider">
+              <span className="text-xs font-mono text-muted lowercase">
                 Año de fundación
               </span>
               <input
@@ -57,7 +55,7 @@ export default function StepDetails({ state, setField }: StepProps) {
             </label>
             {entryType === 'startup' && (
               <label className="block">
-                <span className="text-xs font-mono text-muted uppercase tracking-wider">
+                <span className="text-xs font-mono text-muted lowercase">
                   Etapa
                 </span>
                 <select
@@ -75,7 +73,7 @@ export default function StepDetails({ state, setField }: StepProps) {
               </label>
             )}
             <label className="block">
-              <span className="text-xs font-mono text-muted uppercase tracking-wider">
+              <span className="text-xs font-mono text-muted lowercase">
                 Tamaño del equipo
               </span>
               <select
@@ -92,7 +90,7 @@ export default function StepDetails({ state, setField }: StepProps) {
               </select>
             </label>
             <label className="block">
-              <span className="text-xs font-mono text-muted uppercase tracking-wider">
+              <span className="text-xs font-mono text-muted lowercase">
                 Tecnologías
               </span>
               <input
@@ -113,14 +111,14 @@ export default function StepDetails({ state, setField }: StepProps) {
               />
               <label
                 htmlFor="hiring"
-                className="text-xs font-mono text-muted uppercase tracking-wider"
+                className="text-xs font-mono text-muted lowercase"
               >
                 Está contratando
               </label>
             </div>
             {state.hiring && (
               <label className="block">
-                <span className="text-xs font-mono text-muted uppercase tracking-wider">
+                <span className="text-xs font-mono text-muted lowercase">
                   URL de vacantes
                 </span>
                 <input
@@ -133,7 +131,7 @@ export default function StepDetails({ state, setField }: StepProps) {
               </label>
             )}
             <label className="block">
-              <span className="text-xs font-mono text-muted uppercase tracking-wider">
+              <span className="text-xs font-mono text-muted lowercase">
                 Modelo de negocio
               </span>
               <select
@@ -154,7 +152,7 @@ export default function StepDetails({ state, setField }: StepProps) {
         {entryType === 'community' && (
           <>
             <label className="block">
-              <span className="text-xs font-mono text-muted uppercase tracking-wider">
+              <span className="text-xs font-mono text-muted lowercase">
                 Número de miembros
               </span>
               <input
@@ -166,7 +164,7 @@ export default function StepDetails({ state, setField }: StepProps) {
               />
             </label>
             <label className="block">
-              <span className="text-xs font-mono text-muted uppercase tracking-wider">
+              <span className="text-xs font-mono text-muted lowercase">
                 Frecuencia de meetups
               </span>
               <select
@@ -187,7 +185,7 @@ export default function StepDetails({ state, setField }: StepProps) {
         {entryType === 'person' && (
           <>
             <label className="block">
-              <span className="text-xs font-mono text-muted uppercase tracking-wider">
+              <span className="text-xs font-mono text-muted lowercase">
                 Rol
               </span>
               <input
@@ -199,7 +197,7 @@ export default function StepDetails({ state, setField }: StepProps) {
               />
             </label>
             <label className="block">
-              <span className="text-xs font-mono text-muted uppercase tracking-wider">
+              <span className="text-xs font-mono text-muted lowercase">
                 Empresa
               </span>
               <input
@@ -211,7 +209,7 @@ export default function StepDetails({ state, setField }: StepProps) {
               />
             </label>
             <label className="block">
-              <span className="text-xs font-mono text-muted uppercase tracking-wider">
+              <span className="text-xs font-mono text-muted lowercase">
                 Email de contacto
               </span>
               <input
@@ -223,7 +221,7 @@ export default function StepDetails({ state, setField }: StepProps) {
               />
             </label>
             <label className="block">
-              <span className="text-xs font-mono text-muted uppercase tracking-wider">
+              <span className="text-xs font-mono text-muted lowercase">
                 Portafolio
               </span>
               <input
@@ -244,7 +242,7 @@ export default function StepDetails({ state, setField }: StepProps) {
               />
               <label
                 htmlFor="availableForHire"
-                className="text-xs font-mono text-muted uppercase tracking-wider"
+                className="text-xs font-mono text-muted lowercase"
               >
                 Disponible para contratación
               </label>
@@ -261,7 +259,7 @@ export default function StepDetails({ state, setField }: StepProps) {
               />
               <label
                 htmlFor="availableForMentoring"
-                className="text-xs font-mono text-muted uppercase tracking-wider"
+                className="text-xs font-mono text-muted lowercase"
               >
                 Disponible para mentoría
               </label>

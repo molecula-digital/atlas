@@ -56,9 +56,7 @@ export default function UpcomingEventsSidebar({
     <div className="flex min-w-0 flex-col p-4 md:p-5 lg:col-span-2">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-mono text-xs uppercase tracking-wider text-muted">
-            Próximos
-          </h3>
+          <h3 className="font-mono text-xs lowercase text-muted">Próximos</h3>
           <p className="mt-0.5 font-mono text-2xs text-muted">
             {upcoming.length > 0
               ? `${upcoming.length} evento${upcoming.length === 1 ? '' : 's'}`
@@ -124,7 +122,7 @@ export default function UpcomingEventsSidebar({
                   </div>
 
                   <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <span className="font-mono text-2xs font-semibold uppercase tracking-wide text-accent">
+                    <span className="font-mono text-2xs font-semibold lowercase text-accent">
                       {day} {month}
                     </span>
                     {ev.startTime && (

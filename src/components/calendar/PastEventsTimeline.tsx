@@ -37,7 +37,7 @@ function TimelineRow({ event }: { event: TechEvent }) {
             <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted transition-colors group-hover:text-accent" />
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-mono text-2xs font-semibold uppercase tracking-wide text-muted">
+            <span className="font-mono text-2xs font-semibold lowercase text-muted">
               {day} {month}
             </span>
             {event.organizer && (

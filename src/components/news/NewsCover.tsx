@@ -57,9 +57,7 @@ export function NewsCover({
         <Icon className="size-6" strokeWidth={1.75} />
       </span>
       {showLabel && label && (
-        <span className="font-mono text-2xs uppercase tracking-[0.18em] text-muted">
-          {label}
-        </span>
+        <span className="font-mono text-2xs lowercase text-muted">{label}</span>
       )}
     </div>
   )

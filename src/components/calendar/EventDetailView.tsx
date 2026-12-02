@@ -34,7 +34,7 @@ function EventDetailCard({
 }) {
   return (
     <Card as="section" className={className}>
-      <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
+      <h2 className="font-mono text-xs text-muted lowercase mb-4 flex items-center gap-2">
         <Icon className="w-4 h-4 text-accent" />
         {title}
       </h2>

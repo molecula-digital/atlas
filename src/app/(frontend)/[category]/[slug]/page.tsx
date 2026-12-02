@@ -502,7 +502,7 @@ export default async function EntryDetailPage({
                       </span>
                     )}
                   </div>
-                  <h1 className="terminal-title text-2xl md:text-3xl font-display font-bold text-primary">
+                  <h1 className="text-2xl md:text-3xl font-display font-bold text-primary">
                     {entry.name as string}
                   </h1>
                 </div>
@@ -608,7 +608,7 @@ export default async function EntryDetailPage({
           {entry.body && (
             <Reveal>
               <Card>
-                <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
+                <h2 className="font-mono text-xs text-muted lowercase mb-4 flex items-center gap-2">
                   <Info className="w-4 h-4 text-accent" />
                   Acerca de
                 </h2>
@@ -623,7 +623,7 @@ export default async function EntryDetailPage({
           {tags.length > 0 && (
             <Reveal>
               <Card>
-                <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
+                <h2 className="font-mono text-xs text-muted lowercase mb-4 flex items-center gap-2">
                   <TagIcon className="w-4 h-4 text-accent" />
                   Etiquetas
                 </h2>
@@ -645,7 +645,7 @@ export default async function EntryDetailPage({
           {technologies.length > 0 && (
             <Reveal>
               <Card>
-                <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
+                <h2 className="font-mono text-xs text-muted lowercase mb-4 flex items-center gap-2">
                   <Cpu className="w-4 h-4 text-accent" />
                   Tecnologias
                 </h2>
@@ -672,7 +672,7 @@ export default async function EntryDetailPage({
             <Reveal delay={0.06} className="space-y-4">
               {/* Details card */}
               <Card className="p-4">
-                <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
+                <h2 className="font-mono text-xs text-muted lowercase mb-4 flex items-center gap-2">
                   <LayoutList className="w-4 h-4 text-accent" />
                   Detalles
                 </h2>
@@ -710,7 +710,7 @@ export default async function EntryDetailPage({
               {/* Links card */}
               {links.length > 0 && (
                 <Card className="p-4">
-                  <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
+                  <h2 className="font-mono text-xs text-muted lowercase mb-4 flex items-center gap-2">
                     <LinkIcon className="w-4 h-4 text-accent" />
                     Enlaces
                   </h2>

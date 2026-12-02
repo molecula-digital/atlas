@@ -108,13 +108,13 @@ export function MyEntries() {
       <div className="flex gap-3">
         <div className="flex-1 bg-card border border-border rounded-lg px-4 py-3 text-center">
           <div className="text-lg font-bold text-accent">{publishedCount}</div>
-          <div className="text-2xs font-mono text-muted uppercase">
+          <div className="text-2xs font-mono text-muted lowercase">
             Publicados
           </div>
         </div>
         <div className="flex-1 bg-card border border-border rounded-lg px-4 py-3 text-center">
           <div className="text-lg font-bold text-secondary">{pendingCount}</div>
-          <div className="text-2xs font-mono text-muted uppercase">
+          <div className="text-2xs font-mono text-muted lowercase">
             Pendientes
           </div>
         </div>

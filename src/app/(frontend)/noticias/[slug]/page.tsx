@@ -86,7 +86,7 @@ function SidebarTitle({
   children: React.ReactNode
 }) {
   return (
-    <h2 className="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted">
+    <h2 className="mb-4 flex items-center gap-2 font-mono text-xs lowercase text-muted">
       <Icon className="h-4 w-4 text-accent" />
       {children}
     </h2>

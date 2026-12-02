@@ -35,7 +35,7 @@ import type { LucideIcon } from 'lucide-react'
 
 const inputClass =
   'mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-base sm:text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors'
-const labelClass = 'text-xs font-mono text-muted uppercase tracking-wider'
+const labelClass = 'text-xs font-mono text-muted lowercase'
 
 function FormSection({
   icon: Icon,

@@ -14,7 +14,7 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
       </h2>
       <div className="space-y-3">
         <label className="block">
-          <span className="text-xs font-mono text-muted uppercase tracking-wider">
+          <span className="text-xs font-mono text-muted lowercase">
             Nombre *
           </span>
           <input
@@ -27,7 +27,7 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
           />
         </label>
         <label className="block">
-          <span className="text-xs font-mono text-muted uppercase tracking-wider">
+          <span className="text-xs font-mono text-muted lowercase">
             Tagline
           </span>
           <input
@@ -41,7 +41,7 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
           />
         </label>
         <label className="block">
-          <span className="text-xs font-mono text-muted uppercase tracking-wider">
+          <span className="text-xs font-mono text-muted lowercase">
             Acerca de *
           </span>
           <textarea
@@ -58,7 +58,7 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
           </p>
         </label>
         <label className="block">
-          <span className="text-xs font-mono text-muted uppercase tracking-wider">
+          <span className="text-xs font-mono text-muted lowercase">
             Municipio *
           </span>
           <select

@@ -28,9 +28,7 @@ function EventMetaRow({
         <Icon size={16} />
       </span>
       <div className="min-w-0">
-        <p className="text-2xs font-mono uppercase tracking-wider text-muted">
-          {label}
-        </p>
+        <p className="text-2xs font-mono lowercase text-muted">{label}</p>
         <div className="text-sm font-medium text-primary">{children}</div>
       </div>
     </div>

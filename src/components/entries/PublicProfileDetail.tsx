@@ -95,7 +95,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
             </div>
 
             <div className="min-w-0 flex-1">
-              <h1 className="terminal-title text-2xl md:text-3xl font-display font-bold text-primary">
+              <h1 className="text-2xl md:text-3xl font-display font-bold text-primary">
                 {profile.name}
               </h1>
               {subtitle && (
@@ -140,7 +140,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
 
           {profile.bio && (
             <div className="mt-6 border-t border-border pt-6">
-              <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-3 flex items-center gap-2">
+              <h2 className="font-mono text-xs text-muted lowercase mb-3 flex items-center gap-2">
                 <UserRound className="w-4 h-4 text-accent" />
                 Sobre mí
               </h2>
