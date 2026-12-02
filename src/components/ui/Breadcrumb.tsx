@@ -28,7 +28,7 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
             <button
               type="button"
               onClick={item.onClick}
-              className={`${CRUMB_INTERACTIVE} cursor-pointer uppercase`}
+              className={`${CRUMB_INTERACTIVE} cursor-pointer`}
             >
               {item.label}
             </button>

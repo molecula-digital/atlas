@@ -26,7 +26,7 @@ export function WhatsAppCta({
             <MessageCircle className="w-5 h-5 text-accent" />
           </div>
           <div>
-            <h3 className="text-sm font-sans font-bold text-primary uppercase">
+            <h3 className="text-sm font-sans font-bold text-primary">
               Únete a la conversación
             </h3>
             <p className="text-xs font-mono text-muted">

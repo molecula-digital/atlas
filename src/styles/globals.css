@@ -155,38 +155,6 @@ html {
     inset 0 0 0 1px rgb(255 255 255 / 0.04);
 }
 
-/* Terminal-inspired headings */
-.terminal-title::before {
-  content: '>';
-  margin-right: 0.42em;
-  color: var(--color-accent);
-  font-family: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
-  font-weight: 700;
-}
-
-/* Neon glows are a dark-theme effect only; on light they read as blur. */
-:root.dark .terminal-title::before {
-  text-shadow:
-    0 0 0.35rem color-mix(in srgb, var(--color-accent) 70%, transparent),
-    0 0 1rem color-mix(in srgb, var(--color-accent) 35%, transparent);
-}
-
-/* Neon halo for icons standing in for the terminal `>` on headings. */
-:root.dark .icon-glow {
-  filter: drop-shadow(
-      0 0 0.3rem color-mix(in srgb, var(--color-accent) 55%, transparent)
-    )
-    drop-shadow(
-      0 0 0.85rem color-mix(in srgb, var(--color-accent) 30%, transparent)
-    );
-}
-
-:root.dark .terminal-glow {
-  text-shadow:
-    0 0 0.35rem color-mix(in srgb, var(--color-accent) 65%, transparent),
-    0 0 1.25rem color-mix(in srgb, var(--color-accent) 30%, transparent);
-}
-
 /* Hero backdrop (index only) — full-bleed ambient layer behind the hero:
    matrix dots, marching-invaders canvas, or floating tech icons (see
    HERO_BACKDROP). Mounts on the layout wrapper so it can reach the true

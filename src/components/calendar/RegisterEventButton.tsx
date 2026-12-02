@@ -39,7 +39,7 @@ export function RegisterEventButton({
   const content = (
     <>
       <span className="relative z-2 flex min-w-0 flex-1 flex-col justify-center px-5 sm:px-6">
-        <span className="mb-1 text-[9px] font-semibold uppercase tracking-[0.22em] opacity-70">
+        <span className="mb-1 text-[10px] font-semibold lowercase opacity-70">
           {disabled ? 'Estado del evento' : 'Entrada al evento'}
         </span>
         <span className="flex items-center gap-2.5 text-base tracking-tight sm:text-lg">
@@ -50,7 +50,7 @@ export function RegisterEventButton({
           )}
           {disabled ? 'Evento finalizado' : 'Registrarse'}
         </span>
-        <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.16em] opacity-60">
+        <span className="mt-1 text-[10px] font-medium lowercase opacity-60">
           {disabled ? 'Registro cerrado' : 'Reserva tu lugar'}
         </span>
       </span>
@@ -66,7 +66,7 @@ export function RegisterEventButton({
         ) : (
           <span aria-hidden className="event-cta__barcode" />
         )}
-        <span className="flex items-center gap-1 text-[9px] uppercase tracking-[0.12em]">
+        <span className="flex items-center gap-1 text-[10px] lowercase">
           {disabled ? 'Finalizado' : 'Acceder'}
           {!disabled && <ArrowRight size={13} />}
         </span>

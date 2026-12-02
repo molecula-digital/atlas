@@ -30,7 +30,7 @@ export function LumaSourceBadge({
       tone="neutral"
       shape="square"
       title={title}
-      className={cn('font-semibold uppercase tracking-wider', className)}
+      className={cn('font-semibold lowercase', className)}
     >
       Luma
     </Badge>

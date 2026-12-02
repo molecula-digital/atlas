@@ -3,9 +3,9 @@ import { LogIn } from 'lucide-react'
 import { SignInButton } from '@/components/auth/SignInButton'
 
 export const metadata: Metadata = {
-  title: 'Iniciar sesion',
+  title: 'Iniciar sesión',
   description:
-    'Inicia sesion en Tech Atlas para administrar tus registros y publicar empleos.',
+    'Inicia sesión en Tech Atlas para administrar tus registros y publicar empleos.',
   robots: { index: false },
 }
 
@@ -16,11 +16,11 @@ export default function SignInPage() {
         <LogIn className="h-5 w-5 text-accent" />
       </div>
 
-      <h1 className="font-display text-xl font-bold uppercase tracking-tight text-primary">
-        Iniciar sesion
+      <h1 className="font-display text-xl font-bold tracking-tight text-primary">
+        Iniciar sesión
       </h1>
       <p className="mt-2 text-xs leading-relaxed text-muted">
-        Inicia sesion para administrar tus registros y publicar empleos.
+        Inicia sesión para administrar tus registros y publicar empleos.
       </p>
 
       <div className="mt-6 w-full">

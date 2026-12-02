@@ -1,15 +1,6 @@
 import type { Metadata } from 'next'
 import type { LucideIcon } from 'lucide-react'
-import {
-  CalendarDays,
-  ExternalLink,
-  FileText,
-  LayoutList,
-  Link2,
-  Newspaper,
-  Tag as TagIcon,
-  UserRound,
-} from 'lucide-react'
+import { CalendarDays, ExternalLink, Newspaper, UserRound } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { draftMode } from 'next/headers'
 import { RichText } from '@payloadcms/richtext-lexical/react'
@@ -78,18 +69,9 @@ export async function generateMetadata({
 }
 
 /** Card heading for the sidebar cards — same chrome as entry and event detail. */
-function SidebarTitle({
-  Icon,
-  children,
-}: {
-  Icon: LucideIcon
-  children: React.ReactNode
-}) {
+function SidebarTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mb-4 flex items-center gap-2 font-mono text-xs lowercase text-muted">
-      <Icon className="h-4 w-4 text-accent" />
-      {children}
-    </h2>
+    <h2 className="mb-4 font-mono text-xs lowercase text-muted">{children}</h2>
   )
 }
 
@@ -234,7 +216,7 @@ export default async function NewsDetailPage({
 
           <Reveal delay={0.1} className="order-4 space-y-4">
             <Card className="p-4">
-              <SidebarTitle Icon={LayoutList}>Detalles</SidebarTitle>
+              <SidebarTitle>Detalles</SidebarTitle>
               <div className="space-y-4">
                 <DetailRow label="Publicada" Icon={CalendarDays}>
                   <time dateTime={article.publishDate} className="font-mono">
@@ -268,7 +250,7 @@ export default async function NewsDetailPage({
 
             {tags.length > 0 && (
               <Card className="p-4">
-                <SidebarTitle Icon={TagIcon}>Etiquetas</SidebarTitle>
+                <SidebarTitle>Etiquetas</SidebarTitle>
                 <div className="flex flex-wrap gap-2">
                   {tags.map((tag) => (
                     <span
@@ -283,7 +265,7 @@ export default async function NewsDetailPage({
             )}
 
             <Card className="p-4">
-              <SidebarTitle Icon={Link2}>Acciones</SidebarTitle>
+              <SidebarTitle>Acciones</SidebarTitle>
               <div className="space-y-2">
                 {source && (
                   <a
@@ -348,7 +330,7 @@ export default async function NewsDetailPage({
           {hasContent && (
             <Reveal delay={0.06} className="order-3">
               <Card as="section">
-                <SidebarTitle Icon={FileText}>La nota</SidebarTitle>
+                <SidebarTitle>La nota</SidebarTitle>
                 <div className="prose prose-sm max-w-none dark:prose-invert prose-p:text-secondary prose-headings:text-primary prose-a:text-accent md:prose-base">
                   <RichText data={body} />
                 </div>

@@ -5,9 +5,6 @@ import {
   SlidersHorizontal,
   ChevronDown,
   ArrowUpDown,
-  MapPin,
-  Layers,
-  type LucideIcon,
 } from 'lucide-react'
 import {
   ENTRY_TYPE_COLORS,
@@ -16,7 +13,7 @@ import {
   type AtlasEntryType,
 } from '@/config'
 import { ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
-import { Breadcrumb } from '@/components/ui/Breadcrumb'
+import { PageHero } from '@/components/ui/PageHero'
 import { Card } from '@/components/ui/Card'
 import { PaginatedView } from '@/components/ui/PaginatedView'
 import { EntryCardSkeleton } from './EntryCardSkeleton'
@@ -34,8 +31,6 @@ import { WhatsAppCta } from '@/components/sections/WhatsAppCta'
 import { WHATSAPP_SURFACE } from '@/lib/analytics-events'
 import Link from 'next/link'
 import { formatCappedCount } from '@/lib/format'
-import { Eyebrow } from '@/components/design/Eyebrow'
-import { Mosaic } from '@/components/design/Mosaic'
 
 interface Props {
   cities: CityInfo[]
@@ -83,18 +78,9 @@ function renderEntryItem(
 
 /* ── DirectoryFilter ── */
 
-function FilterSectionTitle({
-  icon: Icon,
-  children,
-}: {
-  icon: LucideIcon
-  children: React.ReactNode
-}) {
+function FilterSectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h3 className="mb-3 flex items-center gap-2 font-mono text-xs lowercase text-muted">
-      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      {children}
-    </h3>
+    <h3 className="mb-3 font-mono text-xs lowercase text-muted">{children}</h3>
   )
 }
 
@@ -133,7 +119,7 @@ export default function DirectoryFilter({
     <>
       {/* Category filters */}
       <div>
-        <FilterSectionTitle icon={LayoutGrid}>Categorías</FilterSectionTitle>
+        <FilterSectionTitle>Categorías</FilterSectionTitle>
         <div className="space-y-1">
           <Link
             href="/directorio"
@@ -205,7 +191,7 @@ export default function DirectoryFilter({
         <>
           <hr className="border-border" />
           <div>
-            <FilterSectionTitle icon={Layers}>Sector</FilterSectionTitle>
+            <FilterSectionTitle>Sector</FilterSectionTitle>
             <SectorMultiSelect
               selected={selectedSectors}
               onChange={setSectors}
@@ -218,7 +204,7 @@ export default function DirectoryFilter({
 
       {/* City filters */}
       <div>
-        <FilterSectionTitle icon={MapPin}>Municipios</FilterSectionTitle>
+        <FilterSectionTitle>Municipios</FilterSectionTitle>
         <div className="space-y-1">
           {sortedCities.map((mun) => (
             <button
@@ -247,7 +233,7 @@ export default function DirectoryFilter({
 
       {/* Sort options */}
       <div>
-        <FilterSectionTitle icon={ArrowUpDown}>Ordenar</FilterSectionTitle>
+        <FilterSectionTitle>Ordenar</FilterSectionTitle>
         <div className="space-y-1">
           {SORT_OPTIONS.map((opt) => {
             const isActive = currentSort === opt.value
@@ -277,8 +263,11 @@ export default function DirectoryFilter({
 
   return (
     <div id="directory-top">
-      <Breadcrumb
-        items={
+      <PageHero
+        eyebrow="directorio"
+        title={heading}
+        description="Explora el directorio del ecosistema tech."
+        breadcrumb={
           activeCityName || activeTypeName
             ? [
                 { label: 'Inicio', href: '/' },
@@ -287,25 +276,6 @@ export default function DirectoryFilter({
               ]
             : [{ label: 'Inicio', href: '/' }, { label: 'Directorio' }]
         }
-      />
-
-      {/* Heading, in the footer's language (same as PageHero) */}
-      <div>
-        <Eyebrow>directorio</Eyebrow>
-        <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.02] tracking-tight text-primary md:text-5xl">
-          {heading}
-        </h1>
-        <p className="mt-4 text-base text-secondary md:text-lg">
-          Explora el directorio del ecosistema tech.
-        </p>
-      </div>
-      <Mosaic
-        cols={60}
-        rows={3}
-        fade="left"
-        seed={11}
-        anchor="top"
-        className="mt-6 mb-6 h-8 sm:h-10"
       />
 
       {/* Mobile filter panel */}
