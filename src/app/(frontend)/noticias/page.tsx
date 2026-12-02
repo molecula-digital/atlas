@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
 import { Newspaper } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
-import NoticiasContent from './NoticiasContent'
+import { getPayloadClient } from '@/lib/payload'
 import { SITE_URL } from '@/config'
+import NoticiasContent from './NoticiasContent'
 
 export const revalidate = 3600
 
@@ -18,7 +19,26 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 }
 
-export default function NoticiasPage() {
+/** Published articles per category, for the filter chips. */
+async function getCategoryCounts() {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'news',
+    where: { _status: { equals: 'published' } },
+    select: { category: true },
+    pagination: false,
+    depth: 0,
+  })
+  const counts: Record<string, number> = {}
+  for (const doc of result.docs) {
+    if (doc.category) counts[doc.category] = (counts[doc.category] ?? 0) + 1
+  }
+  return { counts, total: result.docs.length }
+}
+
+export default async function NoticiasPage() {
+  const { counts, total } = await getCategoryCounts()
+
   return (
     <section>
       <PageHero
@@ -33,7 +53,7 @@ export default function NoticiasPage() {
         description="Lanzamientos, convocatorias y movimientos del ecosistema tecnológico de Sinaloa, en un solo lugar."
         breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Noticias' }]}
       />
-      <NoticiasContent />
+      <NoticiasContent counts={counts} total={total} />
     </section>
   )
 }
