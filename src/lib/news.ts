@@ -59,12 +59,15 @@ export function getNewsSource(article: Pick<News, 'source' | 'body'>): {
   }
 
   const children = (article.body?.root?.children ?? []) as LexicalNode[]
-  for (let i = children.length - 1; i >= 0; i--) {
-    const node = children[i]
-    if (!/^\s*fuente\s*:/i.test(textOf(node))) continue
+  // Only the closing paragraph counts: a "Fuente:" line mid-article (e.g. a
+  // chart credit) stays part of the body.
+  let i = children.length - 1
+  while (i >= 0 && textOf(children[i]).trim() === '') i--
+  const node = i >= 0 ? children[i] : null
+  if (node && /^\s*fuente\s*:/i.test(textOf(node))) {
     const link = firstLink(node)
     const linkUrl = link?.fields?.url ?? link?.url
-    if (!link || !linkUrl) break
+    if (!link || !linkUrl) return { source: null, body: article.body }
     const name = textOf(link).trim() || hostname(linkUrl)
     const remaining = children.filter((_, index) => index !== i)
     return {
@@ -91,7 +94,9 @@ export function withoutExcerptLead(
   body: NewsBody,
   excerpt: string | null | undefined,
 ): { body: NewsBody; hasContent: boolean } {
-  const children = (body?.root?.children ?? []) as LexicalNode[]
+  // Drafts can be saved without a body (Payload skips `required` on drafts).
+  if (!body?.root) return { body, hasContent: false }
+  const children = (body.root.children ?? []) as LexicalNode[]
   const lead = normalize(excerpt)
   const remaining =
     lead && children.length > 0 && normalize(textOf(children[0])) === lead

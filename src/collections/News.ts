@@ -74,6 +74,7 @@ export const News: CollectionConfig = {
       label: 'Categoría',
       type: 'select',
       options: NEWS_CATEGORY_OPTIONS,
+      index: true,
       admin: { position: 'sidebar' },
     },
     {

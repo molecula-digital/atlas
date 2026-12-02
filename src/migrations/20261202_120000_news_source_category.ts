@@ -74,11 +74,14 @@ export async function up({ db }: MigrateUpArgs): Promise<void> {
 
     CREATE INDEX IF NOT EXISTS "news_category_idx"
       ON "payload"."news" USING btree ("category");
+    CREATE INDEX IF NOT EXISTS "_news_v_version_version_category_idx"
+      ON "payload"."_news_v" USING btree ("version_category");
   `)
 }
 
 export async function down({ db }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
+    DROP INDEX IF EXISTS "payload"."_news_v_version_version_category_idx";
     DROP INDEX IF EXISTS "payload"."news_category_idx";
 
     ALTER TABLE "payload"."_news_v"

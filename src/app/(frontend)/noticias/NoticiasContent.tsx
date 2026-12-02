@@ -63,7 +63,7 @@ export default function NoticiasContent({
     (): Record<string, string> => (category ? { category } : {}),
     [category],
   )
-  const { data, loading, page, setPage } = usePaginatedData<NewsCardData>({
+  const { data, loading, setPage } = usePaginatedData<NewsCardData>({
     endpoint: '/api/directory/news',
     params,
     pageSize: PAGE_SIZE,
@@ -90,7 +90,7 @@ export default function NoticiasContent({
   ]
 
   const docs = data?.docs ?? []
-  const lead = page === 1 ? docs[0] : undefined
+  const lead = data?.page === 1 ? docs[0] : undefined
   const rest = lead ? docs.slice(1) : docs
 
   return (
@@ -125,7 +125,7 @@ export default function NoticiasContent({
 
       {loading ? (
         <div className="space-y-4">
-          {page === 1 && <CardSkeleton featured />}
+          <CardSkeleton featured />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }, (_, i) => (
               <CardSkeleton key={i} />
@@ -139,7 +139,7 @@ export default function NoticiasContent({
           {lead && <NewsCard article={lead} featured />}
           {rest.length > 0 && (
             <Stagger
-              key={`${category}-${page}`}
+              key={`${category}-${data?.page ?? 1}`}
               className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
             >
               {rest.map((article) => (
