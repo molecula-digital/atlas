@@ -133,6 +133,25 @@ html {
   }
 }
 
+/* Dark sheet: an always-dark surface (footer, community band) in both themes.
+   It re-declares the dark-theme tokens so every utility inside renders dark;
+   add the `dark` class next to it for `dark:` variants. The hairline keeps the
+   rounded edge visible against the near-black page in the dark theme. */
+.sheet-dark {
+  --color-accent: #7dd181;
+  --color-background: #080808;
+  --color-primary: #ffffff;
+  --color-secondary: #b4b4ae;
+  --color-muted: #7d7d78;
+  --color-border: #2a2a28;
+  --color-card: #111211;
+  --color-elevated: #191a19;
+  --color-accent-foreground: #0a120c;
+  background: #0b0c0b;
+  color: var(--color-secondary);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
 /* Terminal-inspired headings */
 .terminal-title::before {
   content: '>';
