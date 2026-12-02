@@ -41,7 +41,7 @@ export default function SubmitWizard({ cities }: Props) {
     return (
       <div className="text-center py-16 space-y-4">
         <CheckCircle className="w-16 h-16 mx-auto text-accent" />
-        <h2 className="text-2xl font-sans font-bold text-primary">
+        <h2 className="text-2xl font-display font-bold text-primary">
           {copy?.successTitle ?? 'Registro enviado'}
         </h2>
         <p className="text-secondary max-w-md mx-auto">
@@ -66,7 +66,7 @@ export default function SubmitWizard({ cities }: Props) {
     return (
       <div className="text-center py-16 space-y-4">
         <AlertCircle className="w-16 h-16 mx-auto text-red-500" />
-        <h2 className="text-2xl font-sans font-bold text-primary">
+        <h2 className="text-2xl font-display font-bold text-primary">
           Error al enviar
         </h2>
         <p className="text-secondary max-w-md mx-auto">

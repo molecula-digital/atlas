@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { MapPin } from 'lucide-react'
 import { EntryBadge } from '@/components/entries/EntryBadge'
 import { ClampedText } from '@/components/ui/ClampedText'
@@ -9,6 +8,7 @@ import { getEntryUrl, getCityName, type AtlasEntryType } from '@/config'
 import { toPublicMediaUrl } from '@/lib/media-url'
 import { cn } from '@/lib/utils'
 import { captureEntryCardClicked, type EntrySurface } from '@/lib/analytics'
+import { LogoTile } from './LogoTile'
 
 export interface EntryStripProps {
   slug: string
@@ -49,21 +49,12 @@ export function EntryStrip({
         className,
       )}
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-accent/20 bg-accent/10">
-        {logoUrl ? (
-          <Image
-            src={logoUrl}
-            alt={logo?.alt ?? `${name} logo`}
-            width={32}
-            height={32}
-            className="h-8 w-8 object-contain"
-          />
-        ) : (
-          <span className="text-sm font-sans font-bold text-accent">
-            {name.charAt(0)}
-          </span>
-        )}
-      </div>
+      <LogoTile
+        logoUrl={logoUrl}
+        name={name}
+        alt={logo?.alt}
+        className="size-10 shrink-0 rounded-md p-1"
+      />
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">

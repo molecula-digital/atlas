@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { usePathname } from 'next/navigation'
 import { MATRIX_BOX_SIZE } from '@/config'
 
 type MovementDirection =
@@ -204,4 +205,13 @@ export function MatrixBackground({
       aria-hidden="true"
     />
   )
+}
+
+/** The grid only lives on the home page; every other page sits on the plain background. */
+export function HomeMatrixBackground(
+  props: Parameters<typeof MatrixBackground>[0],
+) {
+  const pathname = usePathname()
+  if (pathname !== '/') return null
+  return <MatrixBackground {...props} />
 }

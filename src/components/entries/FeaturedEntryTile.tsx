@@ -8,6 +8,9 @@ import { ClampedText } from '@/components/ui/ClampedText'
 import { getEntryUrl, getCityName, type AtlasEntryType } from '@/config'
 import { toPublicMediaUrl } from '@/lib/media-url'
 import { captureEntryCardClicked, type EntrySurface } from '@/lib/analytics'
+import { cn } from '@/lib/utils'
+import { LogoTile } from './LogoTile'
+import styles from './logo-tile.module.css'
 
 export interface FeaturedEntryTileProps {
   slug: string
@@ -47,7 +50,12 @@ export function FeaturedEntryTile({
       }
       className="group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-accent/40"
     >
-      <div className="relative h-24 shrink-0 overflow-hidden bg-elevated">
+      <div
+        className={cn(
+          styles.banner,
+          'relative flex h-24 shrink-0 items-center justify-center overflow-hidden border-b border-border',
+        )}
+      >
         {coverUrl ? (
           <Image
             src={coverUrl}
@@ -56,40 +64,19 @@ export function FeaturedEntryTile({
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
           />
-        ) : logoUrl ? (
-          <div className="relative flex h-full items-center justify-center overflow-hidden p-4">
-            <Image
-              src={logoUrl}
-              alt=""
-              aria-hidden="true"
-              width={64}
-              height={64}
-              className="absolute inset-0 h-full w-full scale-150 object-cover opacity-70 blur-2xl saturate-150"
-            />
-            <div className="absolute inset-0 bg-gradient-to-br from-card/20 via-transparent to-card/60" />
-            <Image
-              src={logoUrl}
-              alt={name}
-              width={56}
-              height={56}
-              className="relative max-h-14 max-w-[70%] object-contain drop-shadow-md"
-            />
-          </div>
         ) : (
-          <div className="flex h-full items-center justify-center bg-gradient-to-br from-accent/25 via-elevated to-card text-3xl font-mono font-bold text-accent">
-            {name.charAt(0)}
-          </div>
+          <LogoTile
+            logoUrl={logoUrl}
+            name={name}
+            className="size-16 transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
         )}
         {coverUrl && logoUrl && (
-          <div className="absolute bottom-1.5 right-1.5 rounded-md border border-border bg-card p-0.5">
-            <Image
-              src={logoUrl}
-              alt={`${name} logo`}
-              width={28}
-              height={28}
-              className="h-7 w-7 object-contain"
-            />
-          </div>
+          <LogoTile
+            logoUrl={logoUrl}
+            name={name}
+            className="absolute right-1.5 bottom-1.5 size-8 rounded-md p-1"
+          />
         )}
       </div>
 

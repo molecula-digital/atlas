@@ -28,7 +28,7 @@ export function CreateResourceCard({
         className,
       )}
     >
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-dashed border-border bg-elevated text-muted transition-colors group-hover:border-accent/40 group-hover:text-accent">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-dashed border-border bg-elevated text-muted transition-colors group-hover:border-accent/40 group-hover:text-accent">
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">

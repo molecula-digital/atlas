@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { GitHubIcon, LinkedInIcon, XIcon } from '@/components/icons/SocialIcons'
+import { Reveal } from '@/components/motion/Reveal'
 import { ProfileEditButton } from './ProfileEditButton'
 
 function normalizeHref(
@@ -75,7 +76,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
         ]}
       />
 
-      <div className="mx-auto mt-8 max-w-2xl">
+      <Reveal className="mx-auto mt-8 max-w-2xl">
         <Card className="shadow-sm sm:p-8">
           <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
             <div className="w-20 h-20 rounded-full overflow-hidden border border-border bg-elevated shrink-0 flex items-center justify-center text-2xl font-mono font-bold text-accent">
@@ -94,7 +95,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
             </div>
 
             <div className="min-w-0 flex-1">
-              <h1 className="terminal-title text-2xl md:text-3xl font-sans font-bold text-primary">
+              <h1 className="terminal-title text-2xl md:text-3xl font-display font-bold text-primary">
                 {profile.name}
               </h1>
               {subtitle && (
@@ -147,7 +148,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
             </div>
           )}
         </Card>
-      </div>
+      </Reveal>
     </div>
   )
 }

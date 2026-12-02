@@ -13,7 +13,7 @@ export default function StepDetails({ state, setField }: StepProps) {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-sans font-bold text-primary">Detalles</h2>
+      <h2 className="text-xl font-display font-bold text-primary">Detalles</h2>
       <p className="text-sm text-secondary">
         {entryType === 'person'
           ? 'Información sobre tu perfil profesional. Todos opcionales.'

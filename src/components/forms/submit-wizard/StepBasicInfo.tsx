@@ -9,7 +9,9 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-sans font-bold text-primary">Información</h2>
+      <h2 className="text-xl font-display font-bold text-primary">
+        Información
+      </h2>
       <div className="space-y-3">
         <label className="block">
           <span className="text-xs font-mono text-muted uppercase tracking-wider">

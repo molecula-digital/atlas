@@ -1,12 +1,21 @@
 import '@/styles/globals.css'
 import Script from 'next/script'
-import { JetBrains_Mono, Space_Grotesk } from 'next/font/google'
+import { JetBrains_Mono, Space_Grotesk, Space_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
-import { MatrixBackground } from '@/components/layout/MatrixBackground'
+import { HomeMatrixBackground } from '@/components/layout/MatrixBackground'
 import { HeroBackdrop } from '@/components/layout/HeroBackdrop'
 import { SiteFrame } from '@/components/layout/SiteFrame'
+
+// Three faces, one role each (see globals.css): Space Mono for display
+// titles, JetBrains Mono for mono UI details, Space Grotesk for text.
+const spaceMono = Space_Mono({
+  weight: '700',
+  subsets: ['latin'],
+  variable: '--font-display',
+  display: 'swap',
+})
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
@@ -28,7 +37,7 @@ export default function FrontendLayout({
   return (
     <html
       lang="es-MX"
-      className={`${jetbrainsMono.variable} ${spaceGrotesk.variable}`}
+      className={`${spaceMono.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
@@ -44,7 +53,7 @@ export default function FrontendLayout({
       <body className="bg-background">
         <ThemeProvider>
           <div className="font-sans w-full min-h-screen flex flex-col text-secondary selection:bg-accent selection:text-accent-foreground relative overflow-x-clip">
-            <MatrixBackground highlight={false} />
+            <HomeMatrixBackground highlight={false} />
             <HeroBackdrop />
             <div className="relative z-10 flex flex-col flex-1">
               <Header />

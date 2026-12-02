@@ -5,6 +5,7 @@ import FeaturedCarousel from '@/components/entries/FeaturedCarousel'
 import { DirectoryCtaLink } from '@/components/entries/DirectoryCtaLink'
 import { type AtlasEntryType } from '@/config'
 import { SectionTitle } from '@/components/ui/SectionTitle'
+import { Reveal, Stagger, StaggerItem } from '@/components/motion/Reveal'
 import { DIRECTORY_CTA, ENTRY_SURFACE } from '@/lib/analytics-events'
 
 interface FeaturedEntry {
@@ -36,7 +37,7 @@ export function FeaturedSection({
   return (
     <SectionBlock>
       <div className="min-w-0">
-        <div className="mb-6 flex items-center justify-between">
+        <Reveal className="mb-6 flex items-center justify-between">
           <SectionTitle description="Registros destacados del directorio.">
             Destacados
           </SectionTitle>
@@ -59,7 +60,7 @@ export function FeaturedSection({
               />
             </svg>
           </DirectoryCtaLink>
-        </div>
+        </Reveal>
 
         <div className="overflow-hidden rounded-lg border border-border bg-card p-4 sm:p-6">
           <div className="flex min-w-0 flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-stretch xl:gap-8">
@@ -74,21 +75,22 @@ export function FeaturedSection({
 
               {/* Three across from lg up, so the six tiles always land in two rows and the
                   sidebar never has a three-row column to stretch against */}
-              <div className="hidden min-w-0 gap-3 lg:grid lg:grid-cols-3">
+              <Stagger className="hidden min-w-0 gap-3 lg:grid lg:grid-cols-3">
                 {displayEntries.map((entry) => (
-                  <FeaturedEntryTile
-                    key={entry.slug}
-                    slug={entry.slug}
-                    name={entry.name}
-                    tagline={entry.tagline}
-                    entryType={entry.entryType}
-                    logo={entry.logo}
-                    coverImage={entry.coverImage}
-                    city={entry.city}
-                    surface={ENTRY_SURFACE.homeFeatured}
-                  />
+                  <StaggerItem key={entry.slug} className="min-w-0">
+                    <FeaturedEntryTile
+                      slug={entry.slug}
+                      name={entry.name}
+                      tagline={entry.tagline}
+                      entryType={entry.entryType}
+                      logo={entry.logo}
+                      coverImage={entry.coverImage}
+                      city={entry.city}
+                      surface={ENTRY_SURFACE.homeFeatured}
+                    />
+                  </StaggerItem>
                 ))}
-              </div>
+              </Stagger>
             </div>
 
             {displayLatest.length > 0 && (
@@ -98,21 +100,27 @@ export function FeaturedSection({
                 </h3>
                 {/* Fixed gap instead of justify-between: spread-to-fill turned any height
                     difference with the tiles into gaping holes between strips */}
-                <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:flex-col">
+                <Stagger
+                  delay={0.1}
+                  className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:flex xl:flex-col"
+                >
                   {displayLatest.map((entry, index) => (
-                    <EntryStrip
+                    <StaggerItem
                       key={entry.slug}
-                      slug={entry.slug}
-                      name={entry.name}
-                      entryType={entry.entryType}
-                      logo={entry.logo}
-                      tagline={entry.tagline}
-                      city={entry.city}
-                      surface={ENTRY_SURFACE.homeLatest}
-                      className={index >= 4 ? 'hidden xl:flex' : undefined}
-                    />
+                      className={index >= 4 ? 'hidden xl:block' : undefined}
+                    >
+                      <EntryStrip
+                        slug={entry.slug}
+                        name={entry.name}
+                        entryType={entry.entryType}
+                        logo={entry.logo}
+                        tagline={entry.tagline}
+                        city={entry.city}
+                        surface={ENTRY_SURFACE.homeLatest}
+                      />
+                    </StaggerItem>
                   ))}
-                </div>
+                </Stagger>
               </div>
             )}
           </div>

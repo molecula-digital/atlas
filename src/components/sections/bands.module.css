@@ -1,0 +1,87 @@
+/*
+ * Full-bleed home bands. The hero sits on the plain page background with
+ * neutral contour rings; the community band keeps a soft accent glow. Colours
+ * come from the theme tokens, so both themes follow without separate values.
+ */
+
+/* Breaks out of the SiteFrame gutters to the viewport edges. The layout
+   wrapper clips overflow-x, so the scrollbar's share of 100vw never scrolls. */
+.bleed {
+  margin-inline: calc(50% - 50vw);
+}
+
+.heroBand {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-background);
+}
+
+/* Contour rings, fading out toward the bottom of the band. */
+.heroBand::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background-image: repeating-radial-gradient(
+    circle at 8% 92%,
+    transparent 0 38px,
+    color-mix(in srgb, var(--color-primary) 7%, transparent) 38px 39px
+  );
+  -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 85%);
+  mask-image: linear-gradient(to bottom, black 30%, transparent 85%);
+}
+
+.band {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(
+      90% 70% at 100% 0%,
+      color-mix(in srgb, var(--color-accent) 9%, transparent),
+      transparent 65%
+    ),
+    var(--color-elevated);
+  border-block: 1px solid var(--color-border);
+}
+
+.band::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background-image: repeating-radial-gradient(
+    circle at 100% 0%,
+    transparent 0 38px,
+    color-mix(in srgb, var(--color-accent) 10%, transparent) 38px 39px
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at 100% 0%,
+    black 0,
+    transparent 55%
+  );
+  mask-image: radial-gradient(circle at 100% 0%, black 0, transparent 55%);
+}
+
+/* Contour rings radiating from the CTA card's corner, kept clear of the copy. */
+.ctaRings {
+  opacity: 0.22;
+  background-image: repeating-radial-gradient(
+    circle at 100% 100%,
+    transparent 0 26px,
+    currentColor 26px 27px
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at 100% 100%,
+    black 0,
+    black 30%,
+    transparent 62%
+  );
+  mask-image: radial-gradient(
+    circle at 100% 100%,
+    black 0,
+    black 30%,
+    transparent 62%
+  );
+}

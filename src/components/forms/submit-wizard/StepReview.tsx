@@ -38,7 +38,7 @@ export default function StepReview({
 }: Props) {
   return (
     <div className="space-y-6">
-      <h2 className="text-xl font-sans font-bold text-primary">
+      <h2 className="text-xl font-display font-bold text-primary">
         Imágenes y envío
       </h2>
 

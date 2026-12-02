@@ -24,7 +24,7 @@ function EventMetaRow({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-elevated text-muted">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-elevated text-muted">
         <Icon size={16} />
       </span>
       <div className="min-w-0">

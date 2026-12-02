@@ -14,6 +14,9 @@ const nextConfig: NextConfig = {
     '/*': ['./node_modules/@img/**/*'],
   },
   images: {
+    // Local dev serves media from MinIO on localhost:9000. Next refuses to
+    // optimize private-network images unless this is set; production uses the CDN.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === 'development',
     remotePatterns: [
       // Bucket objects are always served via the CDN custom domain.
       {

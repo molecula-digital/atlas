@@ -53,7 +53,7 @@ export function MyJobs() {
             key={i}
             className="bg-card border border-border rounded-lg p-4 flex items-start gap-3"
           >
-            <div className="w-9 h-9 rounded-lg bg-elevated" />
+            <div className="w-9 h-9 rounded-md bg-elevated" />
             <div className="flex-1 space-y-2">
               <div className="flex gap-2">
                 <div className="h-4 w-20 bg-elevated rounded-full" />
@@ -134,7 +134,7 @@ export function MyJobs() {
             className={`bg-card border border-border rounded-lg p-4 ${isExpired ? 'opacity-60' : ''}`}
           >
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-elevated border border-border flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-md bg-elevated border border-border flex items-center justify-center shrink-0">
                 <Briefcase className="w-4 h-4 text-muted" />
               </div>
 

@@ -14,7 +14,7 @@ export function NewsletterSection() {
 
           <div className="flex flex-col justify-center gap-5 p-6 sm:p-8 md:col-span-2">
             <div className="space-y-3">
-              <h2 className="terminal-title font-sans text-xl font-bold tracking-tight text-primary uppercase sm:text-2xl">
+              <h2 className="terminal-title font-display text-xl font-bold tracking-tight text-primary uppercase sm:text-2xl">
                 Recibe novedades del ecosistema
               </h2>
               <p className="max-w-md text-sm leading-relaxed text-secondary">

@@ -7,7 +7,7 @@ export function CtaSection() {
     <SectionBlock>
       <div className="max-w-3xl mx-auto text-center">
         <div className="bg-card border border-border rounded-lg p-8 md:p-12 space-y-6">
-          <h2 className="terminal-title text-2xl md:text-3xl font-sans font-bold text-primary uppercase">
+          <h2 className="terminal-title text-2xl md:text-3xl font-display font-bold text-primary uppercase">
             Pon a Sinaloa en el mapa
           </h2>
           <p className="text-secondary max-w-lg mx-auto">

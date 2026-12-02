@@ -23,7 +23,7 @@ export default function StepLinks({ state, setField }: StepProps) {
   return (
     <div className="space-y-6">
       <div className="space-y-4">
-        <h2 className="text-xl font-sans font-bold text-primary">Enlaces</h2>
+        <h2 className="text-xl font-display font-bold text-primary">Enlaces</h2>
         <p className="text-sm text-secondary">
           Todos los campos son opcionales.
         </p>
