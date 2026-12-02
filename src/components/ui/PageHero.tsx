@@ -36,8 +36,10 @@ export function PageHero({
         </p>
       </div>
 
+      {/* 90 columns keep the band wider than any header (30:1), so `slice`
+          scales by height and trims the sparse left edge, never a row. */}
       <Mosaic
-        cols={60}
+        cols={90}
         rows={3}
         fade="left"
         seed={11}

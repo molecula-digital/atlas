@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { SiteFrame } from '@/components/layout/SiteFrame'
 import { Reveal } from '@/components/motion/Reveal'
 import { Mosaic } from '@/components/design/Mosaic'
 import { SectionTitle } from '@/components/ui/SectionTitle'
@@ -8,13 +7,13 @@ import { CommunityPhotoMosaic } from '@/components/community/CommunityPhotoMosai
 import { WhatsAppCta } from '@/components/sections/WhatsAppCta'
 import { getCommunityPhotos } from '@/lib/community-photos'
 import { WHATSAPP_SURFACE } from '@/lib/analytics-events'
-import { cn } from '@/lib/utils'
-import styles from './bands.module.css'
 
 /**
- * Full-bleed community band, in the footer's language: a dark sheet with large
- * rounded corners over a band of accent squares. Photo-first, with the
- * "Únete a la conversación" WhatsApp block under the photos.
+ * Community band in the footer's language: a dark sheet with large rounded
+ * corners over a band of accent squares. It sits a little wider than the
+ * content instead of full-bleed, so a classic scrollbar never clips its right
+ * corners. Photo-first, with the "Únete a la conversación" WhatsApp block
+ * under the photos.
  */
 export async function CommunitySection() {
   // A pool for the mosaic to pick from on each visit (see CommunityPhotoMosaic).
@@ -25,11 +24,11 @@ export async function CommunitySection() {
     <section
       id="comunidad"
       aria-labelledby="comunidad-title"
-      className={cn(styles.bleed, 'my-12')}
+      className="my-12 -mx-2 sm:-mx-4 lg:-mx-8"
     >
       <Mosaic className="h-14 sm:h-20 lg:h-24" seed={23} />
       <div className="sheet-dark dark relative -mt-5 rounded-[2rem] sm:-mt-6 sm:rounded-[2.5rem]">
-        <SiteFrame className="py-14 md:py-20">
+        <div className="px-5 py-12 sm:px-8 md:py-16 lg:px-12">
           <Reveal className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <SectionTitle
               eyebrow="comunidad"
@@ -57,7 +56,7 @@ export async function CommunitySection() {
           <Reveal className="mt-6">
             <WhatsAppCta surface={WHATSAPP_SURFACE.communitySection} />
           </Reveal>
-        </SiteFrame>
+        </div>
       </div>
     </section>
   )

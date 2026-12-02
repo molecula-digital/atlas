@@ -93,7 +93,7 @@ export default function EditJobPage() {
                 <div className="mb-6 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-700 dark:text-red-400 flex items-start gap-2">
                   <XCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-xs lowercase font-mono mb-1">
+                    <p className="font-medium text-xs font-mono mb-1">
                       Nota de moderacion
                     </p>
                     <p>{job.moderationNote}</p>
@@ -106,7 +106,7 @@ export default function EditJobPage() {
                 <div className="mb-6 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-sm text-green-700 dark:text-green-400 flex items-start gap-2">
                   <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-xs lowercase font-mono mb-1">
+                    <p className="font-medium text-xs font-mono mb-1">
                       Cambios guardados
                     </p>
                     <p>

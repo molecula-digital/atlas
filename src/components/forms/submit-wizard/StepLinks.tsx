@@ -29,9 +29,7 @@ export default function StepLinks({ state, setField }: StepProps) {
         </p>
         <div className="space-y-3">
           <label className="block">
-            <span className="text-xs font-mono text-muted lowercase">
-              Sitio web
-            </span>
+            <span className="text-xs font-mono text-muted">Sitio web</span>
             <input
               type="url"
               value={state.website}
@@ -41,7 +39,7 @@ export default function StepLinks({ state, setField }: StepProps) {
             />
           </label>
           <label className="block">
-            <span className="text-xs font-mono text-muted lowercase">X</span>
+            <span className="text-xs font-mono text-muted">X</span>
             <input
               type="text"
               value={state.x}
@@ -51,9 +49,7 @@ export default function StepLinks({ state, setField }: StepProps) {
             />
           </label>
           <label className="block">
-            <span className="text-xs font-mono text-muted lowercase">
-              Instagram
-            </span>
+            <span className="text-xs font-mono text-muted">Instagram</span>
             <input
               type="text"
               value={state.instagram}
@@ -63,9 +59,7 @@ export default function StepLinks({ state, setField }: StepProps) {
             />
           </label>
           <label className="block">
-            <span className="text-xs font-mono text-muted lowercase">
-              LinkedIn
-            </span>
+            <span className="text-xs font-mono text-muted">LinkedIn</span>
             <input
               type="url"
               value={state.linkedin}
@@ -75,9 +69,7 @@ export default function StepLinks({ state, setField }: StepProps) {
             />
           </label>
           <label className="block">
-            <span className="text-xs font-mono text-muted lowercase">
-              GitHub
-            </span>
+            <span className="text-xs font-mono text-muted">GitHub</span>
             <input
               type="text"
               value={state.github}
@@ -87,9 +79,7 @@ export default function StepLinks({ state, setField }: StepProps) {
             />
           </label>
           <label className="block">
-            <span className="text-xs font-mono text-muted lowercase">
-              YouTube
-            </span>
+            <span className="text-xs font-mono text-muted">YouTube</span>
             <input
               type="url"
               value={state.youtube}
@@ -101,9 +91,7 @@ export default function StepLinks({ state, setField }: StepProps) {
           {state.entryType === 'community' && (
             <>
               <label className="block">
-                <span className="text-xs font-mono text-muted lowercase">
-                  Discord
-                </span>
+                <span className="text-xs font-mono text-muted">Discord</span>
                 <input
                   type="url"
                   value={state.discord}
@@ -113,9 +101,7 @@ export default function StepLinks({ state, setField }: StepProps) {
                 />
               </label>
               <label className="block">
-                <span className="text-xs font-mono text-muted lowercase">
-                  Telegram
-                </span>
+                <span className="text-xs font-mono text-muted">Telegram</span>
                 <input
                   type="url"
                   value={state.telegram}

@@ -29,7 +29,7 @@ const inputClass =
   'mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-base sm:text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors'
 const selectClass =
   'mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-base sm:text-sm focus:outline-hidden focus:border-accent transition-colors'
-const labelClass = 'text-xs font-mono text-muted lowercase'
+const labelClass = 'text-xs font-mono text-muted'
 const checkboxClass =
   'w-4 h-4 rounded border-border text-accent focus:ring-accent'
 
@@ -184,7 +184,7 @@ export function EditEntryForm() {
                 <div className="mb-6 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-700 dark:text-red-400 flex items-start gap-2">
                   <XCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-xs lowercase font-mono mb-1">
+                    <p className="font-medium text-xs font-mono mb-1">
                       Nota de moderacion
                     </p>
                     <p>{entry.moderationNote}</p>
@@ -197,7 +197,7 @@ export function EditEntryForm() {
                 <div className="mb-6 p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-sm text-green-700 dark:text-green-400 flex items-start gap-2">
                   <CheckCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-xs lowercase font-mono mb-1">
+                    <p className="font-medium text-xs font-mono mb-1">
                       Cambios guardados
                     </p>
                     <p>
@@ -219,7 +219,7 @@ export function EditEntryForm() {
                   {/* ── Images ── */}
                   <div className="space-y-4">
                     <h2 className="text-lg font-display font-bold text-primary">
-                      Imagenes
+                      Imágenes
                     </h2>
                     <div className="space-y-3">
                       <div>
@@ -372,7 +372,7 @@ export function EditEntryForm() {
                   {/* ���─ Body (Markdown) ── */}
                   <div className="space-y-4">
                     <h2 className="text-lg font-display font-bold text-primary">
-                      Descripcion
+                      Descripción
                     </h2>
                     <label className="block">
                       <span className={labelClass}>Contenido (Markdown)</span>
@@ -457,7 +457,7 @@ export function EditEntryForm() {
                           </select>
                         </label>
                         <label className="block">
-                          <span className={labelClass}>Tecnologias</span>
+                          <span className={labelClass}>Tecnologías</span>
                           <input
                             type="text"
                             value={technologies}

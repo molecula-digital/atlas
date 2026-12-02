@@ -38,7 +38,8 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
           <Stagger>
             <StaggerItem>
               <StatusPill>
-                Directorio y comunidad · {counts.total} registros
+                Directorio y comunidad · {counts.total.toLocaleString('es-MX')}{' '}
+                {counts.total === 1 ? 'registro' : 'registros'}
               </StatusPill>
             </StaggerItem>
             {/* The title stays out of the animation so it paints with the
