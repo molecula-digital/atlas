@@ -260,7 +260,7 @@ function InfoCard({ city, total }: { city: CityStat | null; total: number }) {
         >
           {city ? (
             <>
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+              <p className="font-mono text-xs text-muted">
                 Municipio{city.seat ? ` · ${city.seat}` : ''}
               </p>
               <p className="mt-1 flex items-baseline justify-between gap-3">
@@ -317,7 +317,7 @@ function InfoCard({ city, total }: { city: CityStat | null; total: number }) {
             </>
           ) : (
             <>
-              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-accent">
+              <p className="font-mono text-xs text-muted">
                 Sinaloa · todo el estado
               </p>
               <p className="mt-1 flex items-baseline gap-2">

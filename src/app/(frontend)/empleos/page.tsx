@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Briefcase } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import EmpleosContent from './EmpleosContent'
 import { SITE_URL } from '@/config'
@@ -24,7 +23,7 @@ export default function EmpleosPage() {
   return (
     <section>
       <PageHero
-        icon={Briefcase}
+        eyebrow="empleos"
         title={
           <>
             Bolsa

@@ -5,8 +5,7 @@ import { SectionBlock } from '@/components/layout/SectionBlock'
 import { SectionTitle } from '@/components/ui/SectionTitle'
 import { Reveal } from '@/components/motion/Reveal'
 import { FAQS } from '@/config'
-import { cn } from '@/lib/utils'
-import styles from './bands.module.css'
+import { Mosaic } from '@/components/design/Mosaic'
 
 /**
  * FAQ and the closing call to action share one section: the questions people
@@ -17,7 +16,10 @@ export function FaqCtaSection({ total }: { total: number }) {
     <SectionBlock aria-labelledby="faq-title" className="py-10 md:py-14">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-14">
         <Reveal className="min-w-0">
-          <SectionTitle description="Sobre el directorio y cómo aparecer en él.">
+          <SectionTitle
+            eyebrow="preguntas"
+            description="Sobre el directorio y cómo aparecer en él."
+          >
             <span id="faq-title">Preguntas frecuentes</span>
           </SectionTitle>
           <div className="mt-6">
@@ -30,11 +32,15 @@ export function FaqCtaSection({ total }: { total: number }) {
             aria-labelledby="cta-title"
             className="relative isolate overflow-hidden rounded-xl bg-accent p-7 text-accent-foreground md:p-9"
           >
-            <span
-              aria-hidden="true"
-              className={cn(styles.ctaRings, 'absolute inset-0 -z-10')}
+            <Mosaic
+              cols={24}
+              rows={5}
+              fade="left"
+              seed={5}
+              anchor="top"
+              className="absolute top-0 right-0 -z-10 h-20 w-1/2 text-accent-foreground opacity-20"
             />
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] opacity-80">
+            <p className="font-mono text-[11px] font-semibold lowercase opacity-80">
               Súmate
             </p>
             <h2

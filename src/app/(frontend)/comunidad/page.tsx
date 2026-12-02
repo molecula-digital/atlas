@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Images, ImageOff } from 'lucide-react'
+import { ImageOff } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { Pagination } from '@/components/ui/Pagination'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -87,7 +87,7 @@ export default async function ComunidadPage({ searchParams }: PageProps) {
         }}
       />
       <PageHero
-        icon={Images}
+        eyebrow="comunidad"
         title={
           <>
             La comunidad

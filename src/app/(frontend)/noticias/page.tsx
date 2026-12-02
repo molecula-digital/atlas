@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Newspaper } from 'lucide-react'
 import { PageHero } from '@/components/ui/PageHero'
 import { getPayloadClient } from '@/lib/payload'
 import { SITE_URL } from '@/config'
@@ -42,7 +41,7 @@ export default async function NoticiasPage() {
   return (
     <section>
       <PageHero
-        icon={Newspaper}
+        eyebrow="noticias"
         title={
           <>
             Noticias del

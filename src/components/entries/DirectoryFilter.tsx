@@ -34,6 +34,8 @@ import { WhatsAppCta } from '@/components/sections/WhatsAppCta'
 import { WHATSAPP_SURFACE } from '@/lib/analytics-events'
 import Link from 'next/link'
 import { formatCappedCount } from '@/lib/format'
+import { Eyebrow } from '@/components/design/Eyebrow'
+import { Mosaic } from '@/components/design/Mosaic'
 
 interface Props {
   cities: CityInfo[]
@@ -89,7 +91,7 @@ function FilterSectionTitle({
   children: React.ReactNode
 }) {
   return (
-    <h3 className="mb-3 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted">
+    <h3 className="mb-3 flex items-center gap-2 font-mono text-xs lowercase text-muted">
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       {children}
     </h3>
@@ -287,13 +289,24 @@ export default function DirectoryFilter({
         }
       />
 
-      {/* Heading */}
-      <h1 className="terminal-title text-3xl md:text-4xl font-display font-bold text-primary">
-        {heading}
-      </h1>
-      <p className="mt-2 text-secondary mb-6">
-        Explora el directorio del ecosistema tech.
-      </p>
+      {/* Heading, in the footer's language (same as PageHero) */}
+      <div>
+        <Eyebrow>directorio</Eyebrow>
+        <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.02] tracking-tight text-primary md:text-5xl">
+          {heading}
+        </h1>
+        <p className="mt-4 text-base text-secondary md:text-lg">
+          Explora el directorio del ecosistema tech.
+        </p>
+      </div>
+      <Mosaic
+        cols={60}
+        rows={3}
+        fade="left"
+        seed={11}
+        anchor="top"
+        className="mt-6 mb-6 h-8 sm:h-10"
+      />
 
       {/* Mobile filter panel */}
       <div className="lg:hidden mb-6">

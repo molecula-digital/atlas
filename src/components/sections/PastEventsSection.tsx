@@ -17,7 +17,10 @@ export async function PastEventsSection() {
   return (
     <SectionBlock id={PAST_EVENTS_ANCHOR}>
       <div className="space-y-6">
-        <SectionTitle description="Meetups, talleres y conferencias que ya dejaron huella">
+        <SectionTitle
+          eyebrow="archivo"
+          description="Meetups, talleres y conferencias que ya dejaron huella."
+        >
           Lo que ya pasó
         </SectionTitle>
 

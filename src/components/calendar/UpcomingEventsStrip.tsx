@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { CalendarDays, MapPin, ArrowRight } from 'lucide-react'
+import { MapPin, ArrowRight } from 'lucide-react'
 import AutoScroll from 'embla-carousel-auto-scroll'
 import {
   Carousel,
@@ -157,7 +157,7 @@ export default function UpcomingEventsStrip() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4">
         <SectionTitle
-          icon={CalendarDays}
+          eyebrow="agenda"
           description="Meetups, talleres y conferencias en el ecosistema tech de Sinaloa."
         >
           Próximos eventos

@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Eyebrow } from '@/components/design/Eyebrow'
 
 interface SectionTitleProps {
   children: React.ReactNode
@@ -13,6 +14,12 @@ interface SectionTitleProps {
   className?: string
   /** Extra classes for the heading itself (e.g. `uppercase`). */
   titleClassName?: string
+  /**
+   * Small lowercase mono label above the title, in the footer's style
+   * ("agenda", "directorio"). When set, the title drops the terminal `>` and
+   * the icon and uses the larger display size.
+   */
+  eyebrow?: string
 }
 
 /**
@@ -26,8 +33,35 @@ export function SectionTitle({
   align = 'left',
   className,
   titleClassName,
+  eyebrow,
 }: SectionTitleProps) {
   const centered = align === 'center'
+
+  if (eyebrow) {
+    return (
+      <div className={cn(centered && 'text-center', className)}>
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h2
+          className={cn(
+            'mt-2 font-display text-3xl font-bold leading-[1.05] tracking-tight text-primary md:text-4xl',
+            titleClassName,
+          )}
+        >
+          {children}
+        </h2>
+        {description && (
+          <p
+            className={cn(
+              'mt-3 max-w-2xl text-secondary',
+              centered && 'mx-auto',
+            )}
+          >
+            {description}
+          </p>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className={cn(centered && 'text-center', className)}>
