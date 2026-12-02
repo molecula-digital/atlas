@@ -38,7 +38,10 @@ export function FeaturedSection({
     <SectionBlock>
       <div className="min-w-0">
         <Reveal className="mb-6 flex items-center justify-between">
-          <SectionTitle description="Registros destacados del directorio.">
+          <SectionTitle
+            eyebrow="directorio"
+            description="Registros destacados del directorio."
+          >
             Destacados
           </SectionTitle>
           <DirectoryCtaLink
@@ -95,7 +98,7 @@ export function FeaturedSection({
 
             {displayLatest.length > 0 && (
               <div className="flex min-w-0 flex-col gap-3 xl:border-l xl:border-border xl:pl-8">
-                <h3 className="shrink-0 text-sm font-mono font-semibold uppercase tracking-wide text-muted">
+                <h3 className="shrink-0 text-sm font-mono font-semibold lowercase text-muted">
                   Últimos registros
                 </h3>
                 {/* Fixed gap instead of justify-between: spread-to-fill turned any height

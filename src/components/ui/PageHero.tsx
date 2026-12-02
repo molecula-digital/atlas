@@ -1,21 +1,23 @@
-import type { LucideIcon } from 'lucide-react'
 import { Breadcrumb, type BreadcrumbItem } from '@/components/ui/Breadcrumb'
+import { Eyebrow } from '@/components/design/Eyebrow'
+import { Mosaic } from '@/components/design/Mosaic'
 
 interface PageHeroProps {
-  /** Leading glyph — takes the place of the terminal `>` on section titles. */
-  icon: LucideIcon
+  /** Small lowercase label above the title, e.g. "agenda". */
+  eyebrow: string
   title: React.ReactNode
   description: string
   breadcrumb: BreadcrumbItem[]
 }
 
 /**
- * Header shared by the listing routes (eventos, noticias, empleos): breadcrumb,
- * uppercase title with an accent icon centered against it, and a mono standfirst.
- * Bottom padding only — top spacing comes from the layout, like every route.
+ * Header shared by the listing routes (eventos, noticias, empleos,
+ * comunidad), in the footer's language: a lowercase label over a large
+ * display title, and a band of accent squares that closes the header.
+ * Bottom padding only — top spacing comes from the layout.
  */
 export function PageHero({
-  icon: Icon,
+  eyebrow,
   title,
   description,
   breadcrumb,
@@ -24,21 +26,26 @@ export function PageHero({
     <section className="pb-8">
       <Breadcrumb items={breadcrumb} />
 
-      <div className="space-y-5">
-        <h1 className="flex items-center gap-[0.3em] text-3xl md:text-4xl lg:text-5xl font-display font-bold text-primary leading-[1.1] tracking-tight uppercase">
-          {/* Sized in em so the icon tracks the title at every breakpoint. */}
-          <Icon
-            className="icon-glow size-[0.8em] shrink-0 text-accent"
-            strokeWidth={2.25}
-            aria-hidden
-          />
-          <span>{title}</span>
+      <div>
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.02] tracking-tight text-primary md:text-5xl lg:text-6xl">
+          {title}
         </h1>
-
-        <p className="text-sm md:text-base font-mono text-muted leading-relaxed max-w-180">
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-secondary md:text-lg">
           {description}
         </p>
       </div>
+
+      {/* 90 columns keep the band wider than any header (30:1), so `slice`
+          scales by height and trims the sparse left edge, never a row. */}
+      <Mosaic
+        cols={90}
+        rows={3}
+        fade="left"
+        seed={11}
+        anchor="top"
+        className="mt-8 h-8 sm:h-10"
+      />
     </section>
   )
 }

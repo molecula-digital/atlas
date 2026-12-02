@@ -12,38 +12,10 @@ import { WhatsAppJoinLink } from '@/components/community/WhatsAppJoinLink'
 import { WHATSAPP_SURFACE } from '@/lib/analytics-events'
 import { NewsletterSignup } from '@/components/newsletter/NewsletterSignup'
 import { SiteFrame } from '@/components/layout/SiteFrame'
-import { cn } from '@/lib/utils'
-import styles from './footer.module.css'
-
-const COLS = 72
-const ROWS = 8
-const CELL = 20
-const SIZE = 16
-
-/**
- * Band of accent squares above the footer, dense on the left and thinning out
- * to the right. Built once per server process from a fixed seed, as one path
- * per shade, so it is a few KB of static SVG and no client code.
- */
-const MOSAIC = (() => {
-  let seed = 7
-  const random = () => {
-    seed = (seed * 16807) % 2147483647
-    return (seed - 1) / 2147483646
-  }
-  const shades = ['', '', '']
-  for (let row = 0; row < ROWS; row++) {
-    for (let col = 0; col < COLS; col++) {
-      // Lower rows sit closer to the sheet, so they stay a little denser.
-      const fade = Math.pow(1 - col / COLS, 1.6) * (0.75 + (row / ROWS) * 0.35)
-      if (random() > fade) continue
-      const x = col * CELL
-      const y = row * CELL
-      shades[Math.floor(random() * 3)] += `M${x} ${y}h${SIZE}v${SIZE}h-${SIZE}z`
-    }
-  }
-  return shades
-})()
+import { Eyebrow } from '@/components/design/Eyebrow'
+import { Mosaic } from '@/components/design/Mosaic'
+import { StatusPill } from '@/components/design/StatusPill'
+import { Watermark } from '@/components/design/Watermark'
 
 const EXPLORE_LINKS = [
   { href: '/directorio', label: 'Explorar' },
@@ -65,7 +37,7 @@ function Column({
 }) {
   return (
     <div>
-      <p className="mb-4 font-mono text-xs lowercase text-muted">{title}</p>
+      <Eyebrow className="mb-4">{title}</Eyebrow>
       <ul className="space-y-2.5">{children}</ul>
     </div>
   )
@@ -74,23 +46,9 @@ function Column({
 export function Footer() {
   return (
     <footer className="relative z-10 mt-16">
-      <svg
-        aria-hidden="true"
-        viewBox={`0 0 ${COLS * CELL} ${ROWS * CELL}`}
-        preserveAspectRatio="xMinYMax slice"
-        className={cn(styles.mosaic, 'h-20 sm:h-28 lg:h-36')}
-      >
-        <path d={MOSAIC[0]} fill="currentColor" fillOpacity={0.3} />
-        <path d={MOSAIC[1]} fill="currentColor" fillOpacity={0.55} />
-        <path d={MOSAIC[2]} fill="currentColor" fillOpacity={0.85} />
-      </svg>
+      <Mosaic className="h-20 sm:h-28 lg:h-36" />
 
-      <div
-        className={cn(
-          styles.sheet,
-          'dark relative -mt-6 overflow-hidden rounded-t-[2rem] sm:-mt-8 sm:rounded-t-[2.5rem]',
-        )}
-      >
+      <div className="sheet-dark dark relative -mt-6 overflow-hidden rounded-t-[2rem] sm:-mt-8 sm:rounded-t-[2.5rem]">
         <SiteFrame className="pt-14 pb-8 md:pt-20">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
             <div className="min-w-0">
@@ -110,18 +68,12 @@ export function Footer() {
               <p className="mt-8 max-w-md font-display text-3xl font-bold leading-[1.05] tracking-tight text-primary md:text-4xl">
                 El ecosistema tech de Sinaloa, hecho por su comunidad.
               </p>
-              <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 font-mono text-xs text-secondary">
-                <span
-                  className="size-1.5 rounded-full bg-accent"
-                  aria-hidden="true"
-                />
+              <StatusPill className="mt-6">
                 Directorio abierto · código abierto
-              </p>
+              </StatusPill>
 
               <div className="mt-10 max-w-sm">
-                <p className="mb-1 font-mono text-xs lowercase text-muted">
-                  {NEWSLETTER.title.toLowerCase()}
-                </p>
+                <Eyebrow className="mb-1">{NEWSLETTER.title}</Eyebrow>
                 <p className="mb-3 text-sm leading-relaxed text-secondary">
                   {NEWSLETTER.description}
                 </p>
@@ -186,15 +138,9 @@ export function Footer() {
             </div>
           </div>
 
-          <p
-            aria-hidden="true"
-            className={cn(
-              styles.watermark,
-              'pointer-events-none mt-16 select-none font-display font-bold',
-            )}
-          >
+          <Watermark className="mt-16 text-[clamp(5rem,24vw,19rem)]">
             atlas
-          </p>
+          </Watermark>
 
           <div className="mt-8 flex flex-col gap-3 border-t border-border pt-6 font-mono text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
             <p>

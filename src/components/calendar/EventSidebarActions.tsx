@@ -1,6 +1,6 @@
 'use client'
 
-import { ExternalLink, Link2, Map, Video, type LucideIcon } from 'lucide-react'
+import { ExternalLink, Map, Video } from 'lucide-react'
 import type { TechEvent } from '@/lib/events'
 import { getEventPath } from '@/lib/events'
 import { SITE_URL } from '@/config'
@@ -18,18 +18,9 @@ const sidebarActionClass = cn(
   'hover:border-transparent hover:bg-transparent hover:text-accent',
 )
 
-function SidebarCardTitle({
-  Icon,
-  children,
-}: {
-  Icon: LucideIcon
-  children: React.ReactNode
-}) {
+function SidebarCardTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mb-4 flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted">
-      <Icon className="h-4 w-4 text-accent" />
-      {children}
-    </h2>
+    <h2 className="mb-4 font-mono text-xs lowercase text-muted">{children}</h2>
   )
 }
 
@@ -50,7 +41,7 @@ export function EventSidebarActions({
 
   return (
     <Card className="p-4">
-      <SidebarCardTitle Icon={Link2}>Acciones</SidebarCardTitle>
+      <SidebarCardTitle>Acciones</SidebarCardTitle>
       <div className="space-y-2">
         <EventExternalLink
           event={event}

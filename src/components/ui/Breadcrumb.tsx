@@ -16,7 +16,7 @@ const CRUMB_INTERACTIVE = 'hover:text-accent transition-colors'
 
 export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
   return (
-    <nav className="text-xs font-mono text-muted mb-6 uppercase">
+    <nav className="text-xs font-mono text-muted mb-6">
       {items.map((item, i) => (
         <Fragment key={i}>
           {i > 0 && <span className="mx-2">/</span>}
@@ -28,7 +28,7 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
             <button
               type="button"
               onClick={item.onClick}
-              className={`${CRUMB_INTERACTIVE} cursor-pointer uppercase`}
+              className={`${CRUMB_INTERACTIVE} cursor-pointer`}
             >
               {item.label}
             </button>

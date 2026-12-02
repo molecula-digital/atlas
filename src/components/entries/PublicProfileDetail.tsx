@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { Globe, UserRound } from 'lucide-react'
+import { Globe } from 'lucide-react'
 import type { PublicProfile } from '@/lib/public-profile'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { Card } from '@/components/ui/Card'
@@ -95,7 +95,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
             </div>
 
             <div className="min-w-0 flex-1">
-              <h1 className="terminal-title text-2xl md:text-3xl font-display font-bold text-primary">
+              <h1 className="text-2xl md:text-3xl font-display font-bold text-primary">
                 {profile.name}
               </h1>
               {subtitle && (
@@ -140,8 +140,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
 
           {profile.bio && (
             <div className="mt-6 border-t border-border pt-6">
-              <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-3 flex items-center gap-2">
-                <UserRound className="w-4 h-4 text-accent" />
+              <h2 className="mb-3 font-mono text-xs lowercase text-muted">
                 Sobre mí
               </h2>
               <MarkdownContent>{profile.bio}</MarkdownContent>

@@ -109,11 +109,11 @@ export function MyJobs() {
       <div className="flex gap-3">
         <div className="flex-1 bg-card border border-border rounded-lg px-4 py-3 text-center">
           <div className="text-lg font-bold text-accent">{activeCount}</div>
-          <div className="text-2xs font-mono text-muted uppercase">Activos</div>
+          <div className="text-2xs font-mono text-muted lowercase">Activos</div>
         </div>
         <div className="flex-1 bg-card border border-border rounded-lg px-4 py-3 text-center">
           <div className="text-lg font-bold text-muted">{expiredCount}</div>
-          <div className="text-2xs font-mono text-muted uppercase">
+          <div className="text-2xs font-mono text-muted lowercase">
             Expirados
           </div>
         </div>

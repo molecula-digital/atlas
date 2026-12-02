@@ -204,7 +204,7 @@ export function Header() {
           </button>
         </div>
 
-        <div className="flex-1 flex flex-col justify-center px-8 space-y-2 uppercase">
+        <div className="flex-1 flex flex-col justify-center px-8 space-y-2">
           <Link href="/directorio" className={MOBILE_LINK}>
             <FolderOpen className="w-5 h-5" />
             Directorio

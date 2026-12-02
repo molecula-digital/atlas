@@ -79,7 +79,8 @@ html {
   --color-background: #080808;
   --color-primary: #ffffff;
   --color-secondary: #a1a1a1;
-  --color-muted: #6b6b6b;
+  /* #8a8a8a keeps small mono labels above 4.5:1 on the near-black page. */
+  --color-muted: #8a8a8a;
   --color-border: #2f2f2f;
   --color-card: #0a0a0a;
   --color-elevated: #141414;
@@ -133,36 +134,25 @@ html {
   }
 }
 
-/* Terminal-inspired headings */
-.terminal-title::before {
-  content: '>';
-  margin-right: 0.42em;
-  color: var(--color-accent);
-  font-family: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
-  font-weight: 700;
-}
-
-/* Neon glows are a dark-theme effect only; on light they read as blur. */
-:root.dark .terminal-title::before {
-  text-shadow:
-    0 0 0.35rem color-mix(in srgb, var(--color-accent) 70%, transparent),
-    0 0 1rem color-mix(in srgb, var(--color-accent) 35%, transparent);
-}
-
-/* Neon halo for icons standing in for the terminal `>` on headings. */
-:root.dark .icon-glow {
-  filter: drop-shadow(
-      0 0 0.3rem color-mix(in srgb, var(--color-accent) 55%, transparent)
-    )
-    drop-shadow(
-      0 0 0.85rem color-mix(in srgb, var(--color-accent) 30%, transparent)
-    );
-}
-
-:root.dark .terminal-glow {
-  text-shadow:
-    0 0 0.35rem color-mix(in srgb, var(--color-accent) 65%, transparent),
-    0 0 1.25rem color-mix(in srgb, var(--color-accent) 30%, transparent);
+/* Dark sheet: an always-dark surface (footer, community band) in both themes.
+   It re-declares the dark-theme tokens so every utility inside renders dark;
+   add the `dark` class next to it for `dark:` variants. The hairlines keep the
+   rounded edges visible against the near-black page in the dark theme. */
+.sheet-dark {
+  --color-accent: #7dd181;
+  --color-background: #080808;
+  --color-primary: #ffffff;
+  --color-secondary: #b4b4ae;
+  --color-muted: #7d7d78;
+  --color-border: #2a2a28;
+  --color-card: #111211;
+  --color-elevated: #191a19;
+  --color-accent-foreground: #0a120c;
+  background: #0b0c0b;
+  color: var(--color-secondary);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 0 0 1px rgb(255 255 255 / 0.04);
 }
 
 /* Hero backdrop (index only) — full-bleed ambient layer behind the hero:

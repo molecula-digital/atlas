@@ -14,9 +14,7 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
       </h2>
       <div className="space-y-3">
         <label className="block">
-          <span className="text-xs font-mono text-muted uppercase tracking-wider">
-            Nombre *
-          </span>
+          <span className="text-xs font-mono text-muted">Nombre *</span>
           <input
             type="text"
             value={state.name}
@@ -27,9 +25,7 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
           />
         </label>
         <label className="block">
-          <span className="text-xs font-mono text-muted uppercase tracking-wider">
-            Tagline
-          </span>
+          <span className="text-xs font-mono text-muted">Tagline</span>
           <input
             type="text"
             value={state.tagline}
@@ -41,9 +37,7 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
           />
         </label>
         <label className="block">
-          <span className="text-xs font-mono text-muted uppercase tracking-wider">
-            Acerca de *
-          </span>
+          <span className="text-xs font-mono text-muted">Acerca de *</span>
           <textarea
             value={state.description}
             onChange={(e) => setField('description', e.target.value)}
@@ -58,9 +52,7 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
           </p>
         </label>
         <label className="block">
-          <span className="text-xs font-mono text-muted uppercase tracking-wider">
-            Municipio *
-          </span>
+          <span className="text-xs font-mono text-muted">Municipio *</span>
           <select
             value={state.city}
             onChange={(e) => setField('city', e.target.value)}

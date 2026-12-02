@@ -171,7 +171,7 @@ export default function EventCalendar({
                 <div
                   key={day}
                   className={cn(
-                    'py-1 text-center font-mono text-2xs font-semibold uppercase tracking-wider md:text-xs',
+                    'py-1 text-center font-mono text-2xs font-semibold lowercase md:text-xs',
                     i >= 5 ? 'text-muted/70' : 'text-muted',
                   )}
                 >

@@ -71,7 +71,7 @@ function UnsubscribeForm() {
 
   return (
     <div>
-      <h1 className="terminal-title text-2xl font-display font-bold text-primary mb-2">
+      <h1 className="text-2xl font-display font-bold text-primary mb-2">
         {NEWSLETTER.unsubscribeTitle}
       </h1>
       <p className="text-sm text-secondary mb-8">
@@ -103,7 +103,7 @@ function UnsubscribeForm() {
           {(!token || status === 'error') && (
             <form onSubmit={handleSubmit} className="space-y-3">
               <label
-                className="text-xs font-mono text-muted uppercase tracking-wider"
+                className="text-xs font-mono text-muted lowercase"
                 htmlFor="unsub-email"
               >
                 Email

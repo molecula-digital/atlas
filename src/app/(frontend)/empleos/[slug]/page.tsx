@@ -174,14 +174,14 @@ export default async function JobDetailPage({
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
           <div className="bg-card border border-border rounded-lg p-3">
-            <p className="text-2xs font-mono text-muted uppercase">Tipo</p>
+            <p className="text-2xs font-mono text-muted lowercase">Tipo</p>
             <p className="text-sm text-primary font-medium flex items-center gap-1">
               <Briefcase className="w-3.5 h-3.5" />
               {JOB_TYPE_LABELS[job.type as string] || job.type}
             </p>
           </div>
           <div className="bg-card border border-border rounded-lg p-3">
-            <p className="text-2xs font-mono text-muted uppercase">Modalidad</p>
+            <p className="text-2xs font-mono text-muted lowercase">Modalidad</p>
             <p className="text-sm text-primary font-medium flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" />
               {MODALITY_LABELS[job.modality as string] || job.modality}
@@ -189,7 +189,7 @@ export default async function JobDetailPage({
           </div>
           {job.city && (
             <div className="bg-card border border-border rounded-lg p-3">
-              <p className="text-2xs font-mono text-muted uppercase">
+              <p className="text-2xs font-mono text-muted lowercase">
                 Ubicación
               </p>
               <p className="text-sm text-primary font-medium flex items-center gap-1">
@@ -200,7 +200,7 @@ export default async function JobDetailPage({
           )}
           {job.compensation && (
             <div className="bg-card border border-border rounded-lg p-3">
-              <p className="text-2xs font-mono text-muted uppercase">
+              <p className="text-2xs font-mono text-muted lowercase">
                 Compensación
               </p>
               <p className="text-sm text-accent font-medium">

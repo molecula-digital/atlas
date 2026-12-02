@@ -12,7 +12,7 @@ export default function EventTypeBadge({
     <Badge
       tone={isInPerson ? 'success' : 'info'}
       shape="square"
-      className={cn('font-semibold uppercase tracking-wider', className)}
+      className={cn('font-semibold lowercase', className)}
     >
       {isInPerson ? 'Presencial' : 'Virtual'}
     </Badge>

@@ -4,6 +4,7 @@ import { ENTRY_TYPES, ENTRY_TYPE_CONFIG } from '@/config'
 import type { AtlasEntryType } from '@/config'
 import { HeroMap } from '@/components/maps/HeroMap'
 import { CountUp } from '@/components/motion/CountUp'
+import { StatusPill } from '@/components/design/StatusPill'
 import { Stagger, StaggerItem } from '@/components/motion/Reveal'
 import { buildCityStats } from '@/lib/city-stats'
 import type { EntryCounts } from '@/lib/entry-counts'
@@ -36,9 +37,10 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,30rem)] lg:gap-12">
           <Stagger>
             <StaggerItem>
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-                Directorio y comunidad
-              </p>
+              <StatusPill>
+                Directorio y comunidad · {counts.total.toLocaleString('es-MX')}{' '}
+                {counts.total === 1 ? 'registro' : 'registros'}
+              </StatusPill>
             </StaggerItem>
             {/* The title stays out of the animation so it paints with the
                 server HTML (largest contentful paint). */}

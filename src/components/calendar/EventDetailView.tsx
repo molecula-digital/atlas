@@ -2,15 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { EVENT_SURFACE, captureEventViewed } from '@/lib/analytics'
-import {
-  MapPin,
-  Users,
-  Info,
-  LayoutList,
-  Clock,
-  CalendarDays,
-  FileText,
-} from 'lucide-react'
+import { MapPin, Users, Clock, CalendarDays, FileText } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { TechEvent } from '@/lib/events'
 import { isLumaImportedEvent } from '@/lib/events'
@@ -23,21 +15,16 @@ import { EventRichDescription } from './EventRichDescription'
 /** Titled section card — the entry detail pages use the same chrome. */
 function EventDetailCard({
   title,
-  Icon,
   children,
   className,
 }: {
   title: string
-  Icon: LucideIcon
   children: React.ReactNode
   className?: string
 }) {
   return (
     <Card as="section" className={className}>
-      <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-        <Icon className="w-4 h-4 text-accent" />
-        {title}
-      </h2>
+      <h2 className="mb-4 font-mono text-xs lowercase text-muted">{title}</h2>
       {children}
     </Card>
   )
@@ -97,7 +84,7 @@ export function EventDetailsCard({
   if (!hasDetails) return null
 
   return (
-    <EventDetailCard title="Detalles" Icon={LayoutList} className={className}>
+    <EventDetailCard title="Detalles" className={className}>
       <div className="space-y-4">
         {showOrganizer && event.organizer && (
           <DetailRow label="Organiza" Icon={Users}>
@@ -137,7 +124,7 @@ export function EventDetailView({ event }: { event: TechEvent }) {
   const hasDescription = !!(event.descriptionRich || event.description)
 
   return (
-    <EventDetailCard title="Acerca de" Icon={Info}>
+    <EventDetailCard title="Acerca de">
       {hasDescription ? (
         event.descriptionRich ? (
           <EventRichDescription data={event.descriptionRich} />

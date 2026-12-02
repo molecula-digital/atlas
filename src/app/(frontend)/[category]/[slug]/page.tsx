@@ -38,17 +38,14 @@ import {
   Clock,
   UserCheck,
   Target,
-  LayoutList,
-  Link as LinkIcon,
   Briefcase,
   GraduationCap,
   BadgeCheck,
   ExternalLink as ExternalLinkIcon,
-  Info,
-  Cpu,
   Tag as TagIcon,
 } from 'lucide-react'
 import Markdown from 'react-markdown'
+import { SectionTitle } from '@/components/ui/SectionTitle'
 import type { LucideIcon } from 'lucide-react'
 import { ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
 import { SocialLinkIcon } from '@/components/icons/SocialIcons'
@@ -180,7 +177,7 @@ export default async function EntryDetailPage({
     ValueIcon?: LucideIcon
   }[] = [
     {
-      label: 'Categoria',
+      label: 'Categoría',
       value: ENTRY_TYPE_LABELS[entry.entryType as string],
       Icon: TagIcon,
       ValueIcon: EntryIcon,
@@ -502,7 +499,7 @@ export default async function EntryDetailPage({
                       </span>
                     )}
                   </div>
-                  <h1 className="terminal-title text-2xl md:text-3xl font-display font-bold text-primary">
+                  <h1 className="text-2xl md:text-3xl font-display font-bold text-primary">
                     {entry.name as string}
                   </h1>
                 </div>
@@ -571,7 +568,7 @@ export default async function EntryDetailPage({
                     {entry.state ? `, ${entry.state as string}` : ''}
                   </span>
                   {details
-                    .filter((d) => d.label !== 'Categoria')
+                    .filter((d) => d.label !== 'Categoría')
                     .map((detail) => (
                       <span
                         key={detail.label}
@@ -608,8 +605,7 @@ export default async function EntryDetailPage({
           {entry.body && (
             <Reveal>
               <Card>
-                <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                  <Info className="w-4 h-4 text-accent" />
+                <h2 className="mb-4 font-mono text-xs lowercase text-muted">
                   Acerca de
                 </h2>
                 <div className="prose prose-sm dark:prose-invert prose-p:text-secondary prose-headings:text-primary prose-a:text-accent max-w-none">
@@ -623,8 +619,7 @@ export default async function EntryDetailPage({
           {tags.length > 0 && (
             <Reveal>
               <Card>
-                <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                  <TagIcon className="w-4 h-4 text-accent" />
+                <h2 className="mb-4 font-mono text-xs lowercase text-muted">
                   Etiquetas
                 </h2>
                 <div className="flex flex-wrap gap-2">
@@ -645,9 +640,8 @@ export default async function EntryDetailPage({
           {technologies.length > 0 && (
             <Reveal>
               <Card>
-                <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-accent" />
-                  Tecnologias
+                <h2 className="mb-4 font-mono text-xs lowercase text-muted">
+                  Tecnologías
                 </h2>
                 <div className="flex flex-wrap gap-2">
                   {technologies.map((t) => (
@@ -672,8 +666,7 @@ export default async function EntryDetailPage({
             <Reveal delay={0.06} className="space-y-4">
               {/* Details card */}
               <Card className="p-4">
-                <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                  <LayoutList className="w-4 h-4 text-accent" />
+                <h2 className="mb-4 font-mono text-xs lowercase text-muted">
                   Detalles
                 </h2>
                 <div className="space-y-4">
@@ -681,7 +674,7 @@ export default async function EntryDetailPage({
                   <div className="space-y-1.5">
                     <span className="text-xs text-muted flex items-center gap-1.5">
                       <MapPin className="w-3.5 h-3.5 text-muted" />
-                      Ubicacion
+                      Ubicación
                     </span>
                     <span className="block text-xs font-mono text-primary break-words">
                       {entry.city === 'global'
@@ -710,8 +703,7 @@ export default async function EntryDetailPage({
               {/* Links card */}
               {links.length > 0 && (
                 <Card className="p-4">
-                  <h2 className="font-mono text-xs text-muted uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <LinkIcon className="w-4 h-4 text-accent" />
+                  <h2 className="mb-4 font-mono text-xs lowercase text-muted">
                     Enlaces
                   </h2>
                   <div className="space-y-2">
@@ -747,8 +739,10 @@ export default async function EntryDetailPage({
 
         {/* Suggestions */}
         {suggestions.length > 0 && (
-          <section className="mt-6">
-            <h2 className="text-lg font-bold text-primary mb-4">Mira mas</h2>
+          <section className="mt-12">
+            <SectionTitle eyebrow="relacionados" className="mb-6">
+              Mira más
+            </SectionTitle>
             <Stagger className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {suggestions.map((s) => (
                 <StaggerItem key={String(s.id)}>

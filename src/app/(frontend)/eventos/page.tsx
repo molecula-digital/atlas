@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { CalendarDays } from 'lucide-react'
 import { CalendarSection } from '@/components/sections/CalendarSection'
 import { PastEventsSection } from '@/components/sections/PastEventsSection'
 import { PageHero } from '@/components/ui/PageHero'
@@ -38,7 +37,7 @@ export default function EventosPage() {
         }}
       />
       <PageHero
-        icon={CalendarDays}
+        eyebrow="agenda"
         title={
           <>
             Eventos tech

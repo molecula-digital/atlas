@@ -44,9 +44,7 @@ export default function StepReview({
 
       <div className="space-y-4">
         <div>
-          <span className="text-xs font-mono text-muted uppercase tracking-wider block mb-1">
-            Logo
-          </span>
+          <span className="text-xs font-mono text-muted block mb-1">Logo</span>
           <input
             ref={logoRef}
             type="file"
@@ -85,7 +83,7 @@ export default function StepReview({
           )}
         </div>
         <div>
-          <span className="text-xs font-mono text-muted uppercase tracking-wider block mb-1">
+          <span className="text-xs font-mono text-muted block mb-1">
             Imagen de portada
           </span>
           <input
@@ -154,9 +152,7 @@ export default function StepReview({
 
       {/* Review summary */}
       <div className="bg-card border border-border rounded-lg p-4 space-y-2">
-        <h3 className="font-mono text-xs text-muted uppercase tracking-wider mb-3">
-          Resumen
-        </h3>
+        <h3 className="font-mono text-xs text-muted lowercase mb-3">Resumen</h3>
         <SummaryRow
           label="Tipo"
           value={ENTRY_TYPES.find((t) => t.type === state.entryType)?.label}
