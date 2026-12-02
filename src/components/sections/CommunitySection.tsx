@@ -15,7 +15,8 @@ import styles from './bands.module.css'
  * with the "Únete a la conversación" WhatsApp block under the photos.
  */
 export async function CommunitySection() {
-  const photos = await getCommunityPhotos(10)
+  // A pool for the mosaic to pick from on each visit (see CommunityPhotoMosaic).
+  const photos = await getCommunityPhotos(24)
   const isStub = photos[0]?.src.startsWith('/preview/') ?? true
 
   return (
