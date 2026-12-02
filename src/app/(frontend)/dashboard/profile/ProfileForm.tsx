@@ -55,7 +55,9 @@ function FormSection({
           <Icon className="h-3.5 w-3.5 text-accent" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-primary">{title}</h2>
+          <h2 className="font-sans text-sm font-semibold text-primary">
+            {title}
+          </h2>
           {description && (
             <p className="mt-0.5 text-xs text-muted font-mono leading-relaxed">
               {description}
@@ -461,7 +463,9 @@ export function ProfileForm() {
             <AtSign className="h-3.5 w-3.5 text-accent" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-primary">Cuenta</h2>
+            <h2 className="font-sans text-sm font-semibold text-primary">
+              Cuenta
+            </h2>
             <p className="mt-0.5 text-xs text-muted font-mono">
               Sesión iniciada con Google
               {session?.user?.email ? ` (${session.user.email})` : ''}.

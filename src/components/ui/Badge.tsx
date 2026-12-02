@@ -19,7 +19,7 @@ const badgeVariants = cva(
       },
       shape: {
         pill: 'rounded-full px-2 py-0.5',
-        square: 'rounded px-1.5 py-0.5',
+        square: 'rounded-xs px-1.5 py-0.5',
       },
     },
     defaultVariants: {

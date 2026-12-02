@@ -24,13 +24,15 @@
   --text-2xs: 0.625rem;
   --text-2xs--line-height: 1.2;
 
-  /* Corner radii: two sizes, used everywhere.
+  /* Corner radii: two sizes, used everywhere, plus one for tiny chips.
+     Tiny chips (square badges, calendar event chips, under ~20px tall) use
+     rounded-xs: 4px.
      Controls (buttons, inputs, badges, small icon/logo/date tiles) use
      rounded, rounded-sm or rounded-md: 8px.
      Surfaces (cards, panels, images, dialogs) use rounded-lg, rounded-xl or
      rounded-2xl: 14px. Pills keep rounded-full. */
   --radius: 0.5rem;
-  --radius-xs: 0.5rem;
+  --radius-xs: 0.25rem;
   --radius-sm: 0.5rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.875rem;
