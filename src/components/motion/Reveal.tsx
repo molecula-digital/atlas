@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { motion, useReducedMotion, type Variants } from 'motion/react'
+import { motion, type Variants } from 'motion/react'
 
 /** Same curve the site uses for its CSS motion (logo wink, theme toggle). */
 export const EASE = [0.22, 1, 0.36, 1] as const
@@ -14,7 +14,7 @@ type Tag = keyof typeof TAGS
 
 /**
  * Fades and lifts its content into place the first time it scrolls into
- * view. With reduced motion the content is simply shown.
+ * view. Under reduced motion (see MotionProvider) it only fades.
  */
 export function Reveal({
   children,
@@ -27,11 +27,10 @@ export function Reveal({
   delay?: number
   y?: number
 }) {
-  const reduce = useReducedMotion()
   return (
     <motion.div
       className={className}
-      initial={reduce ? false : { opacity: 0, y }}
+      initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={VIEWPORT}
       transition={{ duration: 0.3, ease: EASE, delay }}
@@ -67,7 +66,6 @@ export function Stagger({
   delay?: number
   'aria-label'?: string
 }) {
-  const reduce = useReducedMotion()
   const Component = TAGS[as]
   return (
     <Component
@@ -75,7 +73,7 @@ export function Stagger({
       aria-label={ariaLabel}
       variants={container}
       custom={delay}
-      initial={reduce ? false : 'hidden'}
+      initial="hidden"
       whileInView="show"
       viewport={VIEWPORT}
     >

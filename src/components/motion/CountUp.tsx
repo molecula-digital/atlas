@@ -24,7 +24,12 @@ export function CountUp({
 
   useEffect(() => {
     const node = ref.current
-    if (!node || !inView || reduce || value === 0) return
+    if (!node) return
+    if (reduce || value === 0) {
+      node.textContent = String(value)
+      return
+    }
+    if (!inView) return
     const controls = animate(0, value, {
       duration,
       ease: EASE,

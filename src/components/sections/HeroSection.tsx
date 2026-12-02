@@ -40,12 +40,11 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
                 Directorio y comunidad
               </p>
             </StaggerItem>
-            <StaggerItem>
-              <h1 className="mt-3 max-w-xl font-display text-[2.1rem] font-bold leading-[1.05] tracking-[-0.04em] text-primary sm:text-5xl lg:text-[3.4rem]">
-                El directorio tech de{' '}
-                <span className="text-accent">Sinaloa</span>
-              </h1>
-            </StaggerItem>
+            {/* The title stays out of the animation so it paints with the
+                server HTML (largest contentful paint). */}
+            <h1 className="mt-3 max-w-xl font-display text-[2.1rem] font-bold leading-[1.05] tracking-[-0.04em] text-primary sm:text-5xl lg:text-[3.4rem]">
+              El directorio tech de <span className="text-accent">Sinaloa</span>
+            </h1>
             <StaggerItem>
               <p className="mt-5 max-w-md text-sm leading-relaxed text-secondary md:text-base">
                 Startups, consultoras, comunidades y personas del estado.

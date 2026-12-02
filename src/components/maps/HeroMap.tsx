@@ -3,8 +3,8 @@
 import { useState, type CSSProperties } from 'react'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { CountUp } from '@/components/motion/CountUp'
+import { useRouter } from 'next/navigation'
+import { AnimatePresence, motion } from 'motion/react'
 import { EASE, Stagger, StaggerItem } from '@/components/motion/Reveal'
 import { pluralize, typeBreakdown, type CityStat } from '@/lib/city-stats'
 import { cn } from '@/lib/utils'
@@ -26,14 +26,13 @@ interface HeroMapProps {
  */
 export function HeroMap({ cities, total }: HeroMapProps) {
   const [active, setActive] = useState<string | null>(null)
-  const reduce = useReducedMotion()
   const activeCity = cities.find((city) => city.id === active) ?? null
   const live = cities.filter((city) => city.total > 0)
 
   return (
     <div id="map" className="min-w-0 scroll-mt-20">
       <motion.div
-        initial={reduce ? false : { opacity: 0 }}
+        initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3, ease: EASE }}
         className={cn(
@@ -106,7 +105,7 @@ function ChoroplethMap({
   const shapes = MUNICIPALITY_SHAPES.filter((shape) => byId.has(shape.id))
   const activeShape = shapes.find((shape) => shape.id === active)
   const liveShapes = shapes.filter((shape) => byId.get(shape.id)!.total > 0)
-  const reduce = useReducedMotion()
+  const router = useRouter()
   // Entrance order: north to south, following the state's shape.
   const order = new Map(
     [...shapes]
@@ -140,7 +139,7 @@ function ChoroplethMap({
             return (
               <motion.g
                 key={shape.id}
-                initial={reduce ? false : { opacity: 0 }}
+                initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{
                   duration: 0.3,
@@ -150,6 +149,20 @@ function ChoroplethMap({
               >
                 <a
                   href={`/directorio/${shape.id}`}
+                  onClick={(event) => {
+                    // An SVG <a> is not a next/link: navigate client-side,
+                    // but leave modified clicks (new tab, etc.) to the browser.
+                    if (
+                      event.button !== 0 ||
+                      event.metaKey ||
+                      event.ctrlKey ||
+                      event.shiftKey ||
+                      event.altKey
+                    )
+                      return
+                    event.preventDefault()
+                    router.push(`/directorio/${shape.id}`)
+                  }}
                   aria-label={`${city.name}: ${pluralize(city.total, 'registro', 'registros')}`}
                   // Only municipalities with entries take focus, so tabbing does
                   // not walk 18 shapes to reach the rest of the page.
@@ -186,7 +199,7 @@ function ChoroplethMap({
           <motion.circle
             key={`pin-${shape.id}`}
             aria-hidden="true"
-            initial={reduce ? false : { opacity: 0, scale: 0.4 }}
+            initial={{ opacity: 0, scale: 0.4 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: EASE, delay: 0.55 }}
             style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
@@ -232,7 +245,6 @@ function ChoroplethMap({
 }
 
 function InfoCard({ city, total }: { city: CityStat | null; total: number }) {
-  const reduce = useReducedMotion()
   const rows = city ? typeBreakdown(city.byType) : []
   const top = rows[0]?.count ?? 1
 
@@ -241,9 +253,9 @@ function InfoCard({ city, total }: { city: CityStat | null; total: number }) {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={city?.id ?? 'state'}
-          initial={reduce ? false : { opacity: 0, y: 6 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={reduce ? undefined : { opacity: 0, y: -6 }}
+          exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.15, ease: EASE }}
         >
           {city ? (
@@ -272,7 +284,7 @@ function InfoCard({ city, total }: { city: CityStat | null; total: number }) {
                         </span>
                         <motion.span
                           className={cn(styles.bar, 'mt-1 block')}
-                          initial={reduce ? false : { scaleX: 0 }}
+                          initial={{ scaleX: 0 }}
                           animate={{ scaleX: row.count / top }}
                           transition={{
                             duration: 0.3,
@@ -309,10 +321,9 @@ function InfoCard({ city, total }: { city: CityStat | null; total: number }) {
                 Sinaloa · todo el estado
               </p>
               <p className="mt-1 flex items-baseline gap-2">
-                <CountUp
-                  value={total}
-                  className="font-display text-3xl font-bold tabular-nums tracking-tight text-primary sm:text-4xl"
-                />
+                <span className="font-display text-3xl font-bold tabular-nums tracking-tight text-primary sm:text-4xl">
+                  {total}
+                </span>
                 <span className="text-sm text-secondary">registros</span>
               </p>
             </>

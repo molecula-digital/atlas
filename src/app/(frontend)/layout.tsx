@@ -2,6 +2,7 @@ import '@/styles/globals.css'
 import Script from 'next/script'
 import { JetBrains_Mono, Space_Grotesk, Space_Mono } from 'next/font/google'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
+import { MotionProvider } from '@/components/motion/MotionProvider'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { HomeMatrixBackground } from '@/components/layout/MatrixBackground'
@@ -52,24 +53,26 @@ export default function FrontendLayout({
       </head>
       <body className="bg-background">
         <ThemeProvider>
-          <div className="font-sans w-full min-h-screen flex flex-col text-secondary selection:bg-accent selection:text-accent-foreground relative overflow-x-clip">
-            <HomeMatrixBackground highlight={false} />
-            <HeroBackdrop />
-            <div className="relative z-10 flex flex-col flex-1">
-              <Header />
-              {/*
+          <MotionProvider>
+            <div className="font-sans w-full min-h-screen flex flex-col text-secondary selection:bg-accent selection:text-accent-foreground relative overflow-x-clip">
+              <HomeMatrixBackground highlight={false} />
+              <HeroBackdrop />
+              <div className="relative z-10 flex flex-col flex-1">
+                <Header />
+                {/*
                 Page padding lives here, not on the pages. Horizontal gutters and
                 max-width belong to SiteFrame; vertical padding was left to each
                 page and drifted to four different values. Keeping it in one
                 place is what stops that happening again — pages should not set
                 their own py-* on the outermost element.
               */}
-              <main id="main" className="flex-1 py-4">
-                <SiteFrame>{children}</SiteFrame>
-              </main>
-              <Footer />
+                <main id="main" className="flex-1 py-4">
+                  <SiteFrame>{children}</SiteFrame>
+                </main>
+                <Footer />
+              </div>
             </div>
-          </div>
+          </MotionProvider>
         </ThemeProvider>
       </body>
     </html>
