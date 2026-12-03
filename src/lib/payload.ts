@@ -166,6 +166,52 @@ export const getPublishedEvents = cache(async (limit = 100) => {
   })
 })
 
+/** Published events from `today` (YYYY-MM-DD, event timezone) on, soonest first. */
+export const getUpcomingEventDocs = cache(
+  async (today: string, limit = 200) => {
+    const payload = await getPayloadClient()
+    return payload.find({
+      collection: 'events',
+      where: {
+        _status: { equals: 'published' },
+        date: { greater_than_equal: today },
+      },
+      limit,
+      sort: 'date',
+    })
+  },
+)
+
+/** Published events before `today`, most recent first (capped at `limit`). */
+export const getPastEventDocs = cache(async (today: string, limit = 200) => {
+  const payload = await getPayloadClient()
+  return payload.find({
+    collection: 'events',
+    where: {
+      _status: { equals: 'published' },
+      date: { less_than: today },
+    },
+    limit,
+    sort: '-date',
+  })
+})
+
+/** How many published events fall in a calendar `year` (e.g. '2026'). */
+export const countEventsInYear = cache(async (year: string) => {
+  const payload = await getPayloadClient()
+  const { totalDocs } = await payload.count({
+    collection: 'events',
+    where: {
+      _status: { equals: 'published' },
+      date: {
+        greater_than_equal: `${year}-01-01`,
+        less_than: `${Number(year) + 1}-01-01`,
+      },
+    },
+  })
+  return totalDocs
+})
+
 export const getEventBySlug = cache(async (slug: string, draft = false) => {
   const payload = await getPayloadClient()
   const result = await payload.find({

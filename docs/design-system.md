@@ -10,15 +10,17 @@ references, with toolhub as the primary one:
 | https://numerical-patterns-352964.framer.app/ | Mono uppercase-free micro labels with numbers (`(01) eventos`), pill CTAs with a round arrow chip, countdown-like number boxes, tight heavy headlines. |
 | https://confer.framer.website/ | Dark + green glow mood only. Do not copy its imagery. |
 
-The **footer is final** and must keep its current look (dark sheet, mosaic
-band, Space Mono tagline, watermark). Keep the **Sinaloa map** (`HeroMap`).
+The **footer is final** and must keep its current look (dark sheet, Space Mono
+tagline, watermark). Keep the **Sinaloa map** (`HeroMap`).
 
 ## Principles
 
-1. Dark first. Dark is the default theme; light is fully supported.
+1. Dark first by design, but the site follows the system theme by default;
+   light is fully supported and first-class.
 2. Calm surfaces, strong type. Big tight sans headlines, small mono metadata,
-   everything else quiet. No glows, no gradients behind text, no matrix/terminal
-   effects, no decorative mosaics outside the footer.
+   everything else quiet. No glows, no gradients behind text, no terminal
+   effects. The only background pattern is the hairline grid
+   (`MatrixBackground`); keep decorative mosaics out of page sections.
 3. Density like an app: compact cards in grids, lists and rows, consistent
    12–16px gaps, generous section spacing (56–80px between sections).
 4. One accent: Atlas green. Entry-type colors appear only on icons and badges.
@@ -31,17 +33,20 @@ working (`bg-background`, `bg-card`, `bg-elevated`, `border-border`,
 `text-primary`, `text-secondary`, `text-muted`, `text-accent`,
 `text-accent-foreground`).
 
-| Token | Dark (default) | Light |
+| Token | Dark | Light |
 | --- | --- | --- |
 | background | `#111111` | `#f6f6f3` |
 | card (surface) | `#1a1a1a` | `#ffffff` |
 | elevated (hover/inputs) | `#222222` | `#efefeb` |
 | border | `#2a2a2a` | `#e4e3de` |
+| input-border | `#74746f` | `#85857f` |
 | primary (text) | `#f5f5f2` | `#121212` |
 | secondary (text) | `#a9a9a4` | `#4b4b47` |
 | muted (text) | `#8a8a85` | `#6d6d68` |
 | accent | `#7dd181` | `#2a7238` |
+| accent-hover | `#6bbf6f` | `#1f5a2b` |
 | accent-foreground | `#0a120c` | `#ffffff` |
+| grid-line | `rgba(63,63,70,.22)` | `rgba(120,120,120,.22)` |
 
 Small text must pass 4.5:1 on background and card in both themes.
 
@@ -75,10 +80,11 @@ Small text must pass 4.5:1 on background and card in both themes.
   and *Categorías* (one row per entry type: icon + label + count, active state
   `bg-elevated text-primary`). Bottom: theme toggle and account
   (Crear cuenta / dashboard).
-- **Content column:** slim sticky top bar (`h-14`, backdrop blur,
-  `border-b`): page context on the left, a search trigger and the main CTA
-  (`Agrega tu perfil`) on the right. Main content max width `1200px`, padding
-  `px-4 md:px-8`.
+- **Content column:** slim top bar (`h-14`): transparent and scrolling with
+  the page on lg; sticky with `bg-background/80`, backdrop blur and
+  `border-b` below lg so the menu button stays reachable. A search field and
+  the main CTA (`Agrega tu perfil`) sit on the right. Main content max width
+  `1200px`, padding `px-4 md:px-8`.
 - **Below lg:** no sidebar; the top bar shows the logo and a menu button that
   opens a drawer with the same sidebar content.
 - The footer sits at the bottom of the content column.
@@ -100,7 +106,8 @@ Small text must pass 4.5:1 on background and card in both themes.
 - **Badge:** small `rounded-md` chip, `text-[11px]`, tinted background from
   the entry type or tone.
 - **SearchField:** full-width `rounded-xl` input with a search icon on the
-  right, `bg-card border-border`.
+  right, `bg-card border-border`; form controls inside cards use
+  `bg-background border-input-border`.
 - **Schedule row** (events lists): mono date/time column, title in large
   sans, meta (place, type) on the right; rows separated by hairlines,
   hover `bg-card`.

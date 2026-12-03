@@ -178,7 +178,7 @@ export function EventDetailView({ event }: { event: TechEvent }) {
   return (
     <section
       aria-labelledby="acerca-del-evento"
-      className="rounded-2xl border border-border bg-card p-6 md:p-8"
+      className="rounded-2xl border border-border bg-card p-5 md:p-8"
     >
       <h2
         id="acerca-del-evento"
@@ -199,7 +199,7 @@ export function EventDetailView({ event }: { event: TechEvent }) {
           icon={FileText}
           title="Sin descripción"
           subtitle="Este evento todavía no tiene más detalles publicados."
-          className="rounded-2xl border border-border bg-elevated py-12"
+          className="py-8"
         />
       )}
     </section>

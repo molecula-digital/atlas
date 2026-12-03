@@ -12,6 +12,8 @@
   --color-card: var(--color-card);
   --color-elevated: var(--color-elevated);
   --color-accent-foreground: var(--color-accent-foreground);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-input-border: var(--color-input-border);
 }
 
 @theme {
@@ -59,6 +61,13 @@ html {
   scroll-padding-top: 4.5rem;
 }
 
+/* The top bar only sticks below lg. */
+@media (min-width: 64rem) {
+  html {
+    scroll-padding-top: 1.5rem;
+  }
+}
+
 /* Theme tokens. Dark is the default theme (ThemeProvider); `:root` holds the
    light values and `:root.dark` overrides them. Small text clears WCAG AA
    (4.5:1) on background and card in both themes. */
@@ -72,6 +81,11 @@ html {
   --color-muted: #6d6d68;
   --color-accent: #2a7238;
   --color-accent-foreground: #ffffff;
+  /* Solid hover for filled accent buttons (white text 8.2:1) and the border
+     of form controls (3.4:1+ on background, card and elevated). */
+  --color-accent-hover: #1f5a2b;
+  --color-input-border: #85857f;
+  --grid-line: rgba(120, 120, 120, 0.22);
   color-scheme: light;
 }
 
@@ -85,6 +99,9 @@ html {
   --color-muted: #8a8a85;
   --color-accent: #7dd181;
   --color-accent-foreground: #0a120c;
+  --color-accent-hover: #6bbf6f;
+  --color-input-border: #74746f;
+  --grid-line: rgba(63, 63, 70, 0.22);
   color-scheme: dark;
 }
 
@@ -108,32 +125,6 @@ html {
   }
 }
 
-/* Theme toggle — the icon spins in whenever the active theme changes. */
-@keyframes theme-icon-swap {
-  0% {
-    opacity: 0;
-    transform: rotate(-140deg) scale(0.4);
-  }
-  60% {
-    opacity: 1;
-    transform: rotate(12deg) scale(1.15);
-  }
-  100% {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-  }
-}
-
-.animate-theme-icon {
-  animation: theme-icon-swap 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-theme-icon {
-    animation: none;
-  }
-}
-
 /* Dark sheet: an always-dark surface (footer, community band) in both themes.
    It re-declares the dark-theme tokens so every utility inside renders dark;
    add the `dark` class next to it for `dark:` variants. The hairlines keep the
@@ -148,6 +139,8 @@ html {
   --color-card: #111211;
   --color-elevated: #191a19;
   --color-accent-foreground: #0a120c;
+  --color-accent-hover: #6bbf6f;
+  --color-input-border: #74746f;
   background: #0b0c0b;
   color: var(--color-secondary);
   box-shadow:

@@ -149,7 +149,7 @@ export function MarkdownEditor({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-xl border border-border bg-card transition-colors focus-within:border-accent',
+        'overflow-hidden rounded-xl border border-input-border bg-background transition-colors focus-within:border-accent',
         className,
       )}
     >
@@ -207,7 +207,7 @@ export function MarkdownEditor({
           placeholder={placeholder}
           maxLength={maxLength}
           rows={rows}
-          className="block min-h-36 w-full resize-y border-0 bg-transparent px-3.5 py-3 text-base leading-relaxed text-primary placeholder:text-muted/80 focus:outline-hidden sm:text-sm"
+          className="block min-h-36 w-full resize-y border-0 bg-transparent px-3.5 py-3 text-base leading-relaxed text-primary placeholder:text-muted focus:outline-hidden sm:text-sm"
           {...textareaProps}
         />
       ) : (

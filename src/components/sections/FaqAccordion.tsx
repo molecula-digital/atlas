@@ -53,7 +53,10 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
                 onClick={() => toggle(index)}
                 className="group flex w-full cursor-pointer items-start gap-4 px-5 py-5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               >
-                <span className="mt-1 w-6 shrink-0 font-mono text-xs tabular-nums text-muted">
+                <span
+                  aria-hidden="true"
+                  className="mt-1 w-6 shrink-0 font-mono text-xs tabular-nums text-muted"
+                >
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <span className="flex-1 font-sans text-base font-semibold leading-snug tracking-[-0.01em] text-primary md:text-lg">
@@ -94,7 +97,7 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
                 initial={false}
                 animate={{ y: isOpen ? 0 : -6 }}
                 transition={{ duration, ease: EASE }}
-                className="pr-16 pb-6 pl-[3.75rem] text-[15px] leading-relaxed text-secondary"
+                className="pr-5 pb-6 pl-5 sm:pr-16 sm:pl-[3.75rem] text-[15px] leading-relaxed text-secondary"
               >
                 {faq.answer}
               </motion.p>

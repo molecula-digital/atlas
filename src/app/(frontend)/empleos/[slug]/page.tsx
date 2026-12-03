@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { draftMode } from 'next/headers'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { shiftedHeadings } from '@/lib/rich-text'
 import Link from 'next/link'
 import { getJobBySlug, getActiveJobs } from '@/lib/payload'
 import {
@@ -185,7 +186,7 @@ export default async function JobDetailPage({
         </div>
       )}
 
-      <header className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 md:p-8 sm:flex-row sm:items-start sm:gap-6">
+      <header className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 md:p-8 sm:flex-row sm:items-start sm:gap-6">
         <LogoTile
           logoUrl={company?.logoUrl}
           name={entryName ?? (job.title as string)}
@@ -260,7 +261,7 @@ export default async function JobDetailPage({
       <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <section
           aria-labelledby="descripcion"
-          className="min-w-0 rounded-2xl border border-border bg-card p-6 md:p-8"
+          className="min-w-0 rounded-2xl border border-border bg-card p-5 md:p-8"
         >
           <h2
             id="descripcion"
@@ -268,8 +269,8 @@ export default async function JobDetailPage({
           >
             Sobre el puesto
           </h2>
-          <div className="prose max-w-2xl text-[15px] leading-7 dark:prose-invert prose-headings:font-semibold prose-headings:tracking-[-0.02em] prose-headings:text-primary prose-p:text-secondary prose-a:text-accent prose-strong:text-primary prose-li:text-secondary md:text-base">
-            <RichText data={job.description} />
+          <div className="prose max-w-2xl text-[15px] leading-7 [overflow-wrap:anywhere] dark:prose-invert prose-headings:font-semibold prose-headings:tracking-[-0.02em] prose-headings:text-primary prose-p:text-secondary prose-a:text-accent prose-a:underline prose-a:decoration-accent/40 prose-a:underline-offset-2 hover:prose-a:decoration-accent prose-strong:text-primary prose-li:text-secondary md:text-base">
+            <RichText data={job.description} converters={shiftedHeadings(2)} />
           </div>
 
           {tags.length > 0 && (
@@ -288,7 +289,7 @@ export default async function JobDetailPage({
           )}
         </section>
 
-        <aside className="space-y-6 lg:sticky lg:top-20 lg:self-start">
+        <aside className="space-y-6 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto">
           <section className="overflow-hidden rounded-2xl border border-border bg-card">
             <h2 className="border-b border-border px-4 py-3 font-mono text-xs lowercase text-muted">
               detalles

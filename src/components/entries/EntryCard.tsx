@@ -54,7 +54,7 @@ export function EntryCard({
         {coverUrl ? (
           <Image
             src={coverUrl}
-            alt={name}
+            alt=""
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
@@ -73,14 +73,17 @@ export function EntryCard({
             <div className="absolute inset-0 bg-gradient-to-br from-card/20 via-transparent to-card/60" />
             <Image
               src={logoUrl}
-              alt={name}
+              alt=""
               width={80}
               height={80}
               className="relative max-h-20 max-w-[80%] object-contain drop-shadow-md"
             />
           </div>
         ) : (
-          <div className="flex h-full items-center justify-center bg-gradient-to-br from-accent/25 via-elevated to-card font-mono text-5xl font-bold text-accent">
+          <div
+            aria-hidden="true"
+            className="flex h-full items-center justify-center bg-gradient-to-br from-accent/25 via-elevated to-card font-mono text-5xl font-bold text-accent"
+          >
             {name.charAt(0)}
           </div>
         )}
@@ -88,7 +91,7 @@ export function EntryCard({
           <div className="absolute right-2 bottom-2 rounded-lg border border-border bg-card p-0.5">
             <Image
               src={logoUrl}
-              alt={`${name} logo`}
+              alt=""
               width={40}
               height={40}
               className="size-10 object-contain"

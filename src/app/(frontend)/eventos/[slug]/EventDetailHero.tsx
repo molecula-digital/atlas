@@ -47,7 +47,7 @@ export function EventDetailIntro({ event }: { event: TechEvent }) {
   const meta = [event.organizer, event.location].filter(Boolean)
 
   return (
-    <header className="rounded-2xl border border-border bg-card p-6 md:p-8">
+    <header className="rounded-2xl border border-border bg-card p-5 md:p-8">
       <EventDateDisplay
         event={event}
         badge={<EventTimingBadge event={event} />}

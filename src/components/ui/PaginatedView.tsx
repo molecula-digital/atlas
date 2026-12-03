@@ -1,16 +1,19 @@
 'use client'
 
 import { type ReactNode } from 'react'
-import { SearchX } from 'lucide-react'
+import { AlertTriangle, SearchX } from 'lucide-react'
 import { usePaginatedData } from '@/hooks/usePaginatedData'
 import { Pagination } from '@/components/ui/Pagination'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { cn } from '@/lib/utils'
 
 export interface PaginatedSummary {
   /** Matching items across all pages; null until the first response. */
   totalDocs: number | null
   loading: boolean
+  /** The latest request failed (results, if any, are the previous ones). */
+  error: boolean
 }
 
 interface PaginatedViewProps<T> {
@@ -47,7 +50,7 @@ export function PaginatedView<T extends { id: string | number }>({
   scrollTargetId,
   enabled = true,
 }: PaginatedViewProps<T>) {
-  const { data, loading, setPage } = usePaginatedData<T>({
+  const { data, loading, error, retry, setPage } = usePaginatedData<T>({
     endpoint,
     params,
     pageSize,
@@ -62,7 +65,22 @@ export function PaginatedView<T extends { id: string | number }>({
   const summary = renderSummary?.({
     totalDocs: data ? data.totalDocs : null,
     loading,
+    error: error !== null,
   })
+
+  const errorMessage = error?.rateLimited
+    ? 'Demasiadas búsquedas seguidas. Espera un momento e inténtalo de nuevo.'
+    : 'No pudimos cargar los resultados. Revisa tu conexión e inténtalo de nuevo.'
+  const retryButton = (
+    <button
+      type="button"
+      onClick={retry}
+      disabled={loading}
+      className={buttonVariants({ variant: 'secondary', size: 'md' })}
+    >
+      Reintentar
+    </button>
+  )
 
   let body: ReactNode
   if (loading && !data) {
@@ -73,6 +91,17 @@ export function PaginatedView<T extends { id: string | number }>({
           <div key={i}>{renderSkeleton()}</div>
         ))}
       </div>
+    )
+  } else if ((!data || data.docs.length === 0) && error && !loading) {
+    // A failure is not "no results": never offer the empty state (or its
+    // "clear search" action) for it.
+    body = (
+      <EmptyState
+        icon={AlertTriangle}
+        title="No se pudo cargar"
+        subtitle={errorMessage}
+        action={retryButton}
+      />
     )
   } else if (!data || data.docs.length === 0) {
     body = loading ? (
@@ -89,6 +118,15 @@ export function PaginatedView<T extends { id: string | number }>({
     // and typing a search do not flash the whole grid to skeletons.
     body = (
       <div>
+        {error && !loading && (
+          <div
+            role="alert"
+            className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-sm text-secondary"
+          >
+            <span>{errorMessage} Mostramos los resultados anteriores.</span>
+            {retryButton}
+          </div>
+        )}
         <div
           className={cn(
             wrapperClass,

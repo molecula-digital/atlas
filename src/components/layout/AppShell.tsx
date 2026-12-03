@@ -17,51 +17,60 @@ import {
 } from '@/components/entries/useDirectoryFilters'
 
 /**
- * The app shell: a fixed left sidebar on lg+, a slim sticky top bar in the
- * content column, and a drawer with the same sidebar below lg. The page
- * (main + footer) renders as `children` inside the content column.
+ * The app shell: a fixed left sidebar on lg+, a slim top bar in the content
+ * column (transparent and scrolling with the page on lg; sticky below lg so
+ * the menu button stays reachable), and a drawer with the same sidebar below
+ * lg. The page (main + footer) renders as `children` inside the content
+ * column.
  *
  * The sidebar's per-type counts come from the same `getEntryCounts()` data
  * the home page and directory use, through its API route; until they load
  * (or if they fail) the rows render without counts.
- *
- * `--shell-sidebar` carries the sidebar width so full-bleed bands can break
- * out to the content column's edges instead of the viewport's.
+
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  const pathname = usePathname()
+  // The drawer remembers the route it was opened on and counts as closed on
+  // any other route, so back/forward and link clicks close it without an
+  // effect that sets state.
+  const [openedAt, setOpenedAt] = useState<string | null>(null)
+  const drawerOpen = openedAt === pathname
+  const setDrawerOpen = (next: boolean) => setOpenedAt(next ? pathname : null)
   const typeCounts = useTypeCounts()
 
   // The drawer only exists below lg; close it if the viewport grows past.
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 64rem)')
     const onChange = () => {
-      if (mq.matches) setDrawerOpen(false)
+      if (mq.matches) setOpenedAt(null)
     }
     mq.addEventListener('change', onChange)
     return () => mq.removeEventListener('change', onChange)
   }, [])
 
   return (
-    <div className="relative min-h-screen w-full font-sans text-secondary [--shell-sidebar:0px] selection:bg-accent selection:text-accent-foreground lg:[--shell-sidebar:16rem]">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-foreground"
-      >
-        Ir al contenido
-      </a>
+    <DialogPrimitive.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
+      <div className="relative min-h-screen w-full font-sans text-secondary selection:bg-accent selection:text-accent-foreground">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-foreground"
+        >
+          Ir al contenido
+        </a>
 
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-border bg-background lg:block">
-        <SidebarNav typeCounts={typeCounts} />
-      </aside>
+        <aside
+          aria-label="Barra lateral"
+          className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-border bg-background lg:block"
+        >
+          <SidebarNav typeCounts={typeCounts} />
+        </aside>
 
-      <div className="relative flex min-h-screen min-w-0 flex-col overflow-x-clip lg:pl-64">
-        <MatrixBackground highlight={false} />
-        <TopBar onOpenMenu={() => setDrawerOpen(true)} />
-        {children}
-      </div>
+        <div className="relative flex min-h-screen min-w-0 flex-col overflow-x-clip lg:pl-64">
+          <MatrixBackground />
+          <TopBar />
+          {children}
+        </div>
 
-      <DialogPrimitive.Root open={drawerOpen} onOpenChange={setDrawerOpen}>
         <DialogPrimitive.Portal>
           <DialogPrimitive.Overlay className="dialog-overlay fixed inset-0 z-50 bg-black/60 lg:hidden" />
           <DialogPrimitive.Content
@@ -99,8 +108,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
-      </DialogPrimitive.Root>
-    </div>
+      </div>
+    </DialogPrimitive.Root>
   )
 }
 
@@ -124,28 +133,27 @@ function useTypeCounts(): Record<string, number> | null {
   return counts
 }
 
-function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
-  const pathname = usePathname()
-
+function TopBar() {
   return (
-    <header className="relative z-30 h-14 shrink-0">
+    <header className="sticky top-0 z-30 h-14 shrink-0 border-b border-border bg-background/80 backdrop-blur-xl lg:relative lg:border-b-0 lg:bg-transparent lg:backdrop-blur-none">
       <SiteFrame
         outerClassName="h-full"
         className="flex h-full items-center justify-between gap-3"
       >
         <div className="flex min-w-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenMenu}
-            className={buttonVariants({
-              variant: 'ghost',
-              size: 'icon-md',
-              className: '-ml-2 lg:hidden',
-            })}
-            aria-label="Abrir menú"
-          >
-            <Menu className="size-5" />
-          </button>
+          <DialogPrimitive.Trigger asChild>
+            <button
+              type="button"
+              className={buttonVariants({
+                variant: 'ghost',
+                size: 'icon-md',
+                className: '-ml-2 lg:hidden',
+              })}
+              aria-label="Abrir menú"
+            >
+              <Menu className="size-5" />
+            </button>
+          </DialogPrimitive.Trigger>
           <Link
             href="/"
             className="flex shrink-0 items-center lg:hidden"
@@ -156,7 +164,7 @@ function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <TopBarSearch pathname={pathname} />
+          <TopBarSearch />
           <Link
             href="/dashboard"
             className={buttonVariants({
@@ -180,19 +188,23 @@ function TopBar({ onOpenMenu }: { onOpenMenu: () => void }) {
  * search field takes over. Without JavaScript the form is a plain GET to
  * /directorio.
  */
-function TopBarSearch({ pathname }: { pathname: string }) {
+function TopBarSearch() {
   const router = useRouter()
   const [value, setValue] = useState('')
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const q = normalizeQuery(value)
-    if (pathname === '/directorio') {
-      // The listing is already mounted; hand it the query in place.
-      window.dispatchEvent(
-        new CustomEvent<string>(DIRECTORY_SEARCH_EVENT, { detail: q }),
-      )
-    } else {
+    // A mounted listing (/directorio, /[category], /directorio/[city]) takes
+    // the query in place and cancels the event, keeping its category or
+    // municipio scope. Only when nobody handles it do we navigate.
+    const unhandled = window.dispatchEvent(
+      new CustomEvent<string>(DIRECTORY_SEARCH_EVENT, {
+        detail: q,
+        cancelable: true,
+      }),
+    )
+    if (unhandled) {
       router.push(q ? `/directorio?q=${encodeURIComponent(q)}` : '/directorio')
     }
     setValue('')
@@ -230,7 +242,7 @@ function TopBarSearch({ pathname }: { pathname: string }) {
           maxLength={MAX_QUERY_LENGTH}
           autoComplete="off"
           placeholder="Buscar en el directorio"
-          className="h-9 w-60 appearance-none rounded-full border border-border bg-card pr-3.5 pl-9 text-sm text-primary transition-colors placeholder:text-muted hover:bg-elevated focus:border-accent/60 focus:bg-card focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/30 [&::-webkit-search-cancel-button]:appearance-none"
+          className="h-9 w-60 appearance-none rounded-full border border-border bg-card pr-3.5 pl-9 text-sm text-primary transition-colors placeholder:text-muted hover:bg-elevated focus:border-accent focus:bg-card focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50 [&::-webkit-search-cancel-button]:appearance-none"
         />
       </form>
     </>

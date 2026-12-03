@@ -13,6 +13,7 @@ import {
   CATEGORY_NAV,
   EXPLORE_NAV,
   isNavActive,
+  isNavExact,
   type NavItem,
 } from '@/components/layout/nav'
 
@@ -22,6 +23,7 @@ const ROW =
 function NavRow({
   item,
   active,
+  exact,
   count,
   iconClassName,
   accentActive = false,
@@ -29,6 +31,8 @@ function NavRow({
 }: {
   item: NavItem
   active: boolean
+  /** The row is the current page itself, not just a parent section. */
+  exact: boolean
   count?: number | null
   iconClassName?: string
   /** Paint the active row green (sections, not categories). */
@@ -41,7 +45,7 @@ function NavRow({
       <Link
         href={item.href}
         onClick={onNavigate}
-        aria-current={active ? 'page' : undefined}
+        aria-current={exact ? 'page' : active ? 'true' : undefined}
         className={cn(
           ROW,
           active
@@ -99,7 +103,7 @@ export function SidebarNav({
   showLogo?: boolean
 }) {
   const pathname = usePathname()
-  const { data: session } = useSession()
+  const { data: session, isPending } = useSession()
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -127,6 +131,7 @@ export function SidebarNav({
               key={item.href}
               item={item}
               active={isNavActive(item.href, pathname)}
+              exact={isNavExact(item.href, pathname)}
               accentActive
               onNavigate={onNavigate}
             />
@@ -141,6 +146,7 @@ export function SidebarNav({
                 key={item.type}
                 item={item}
                 active={isNavActive(item.href, pathname)}
+                exact={isNavExact(item.href, pathname)}
                 iconClassName={item.iconClassName}
                 count={typeCounts ? (typeCounts[item.type] ?? 0) : null}
                 onNavigate={onNavigate}
@@ -153,9 +159,14 @@ export function SidebarNav({
       <div className="shrink-0 space-y-3 border-t border-border p-3">
         <div className="flex items-center justify-between px-3">
           <span className="font-mono text-xs lowercase text-muted">tema</span>
-          <ThemeToggle variant="segmented" />
+          <ThemeToggle />
         </div>
-        {session ? (
+        {isPending ? (
+          <div
+            aria-hidden="true"
+            className="h-12 animate-pulse rounded-xl bg-elevated"
+          />
+        ) : session ? (
           <Link
             href="/dashboard"
             onClick={onNavigate}

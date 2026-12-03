@@ -14,7 +14,11 @@ import {
   selectPastEvents,
   selectUpcomingEvents,
 } from '@/lib/events'
-import { getPublishedEvents } from '@/lib/payload'
+import {
+  countEventsInYear,
+  getPastEventDocs,
+  getUpcomingEventDocs,
+} from '@/lib/payload'
 import { SITE_URL } from '@/config'
 
 export const revalidate = 3600
@@ -49,13 +53,20 @@ function Stat({ value, label }: { value: number; label: string }) {
 }
 
 export default async function EventosPage() {
-  const result = await getPublishedEvents(200)
-  const all = result.docs.map(eventDocToTechEvent)
+  // Two date-bounded queries (not one capped list of everything), so a long
+  // archive of past events can never push the upcoming ones out.
   const today = getEventDateToday()
-  const upcoming = selectUpcomingEvents(all, today)
-  const past = selectPastEvents(all, today)
   const year = today.slice(0, 4)
-  const thisYear = all.filter((event) => event.date.startsWith(year)).length
+  const [upcomingResult, pastResult, thisYear] = await Promise.all([
+    getUpcomingEventDocs(today),
+    getPastEventDocs(today),
+    countEventsInYear(year),
+  ])
+  const upcoming = selectUpcomingEvents(
+    upcomingResult.docs.map(eventDocToTechEvent),
+    today,
+  )
+  const past = selectPastEvents(pastResult.docs.map(eventDocToTechEvent), today)
 
   return (
     <>
@@ -105,9 +116,9 @@ export default async function EventosPage() {
         />
 
         <dl className="grid w-full max-w-md grid-cols-3 divide-x divide-border overflow-hidden rounded-2xl border border-border bg-card">
-          <Stat value={upcoming.length} label="próximos" />
+          <Stat value={upcomingResult.totalDocs} label="próximos" />
           <Stat value={thisYear} label={`en ${year}`} />
-          <Stat value={past.length} label="realizados" />
+          <Stat value={pastResult.totalDocs} label="realizados" />
         </dl>
       </div>
 
@@ -134,7 +145,7 @@ export default async function EventosPage() {
           title="Calendario"
           description="Explora el mes y salta a cualquier evento."
         />
-        <EventCalendar placement="events_page" />
+        <EventCalendar />
       </section>
 
       {past.length > 0 && (

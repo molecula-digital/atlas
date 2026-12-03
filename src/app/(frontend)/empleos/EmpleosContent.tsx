@@ -34,7 +34,7 @@ function JobRow({ job }: { job: Job }) {
       <LogoTile
         logoUrl={company?.logoUrl}
         name={company?.name ?? (job.title as string)}
-        alt={company?.logoAlt}
+        alt=""
         className="size-12"
       />
 

@@ -37,6 +37,8 @@ import { WHATSAPP_SURFACE } from '@/lib/analytics-events'
 import { formatCappedCount } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
+import { Suspense, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 
 interface Props {
   cities: CityInfo[]
@@ -45,6 +47,19 @@ interface Props {
   initialType?: string
   initialCity?: string
   pageSize?: number
+}
+
+/**
+ * Calls `onChange` whenever the query string changes. It lives in its own
+ * Suspense boundary because `useSearchParams` opts its component out of static
+ * rendering; the listing itself stays in the server HTML.
+ */
+function DirectoryUrlWatcher({ onChange }: { onChange: () => void }) {
+  const key = useSearchParams().toString()
+  useEffect(() => {
+    onChange()
+  }, [key, onChange])
+  return null
 }
 
 /**
@@ -164,6 +179,7 @@ export default function DirectoryFilter({
 
   const {
     ready,
+    syncFromURL,
     query,
     appliedQuery,
     setQuery,
@@ -219,14 +235,16 @@ export default function DirectoryFilter({
   const sortLabel =
     SORT_OPTIONS.find((o) => o.value === currentSort)?.label ?? 'Relevancia'
 
-  const renderSummary = ({ totalDocs }: PaginatedSummary) => (
+  const renderSummary = ({ totalDocs, error }: PaginatedSummary) => (
     <div className="relative mb-4 flex items-center justify-between gap-3">
       <p
         className="min-w-0 truncate font-mono text-xs lowercase text-muted"
         aria-live="polite"
       >
         {totalDocs === null
-          ? 'cargando…'
+          ? error
+            ? 'sin conexión con el directorio'
+            : 'cargando…'
           : `${totalDocs} ${totalDocs === 1 ? 'resultado' : 'resultados'}`}
         {appliedQuery && (
           <>
@@ -299,6 +317,9 @@ export default function DirectoryFilter({
 
   return (
     <div id="directory-top">
+      <Suspense fallback={null}>
+        <DirectoryUrlWatcher onChange={syncFromURL} />
+      </Suspense>
       <PageHeader
         breadcrumb={
           activeCityName || activeTypeName
@@ -326,7 +347,7 @@ export default function DirectoryFilter({
         placeholder={
           activeTypeName
             ? `Buscar en ${activeTypeName.toLowerCase()}…`
-            : 'Buscar por nombre o descripción…'
+            : 'Buscar por nombre o eslogan…'
         }
         inputClassName="h-12 md:h-14 md:text-base"
       />
@@ -339,7 +360,7 @@ export default function DirectoryFilter({
       <div className="mt-4 space-y-3">
         <nav
           aria-label="Categorías"
-          className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 -my-1 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 sm:py-0 [&::-webkit-scrollbar]:hidden"
         >
           <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
             <CategoryChip
@@ -406,6 +427,7 @@ export default function DirectoryFilter({
       </div>
 
       <div id="directory-results" className="mt-8 scroll-mt-20">
+        <h2 className="sr-only">Resultados</h2>
         <PaginatedView<Entry>
           endpoint="/api/directory/entries"
           params={apiParams}

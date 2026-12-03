@@ -445,7 +445,7 @@ export default async function EntryDetailPage({
 
       {/* Header: app-icon logo, name, tagline, type and primary actions */}
       <Reveal>
-        <header className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 md:p-8 sm:flex-row sm:items-start sm:gap-7">
+        <header className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 md:p-8 sm:flex-row sm:items-start sm:gap-7">
           {logoUrl ? (
             <EntryLogoLightbox src={logoUrl} alt={`Logo de ${entryName}`} />
           ) : (
@@ -565,7 +565,7 @@ export default async function EntryDetailPage({
             <Reveal>
               <section
                 aria-labelledby="acerca-de"
-                className="rounded-2xl border border-border bg-card p-6 md:p-8"
+                className="rounded-2xl border border-border bg-card p-5 md:p-8"
               >
                 <h2
                   id="acerca-de"
@@ -580,7 +580,7 @@ export default async function EntryDetailPage({
 
           {(tags.length > 0 || technologies.length > 0) && (
             <Reveal>
-              <div className="grid gap-8 rounded-2xl border border-border bg-card p-6 md:p-8 sm:grid-cols-2">
+              <div className="grid gap-8 rounded-2xl border border-border bg-card p-5 md:p-8 sm:grid-cols-2">
                 {tags.length > 0 && (
                   <section aria-labelledby="etiquetas">
                     <DetailLabel id="etiquetas" className="mb-3">
@@ -622,7 +622,10 @@ export default async function EntryDetailPage({
           )}
         </div>
 
-        <aside aria-label="Detalles" className="min-w-0 lg:sticky lg:top-20">
+        <aside
+          aria-label="Detalles"
+          className="min-w-0 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto"
+        >
           <Reveal delay={0.06} className="space-y-4">
             <DetailsCard rows={detailRows} />
             <LinksCard links={links} />

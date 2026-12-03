@@ -82,7 +82,7 @@ export function RegisterEventButton({
     'group flex h-16 w-full items-center gap-3 rounded-full border pr-2.5 pl-3 text-left select-none transition-colors outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
     disabled
       ? 'cursor-default border-border bg-elevated text-muted'
-      : 'cursor-pointer border-transparent bg-accent text-accent-foreground hover:bg-accent/90',
+      : 'cursor-pointer border-transparent bg-accent text-accent-foreground hover:bg-accent-hover',
     className,
   )
 

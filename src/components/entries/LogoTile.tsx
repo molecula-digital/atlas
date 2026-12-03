@@ -40,7 +40,7 @@ export function LogoTile({
         <span className="relative block size-full">
           <Image
             src={logoUrl}
-            alt={alt ?? `Logo de ${name}`}
+            alt={alt ?? ''}
             fill
             sizes={sizes}
             className="object-contain"

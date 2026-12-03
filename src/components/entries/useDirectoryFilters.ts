@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   CATEGORY_URL_MAP,
   ENTRY_TYPE_LABELS,
@@ -32,11 +32,14 @@ export const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 export const MAX_QUERY_LENGTH = 80
 
 /** Delay between the last keystroke and the search request. */
-const QUERY_DEBOUNCE_MS = 250
+const QUERY_DEBOUNCE_MS = 350
 
 /**
  * Window event the top-bar search fires while the directory is already on
- * screen, so the listing picks the query up without a page load.
+ * screen, so the listing picks the query up without a page load. The event
+ * is cancelable: a listing that handles it calls `preventDefault()`, so the
+ * sender only navigates to /directorio when nobody did (this keeps the
+ * category / municipio scope on /[category] and /directorio/[city]).
  */
 export const DIRECTORY_SEARCH_EVENT = 'atlas:directory-search'
 
@@ -142,6 +145,44 @@ export function useDirectoryFilters({
     return () => window.removeEventListener('popstate', syncFromURL)
   }, [])
 
+  // What the state currently holds, so the URL sync below can tell its own
+  // writes (state first, URL second: equal) from an outside navigation.
+  const latest = useRef({
+    ready: false,
+    appliedQuery: '',
+    currentSort: DEFAULT_SORT as SortOption,
+    sectorsKey: '',
+  })
+  useEffect(() => {
+    latest.current = {
+      ready,
+      appliedQuery,
+      currentSort,
+      sectorsKey: selectedSectors.join(','),
+    }
+  })
+
+  /**
+   * Re-read q / sort / sector from the URL when something other than this hook
+   * changed it (sidebar "Directorio", the mobile search icon, footer links):
+   * Next keeps this component mounted when only the query string changes, so
+   * without this the results and the search box would keep the old filters.
+   * Rendered through `DirectoryUrlWatcher` (needs `useSearchParams`).
+   */
+  const syncFromURL = useCallback(() => {
+    const now = latest.current
+    if (!now.ready) return
+    const q = getQueryFromURL()
+    const sort = getSortFromURL()
+    const sectors = getSectorsFromURL()
+    if (q !== now.appliedQuery) {
+      setQueryState(q)
+      setAppliedQuery(q)
+    }
+    if (sort !== now.currentSort) setCurrentSort(sort)
+    if (sectors.join(',') !== now.sectorsKey) setSelectedSectors(sectors)
+  }, [])
+
   const applyQuery = useCallback((raw: string) => {
     const next = normalizeQuery(raw)
     setAppliedQuery(next)
@@ -159,6 +200,7 @@ export function useDirectoryFilters({
   // The top-bar search, submitted while the directory is open.
   useEffect(() => {
     const onSearch = (event: Event) => {
+      event.preventDefault()
       const detail = (event as CustomEvent<string>).detail
       const next = normalizeQuery(typeof detail === 'string' ? detail : '')
       setQueryState(next)
@@ -267,6 +309,7 @@ export function useDirectoryFilters({
 
   return {
     ready,
+    syncFromURL,
     query,
     appliedQuery,
     setQuery,

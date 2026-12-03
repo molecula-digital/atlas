@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { draftMode } from 'next/headers'
 import { RichText } from '@payloadcms/richtext-lexical/react'
+import { shiftedHeadings } from '@/lib/rich-text'
 import {
   getNewsBySlug,
   getPayloadClient,
@@ -193,7 +194,7 @@ export default async function NewsDetailPage({
       />
 
       <Reveal>
-        <header className="rounded-2xl border border-border bg-card p-6 md:p-8">
+        <header className="rounded-2xl border border-border bg-card p-5 md:p-8">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <NewsCategoryBadge category={article.category} />
             <p className="flex flex-wrap items-center gap-x-1.5 font-mono text-xs lowercase text-muted">
@@ -215,11 +216,11 @@ export default async function NewsDetailPage({
               )}
             </p>
           </div>
-          <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.035em] break-words text-primary md:text-5xl">
+          <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.05] tracking-[-0.035em] break-words text-primary md:text-5xl">
             {article.title as string}
           </h1>
           {article.excerpt && (
-            <p className="mt-5 text-base leading-relaxed text-secondary md:text-lg">
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-secondary md:text-lg">
               {article.excerpt as string}
             </p>
           )}
@@ -270,16 +271,19 @@ export default async function NewsDetailPage({
           <Reveal delay={0.06} className="min-w-0">
             <section
               aria-label="La nota"
-              className="rounded-2xl border border-border bg-card p-6 md:p-8"
+              className="rounded-2xl border border-border bg-card p-5 md:p-8"
             >
-              <div className="prose max-w-none text-[15px] leading-7 dark:prose-invert prose-headings:font-semibold prose-headings:tracking-[-0.02em] prose-headings:text-primary prose-p:text-secondary prose-a:text-accent prose-strong:text-primary prose-li:text-secondary md:text-base">
-                <RichText data={body} />
+              <div className="prose max-w-none text-[15px] leading-7 [overflow-wrap:anywhere] dark:prose-invert prose-headings:font-semibold prose-headings:tracking-[-0.02em] prose-headings:text-primary prose-p:text-secondary prose-a:text-accent prose-a:underline prose-a:decoration-accent/40 prose-a:underline-offset-2 hover:prose-a:decoration-accent prose-strong:text-primary prose-li:text-secondary md:text-base">
+                <RichText data={body} converters={shiftedHeadings(1)} />
               </div>
             </section>
           </Reveal>
         )}
 
-        <Reveal delay={0.1} className="lg:sticky lg:top-20 lg:self-start">
+        <Reveal
+          delay={0.1}
+          className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto"
+        >
           <aside className="space-y-6">
             <section className="overflow-hidden rounded-2xl border border-border bg-card">
               <h2 className="border-b border-border px-4 py-3 font-mono text-xs lowercase text-muted">

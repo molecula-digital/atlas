@@ -46,29 +46,14 @@ export const CATEGORY_NAV: CategoryNavItem[] = ENTRY_TYPES.map((type) => {
   }
 })
 
-/** Whether a nav href is the current route. Hash links are never active. */
+/** Whether a nav href is exactly the current route (`aria-current="page"`). */
+export function isNavExact(href: string, pathname: string): boolean {
+  return !href.includes('#') && pathname === href
+}
+
+/** Whether a nav href is the current route or a parent of it. Hash links are never active. */
 export function isNavActive(href: string, pathname: string): boolean {
   if (href.includes('#')) return false
   if (href === '/') return pathname === '/'
   return pathname === href || pathname.startsWith(`${href}/`)
-}
-
-const EXTRA_SECTIONS: Record<string, string> = {
-  '/dashboard': 'Tu panel',
-  '/auth': 'Cuenta',
-  '/newsletter': 'Newsletter',
-}
-
-/** Name of the section the pathname belongs to, for the top bar. */
-export function sectionLabel(pathname: string): string | null {
-  if (pathname === '/') return null
-  for (const item of [...CATEGORY_NAV, ...EXPLORE_NAV]) {
-    if (item.href !== '/' && isNavActive(item.href, pathname)) {
-      return item.label
-    }
-  }
-  for (const [prefix, label] of Object.entries(EXTRA_SECTIONS)) {
-    if (isNavActive(prefix, pathname)) return label
-  }
-  return null
 }

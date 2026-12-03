@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -10,7 +10,6 @@ interface SearchFieldBaseProps {
   label?: string
   className?: string
   inputClassName?: string
-  autoFocus?: boolean
   /** Query-string name of the input (form mode) and the input's `name`. */
   name?: string
   /** Longest value the input accepts. */
@@ -50,11 +49,11 @@ export function SearchField(props: SearchFieldProps) {
     label = 'Buscar',
     className,
     inputClassName,
-    autoFocus,
     name = 'q',
     maxLength,
   } = props
   const id = useId()
+  const inputRef = useRef<HTMLInputElement>(null)
   const isForm = typeof props.action === 'string'
   const [uncontrolled, setUncontrolled] = useState(
     isForm ? (props.defaultValue ?? '') : '',
@@ -70,10 +69,10 @@ export function SearchField(props: SearchFieldProps) {
       </label>
       <input
         id={id}
+        ref={inputRef}
         type="search"
         name={name}
         value={value}
-        autoFocus={autoFocus}
         maxLength={maxLength}
         autoComplete="off"
         placeholder={placeholder ?? label}
@@ -85,7 +84,7 @@ export function SearchField(props: SearchFieldProps) {
           }
         }}
         className={cn(
-          'h-12 w-full appearance-none rounded-xl border border-border bg-card pl-4 pr-20 text-[15px] text-primary transition-colors placeholder:text-muted focus:border-accent/60 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/30 [&::-webkit-search-cancel-button]:appearance-none',
+          'h-12 w-full appearance-none rounded-xl border border-border bg-card pl-4 pr-20 text-[15px] text-primary transition-colors placeholder:text-muted focus:border-accent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50 [&::-webkit-search-cancel-button]:appearance-none',
           inputClassName,
         )}
       />
@@ -93,7 +92,10 @@ export function SearchField(props: SearchFieldProps) {
         {value && (
           <button
             type="button"
-            onClick={() => setValue('')}
+            onClick={() => {
+              setValue('')
+              inputRef.current?.focus()
+            }}
             aria-label="Borrar búsqueda"
             className="flex size-8 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-primary"
           >

@@ -38,9 +38,9 @@ export function PageHeader({
       {breadcrumb && breadcrumb.length > 0 && (
         <Breadcrumb items={breadcrumb} className="mb-6" />
       )}
-      <div className="rounded-2xl border border-border bg-card p-6 md:p-8">
+      <div className="rounded-2xl border border-border bg-card p-5 md:p-8">
         {Icon && (
-          <span className="mb-5 flex size-14 items-center justify-center rounded-xl border border-border bg-card">
+          <span className="mb-5 flex size-14 items-center justify-center rounded-xl border border-border bg-elevated">
             <Icon
               className={cn('size-6 text-accent', iconClassName)}
               aria-hidden="true"

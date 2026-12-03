@@ -29,7 +29,7 @@ export function EmptyState({
         className,
       )}
     >
-      <span className="mb-4 flex size-12 items-center justify-center rounded-xl border border-border bg-card text-muted">
+      <span className="mb-4 flex size-12 items-center justify-center rounded-xl border border-border bg-elevated text-muted">
         <Icon className="size-5" strokeWidth={1.75} aria-hidden />
       </span>
       <p className="text-base font-medium text-primary">{title}</p>

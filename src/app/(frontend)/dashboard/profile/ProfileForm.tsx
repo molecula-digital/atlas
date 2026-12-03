@@ -313,13 +313,13 @@ export function ProfileForm() {
             required
             hint="Obligatorio. Solo minúsculas, números y guiones. Guarda para publicar."
           >
-            <div className="flex min-w-0 items-center overflow-hidden rounded-xl border border-border bg-card transition-colors focus-within:border-accent">
+            <div className="flex min-w-0 items-center overflow-hidden rounded-xl border border-input-border bg-background transition-colors focus-within:border-accent">
               <span className="shrink-0 border-r border-border bg-elevated px-3 py-2.5 font-mono text-xs text-muted">
                 /personas/
               </span>
               <input
                 id="profile-slug"
-                className="block w-full min-w-0 bg-transparent px-3 py-2.5 text-base text-primary placeholder:text-muted/80 focus:outline-hidden sm:text-sm"
+                className="block w-full min-w-0 bg-transparent px-3 py-2.5 text-base text-primary placeholder:text-muted focus:outline-hidden sm:text-sm"
                 value={profile.slug}
                 onChange={(e) =>
                   setField('slug', slugifyProfile(e.target.value))

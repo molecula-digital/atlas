@@ -97,7 +97,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
       />
 
       <Reveal>
-        <header className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-7">
+        <header className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 md:p-8 sm:flex-row sm:items-start sm:gap-7">
           <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-elevated text-3xl font-semibold uppercase text-secondary md:size-24">
             {photo ? (
               <Image
@@ -153,7 +153,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
         <Reveal className="min-w-0">
           <section
             aria-labelledby="sobre-mi"
-            className="rounded-2xl border border-border bg-card p-6 md:p-8"
+            className="rounded-2xl border border-border bg-card p-5 md:p-8"
           >
             <h2
               id="sobre-mi"
@@ -172,7 +172,10 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
         </Reveal>
 
         {hasAside && (
-          <aside aria-label="Detalles" className="min-w-0 lg:sticky lg:top-20">
+          <aside
+            aria-label="Detalles"
+            className="min-w-0 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto"
+          >
             <Reveal delay={0.06} className="space-y-4">
               <DetailsCard rows={detailRows} />
               <LinksCard links={links} />

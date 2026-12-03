@@ -126,7 +126,10 @@ export default function NewJobPage() {
           className="pb-8 md:pb-10"
         />
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-5 rounded-2xl border border-border bg-card p-5 md:p-8"
+        >
           <Field htmlFor="title" label="Título" required>
             <input
               id="title"

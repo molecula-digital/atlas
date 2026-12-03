@@ -57,7 +57,7 @@ export function EntryStrip({
         <LogoTile
           logoUrl={logoUrl}
           name={name}
-          alt={logo?.alt}
+          alt=""
           className="size-10 rounded-[10px] p-1.5"
         />
       }

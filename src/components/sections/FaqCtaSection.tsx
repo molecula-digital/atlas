@@ -28,7 +28,7 @@ export function FaqCtaSection({ total }: { total: number }) {
           <FaqAccordion faqs={FAQS} />
         </Reveal>
 
-        <Reveal delay={0.06} className="self-start xl:sticky xl:top-20">
+        <Reveal delay={0.06} className="self-start xl:sticky xl:top-6">
           <aside
             aria-labelledby="cta-title"
             className="rounded-2xl border border-border bg-card p-6 md:p-8"

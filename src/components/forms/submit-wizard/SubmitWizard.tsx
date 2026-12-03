@@ -137,11 +137,17 @@ export default function SubmitWizard({ cities }: Props) {
 
       {/* Step content */}
       {state.step === 0 && <StepTypeSelect state={state} setField={setField} />}
-      {state.step === 1 && (
-        <StepBasicInfo state={state} setField={setField} cities={cities} />
+      {state.step >= 1 && state.step <= 3 && (
+        <div className="rounded-2xl border border-border bg-card p-5 md:p-8">
+          {state.step === 1 && (
+            <StepBasicInfo state={state} setField={setField} cities={cities} />
+          )}
+          {state.step === 2 && (
+            <StepDetails state={state} setField={setField} />
+          )}
+          {state.step === 3 && <StepLinks state={state} setField={setField} />}
+        </div>
       )}
-      {state.step === 2 && <StepDetails state={state} setField={setField} />}
-      {state.step === 3 && <StepLinks state={state} setField={setField} />}
       {state.step === 4 && (
         <StepReview
           state={state}

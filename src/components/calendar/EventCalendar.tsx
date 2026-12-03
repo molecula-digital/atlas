@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
 import { useEventsData } from '@/hooks/useEventsData'
 import { cn } from '@/lib/utils'
-import { calendarSurface, type CalendarPlacement } from '@/lib/analytics'
+import { EVENT_SURFACE } from '@/lib/analytics'
 import { EventCardLink } from './EventCardLink'
 import { buttonVariants } from '@/components/ui/button-variants'
 
@@ -56,16 +56,11 @@ function CalendarSkeleton() {
 }
 
 /**
- * Month grid on a hairline-ruled panel. `placement` attributes analytics for
- * which page the calendar is mounted on.
+ * Month grid on a hairline-ruled panel.
  */
-export default function EventCalendar({
-  placement = 'events_page',
-}: {
-  placement?: CalendarPlacement
-}) {
+export default function EventCalendar() {
   const { events, eventsByDate, status, refetch } = useEventsData()
-  const gridSurface = calendarSurface(placement)
+  const gridSurface = EVENT_SURFACE.eventsPageCalendar
 
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
@@ -239,11 +234,10 @@ export default function EventCalendar({
                         key={ev.id}
                         event={ev}
                         surface={gridSurface}
-                        className="block h-1.5 w-full rounded-full bg-accent transition-colors hover:bg-accent/80 md:h-auto md:truncate md:rounded-md md:bg-accent/12 md:px-1.5 md:py-0.5 md:text-left md:text-[11px] md:font-medium md:leading-4 md:text-accent md:hover:bg-accent/20"
+                        className="flex min-h-6 w-full items-center rounded-md bg-accent/12 px-1 text-left text-[10px] font-medium leading-4 text-accent transition-colors hover:bg-accent/20 md:block md:min-h-0 md:truncate md:px-1.5 md:py-0.5 md:text-[11px]"
                         title={ev.title}
-                        aria-label={ev.title}
                       >
-                        <span className="sr-only md:not-sr-only">
+                        <span className="block min-w-0 truncate">
                           {ev.title}
                         </span>
                       </EventCardLink>

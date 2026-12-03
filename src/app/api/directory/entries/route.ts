@@ -27,10 +27,17 @@ const VALID_SECTORS = new Set(SECTOR_OPTIONS.map((o) => o.value))
 /** Longest `q` honored; longer input is cut, not rejected. */
 const MAX_QUERY_LENGTH = 80
 
-/** Trimmed, whitespace-collapsed and capped `q`, or '' when absent. */
+/**
+ * Trimmed, whitespace-collapsed and capped `q`, or '' when absent. Control
+ * characters (NUL included — Postgres rejects it in text) become spaces.
+ */
 function parseQuery(raw: string | null): string {
   if (!raw) return ''
-  return raw.replace(/\s+/g, ' ').trim().slice(0, MAX_QUERY_LENGTH)
+  return raw
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_QUERY_LENGTH)
 }
 
 /** Escape LIKE wildcards so `q` matches literally. */
@@ -38,17 +45,70 @@ function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
 }
 
+/*
+ * Accent- and case-insensitive matching without a DB extension: both sides are
+ * folded with the same character table. SQL uses translate(lower(col), FROM,
+ * TO); JS lowercases, then maps the same characters.
+ */
+const FOLD_FROM = 'áàäâãéèëêíìïîóòöôõúùüûñç'
+const FOLD_TO = 'aaaaaeeeeiiiiooooouuuunc'
+
+function foldText(value: string): string {
+  let out = ''
+  for (const ch of value.toLocaleLowerCase('es')) {
+    const i = FOLD_FROM.indexOf(ch)
+    out += i === -1 ? ch : FOLD_TO[i]
+  }
+  return out
+}
+
+/** Folded words of `q`. */
+function queryWords(q: string): string[] {
+  return foldText(q).split(' ').filter(Boolean)
+}
+
+function foldedColumn(column: 'name' | 'tagline') {
+  return sql`translate(lower(${sql.identifier(column)}), ${FOLD_FROM}, ${FOLD_TO})`
+}
+
 /**
- * Case-insensitive "name or tagline contains every word of q" for merged user
- * profiles — the same rule Payload's `like` applies to entries.
+ * SQL for "every word of q appears in the name or in the tagline", per word,
+ * accents and case ignored. Wildcards in `q` match literally.
+ */
+function queryCondition(q: string) {
+  const hits = queryWords(q).map((word) => {
+    const pattern = `%${escapeLike(word)}%`
+    return sql`(${foldedColumn('name')} LIKE ${pattern} OR ${foldedColumn('tagline')} LIKE ${pattern})`
+  })
+  return sql`(${sql.join(hits, sql` AND `)})`
+}
+
+/** Ids of published entries matching `q` (other filters apply afterwards). */
+async function searchEntryIds(q: string): Promise<number[]> {
+  const result = await db.execute<{ id: number }>(
+    sql`SELECT id FROM payload.entries WHERE _status = 'published' AND ${queryCondition(q)}`,
+  )
+  return result.rows.map((r) => r.id)
+}
+
+/**
+ * Same per-word rule as `queryCondition`, for merged user profiles.
  */
 function matchesQuery(doc: DirectoryDoc, q: string): boolean {
-  const words = q.toLocaleLowerCase('es').split(' ')
-  return [doc.name, doc.tagline].some((field) => {
-    if (typeof field !== 'string') return false
-    const haystack = field.toLocaleLowerCase('es')
-    return words.every((word) => haystack.includes(word))
-  })
+  const words = queryWords(q)
+  const haystacks = [doc.name, doc.tagline]
+    .filter((field): field is string => typeof field === 'string')
+    .map(foldText)
+  return words.every((word) => haystacks.some((h) => h.includes(word)))
+}
+
+/** 0 exact name, 1 name prefix, 2 name contains, 3 anything else (tagline, scattered words). */
+function matchTier(doc: DirectoryDoc, folded: string): number {
+  const name = typeof doc.name === 'string' ? foldText(doc.name) : ''
+  if (name === folded) return 0
+  if (name.startsWith(folded)) return 1
+  if (name.includes(folded)) return 2
+  return 3
 }
 
 function parseSectors(raw: string | null): string[] {
@@ -69,11 +129,25 @@ type DirectoryDoc = Record<string, unknown> & {
   kind?: string
 }
 
-function sortMerged(docs: DirectoryDoc[], sortKey: string): DirectoryDoc[] {
+function sortMerged(
+  docs: DirectoryDoc[],
+  sortKey: string,
+  q: string,
+): DirectoryDoc[] {
   const copy = [...docs]
   if (sortKey === 'relevance') {
     const dayKey = utcDayKey()
-    copy.sort((a, b) => compareByRelevance(a, b, dayKey))
+    if (q) {
+      // Best textual match first, then the usual relevance within each tier.
+      const folded = queryWords(q).join(' ')
+      copy.sort(
+        (a, b) =>
+          matchTier(a, folded) - matchTier(b, folded) ||
+          compareByRelevance(a, b, dayKey),
+      )
+    } else {
+      copy.sort((a, b) => compareByRelevance(a, b, dayKey))
+    }
     return copy
   }
   copy.sort((a, b) => {
@@ -121,6 +195,20 @@ function toDirectoryEntryDoc(doc: {
   }
 }
 
+/** Fields the directory needs; everything else (owner, notes…) stays private. */
+const PUBLIC_ENTRY_SELECT = {
+  slug: true,
+  name: true,
+  tagline: true,
+  entryType: true,
+  logo: true,
+  coverImage: true,
+  city: true,
+  tags: true,
+  featured: true,
+  publishDate: true,
+} as const
+
 function paginateDocs(docs: DirectoryDoc[], page: number, limit: number) {
   const totalDocs = docs.length
   const totalPages = Math.max(1, Math.ceil(totalDocs / limit) || 1)
@@ -161,17 +249,17 @@ export async function GET(request: NextRequest) {
     if (city) where.city = { equals: city }
     if (sectors.length === 1) where.sector = { equals: sectors[0] }
     else if (sectors.length > 1) where.sector = { in: sectors }
-    // Text search: name or tagline contains every word of `q` (Payload `like`
-    // is a per-word, case-insensitive contains on Postgres). Payload does not
-    // escape LIKE wildcards, so a bare `%` or `_` would match everything.
-    if (q) {
-      const term = escapeLike(q)
-      where.and = [
-        { or: [{ name: { like: term } }, { tagline: { like: term } }] },
-      ]
-    }
 
     const payload = await getPayloadClient()
+
+    // Text search runs in SQL (accent-insensitive, per word across name or
+    // tagline) and constrains the Payload query to the matching ids. The random
+    // path builds the same condition into its own query.
+    let searchIds: number[] | null = null
+    if (q && sortKey !== 'random') {
+      searchIds = await searchEntryIds(q)
+      if (searchIds.length > 0) where.id = { in: searchIds }
+    }
 
     // Random sort: use SQL ORDER BY RANDOM() for efficiency
     if (sortKey === 'random') {
@@ -189,16 +277,7 @@ export async function GET(request: NextRequest) {
         )
       }
 
-      if (q) {
-        // Same rule as the Payload path: every word, in name or in tagline.
-        const patterns = q.split(' ').map((word) => `%${escapeLike(word)}%`)
-        const allIn = (column: 'name' | 'tagline') =>
-          sql.join(
-            patterns.map((p) => sql`${sql.identifier(column)} ILIKE ${p}`),
-            sql` AND `,
-          )
-        conditions.push(sql`((${allIn('name')}) OR (${allIn('tagline')}))`)
-      }
+      if (q) conditions.push(queryCondition(q))
 
       const whereClause = sql.join(conditions, sql` AND `)
 
@@ -224,10 +303,11 @@ export async function GET(request: NextRequest) {
         where: { id: { in: ids } },
         limit: ids.length,
         pagination: false,
+        select: PUBLIC_ENTRY_SELECT,
       })
 
       return NextResponse.json({
-        docs: fullResult.docs,
+        docs: fullResult.docs.map((doc) => toDirectoryEntryDoc(doc)),
         totalDocs: fullResult.docs.length,
         totalPages: 1,
         page: 1,
@@ -252,13 +332,17 @@ export async function GET(request: NextRequest) {
       // limit: 0 is what actually disables the cap — `pagination: false` alone
       // still applies a non-zero limit, which would silently drop entries
       // past the cap from the merged result and its pagination.
-      const entriesResult = await payload.find({
-        collection: 'entries',
-        where,
-        limit: 0,
-        pagination: false,
-        sort,
-      })
+      const noEntryMatches = searchIds !== null && searchIds.length === 0
+      const entriesResult = noEntryMatches
+        ? { docs: [] }
+        : await payload.find({
+            collection: 'entries',
+            where,
+            limit: 0,
+            pagination: false,
+            sort,
+            select: PUBLIC_ENTRY_SELECT,
+          })
 
       const entryDocs: DirectoryDoc[] = entriesResult.docs.map((doc) =>
         toDirectoryEntryDoc(doc),
@@ -289,19 +373,37 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      const merged = sortMerged([...entryDocs, ...profileDocs], sortKey)
+      const merged = sortMerged([...entryDocs, ...profileDocs], sortKey, q)
       return NextResponse.json(paginateDocs(merged, page, limit))
     }
 
-    const result = await payload.find({
-      collection: 'entries',
-      where,
-      page,
-      limit,
-      sort,
-    })
+    if (searchIds !== null && searchIds.length === 0) {
+      return NextResponse.json(paginateDocs([], page, limit))
+    }
 
-    return NextResponse.json(toPaginatedResponse(result))
+    const findPage = (target: number) =>
+      payload.find({
+        collection: 'entries',
+        where,
+        page: target,
+        limit,
+        sort,
+        select: PUBLIC_ENTRY_SELECT,
+      })
+
+    let result = await findPage(page)
+    // A page past the end would return no docs next to a non-zero total and
+    // no pagination to go back with; serve the last page instead.
+    if (result.totalDocs > 0 && page > result.totalPages) {
+      result = await findPage(result.totalPages)
+    }
+
+    return NextResponse.json(
+      toPaginatedResponse({
+        ...result,
+        docs: result.docs.map((doc) => toDirectoryEntryDoc(doc)),
+      }),
+    )
   } catch (error) {
     console.error('Entries API failed:', error)
     return NextResponse.json(

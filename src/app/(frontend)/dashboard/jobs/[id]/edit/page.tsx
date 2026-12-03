@@ -119,7 +119,7 @@ export default function EditJobPage() {
                 e.preventDefault()
                 save()
               }}
-              className="space-y-5"
+              className="space-y-5 rounded-2xl border border-border bg-card p-5 md:p-8"
             >
               <Field htmlFor="title" label="Título" required>
                 <input

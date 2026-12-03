@@ -21,7 +21,7 @@ import { buttonVariants } from '@/components/ui/button-variants'
 
 /** Text inputs and textareas. `text-base` below sm keeps iOS from zooming. */
 export const INPUT_CLASS =
-  'block w-full min-w-0 rounded-xl border border-border bg-card px-3.5 py-2.5 text-base text-primary transition-colors placeholder:text-muted/80 hover:border-muted/50 focus:border-accent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/25 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm'
+  'block w-full min-w-0 rounded-xl border border-input-border bg-background px-3.5 py-2.5 text-base text-primary transition-colors placeholder:text-muted hover:border-muted focus:border-accent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm'
 
 export const TEXTAREA_CLASS = cn(INPUT_CLASS, 'resize-y leading-relaxed')
 
@@ -34,7 +34,7 @@ export const FILE_INPUT_CLASS =
   'block w-full min-w-0 text-[13px] text-muted file:mr-3 file:h-8 file:cursor-pointer file:rounded-full file:border-0 file:bg-elevated file:px-3.5 file:text-[13px] file:font-medium file:text-primary file:transition-colors hover:file:bg-border'
 
 export const CHECKBOX_CLASS =
-  'mt-0.5 size-4 shrink-0 cursor-pointer rounded border-border accent-accent'
+  'mt-0.5 size-4 shrink-0 cursor-pointer rounded border-input-border accent-accent'
 
 /** The label text with an optional muted required marker. */
 export function LabelText({
@@ -160,7 +160,7 @@ export function CheckboxRow({
     <label
       htmlFor={id}
       className={cn(
-        'flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors hover:bg-elevated/60',
+        'flex cursor-pointer items-start gap-3 rounded-xl border border-input-border bg-background px-4 py-3 transition-colors hover:bg-elevated',
         className,
       )}
     >
@@ -207,7 +207,7 @@ export function FormSection({
   return (
     <section
       className={cn(
-        'mb-5 grid gap-5 rounded-2xl border border-border bg-card p-6 last:mb-0 md:p-8 @3xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] @3xl:gap-10',
+        'mb-5 grid gap-5 rounded-2xl border border-border bg-card p-5 last:mb-0 md:p-8 @3xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] @3xl:gap-10',
         className,
       )}
     >

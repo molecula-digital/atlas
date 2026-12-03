@@ -162,7 +162,7 @@ export default async function EventDetailPage({
           </Reveal>
         </div>
 
-        <aside className="contents lg:sticky lg:top-20 lg:block lg:space-y-4">
+        <aside className="contents lg:sticky lg:top-6 lg:block lg:max-h-[calc(100dvh-3rem)] lg:space-y-4 lg:overflow-y-auto">
           <Reveal delay={0.04} className="order-2 space-y-4">
             <EventDetailCover event={event} />
             <EventDetailOrganizer event={event} />

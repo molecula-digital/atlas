@@ -48,7 +48,7 @@ export function FeaturedEntryTile({
           <ClampedText text={tagline} className="line-clamp-2" />
         ) : undefined
       }
-      media={<LogoTile logoUrl={logoUrl} name={name} alt={logo?.alt} />}
+      media={<LogoTile logoUrl={logoUrl} name={name} alt="" />}
       badge={<EntryBadge entryType={entryType} />}
       meta={
         <>

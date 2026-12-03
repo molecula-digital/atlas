@@ -34,9 +34,9 @@ const buttonVariantsConfig = cva(
         primary:
           'border-transparent bg-primary text-background hover:bg-primary/85',
         accent:
-          'border-transparent bg-accent text-accent-foreground hover:bg-accent/85',
+          'border-transparent bg-accent text-accent-foreground hover:bg-accent-hover',
         'accent-filled':
-          'border-transparent bg-accent text-accent-foreground hover:bg-accent/85',
+          'border-transparent bg-accent text-accent-foreground hover:bg-accent-hover',
         secondary:
           'border-transparent bg-elevated text-primary hover:bg-border',
         outline: 'border-border bg-transparent text-primary hover:bg-elevated',

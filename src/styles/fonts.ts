@@ -20,6 +20,8 @@ const spaceMono = Space_Mono({
   subsets: ['latin'],
   variable: '--font-footer',
   display: 'swap',
+  // Footer only, below the fold: do not compete with the page's own assets.
+  preload: false,
 })
 
 /** CSS variable classes for the `<html>` element of every root layout. */
