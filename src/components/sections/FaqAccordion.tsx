@@ -33,7 +33,7 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
   const duration = reduceMotion ? 0 : 0.22
 
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-3">
       {faqs.map((faq, index) => {
         const isOpen = open.has(index)
         const panelId = `${baseId}-panel-${index}`
@@ -42,12 +42,7 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
         return (
           <li
             key={faq.question}
-            className={cn(
-              'rounded-lg border bg-card transition-colors duration-200',
-              isOpen
-                ? 'border-accent/40'
-                : 'border-border hover:border-accent/30',
-            )}
+            className="overflow-hidden rounded-2xl border border-border bg-card"
           >
             <h3>
               <button
@@ -56,21 +51,26 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(index)}
-                className="group flex w-full cursor-pointer items-start gap-4 rounded-lg px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="group flex w-full cursor-pointer items-start gap-4 px-5 py-5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               >
-                <span className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-accent">
+                <span className="mt-1 w-6 shrink-0 font-mono text-xs tabular-nums text-muted">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <span className="flex-1 font-sans text-base font-semibold leading-snug text-primary transition-colors duration-200 group-hover:text-accent md:text-lg">
+                <span className="flex-1 font-sans text-base font-semibold leading-snug tracking-[-0.01em] text-primary md:text-lg">
                   {faq.question}
                 </span>
                 <motion.span
                   aria-hidden="true"
-                  className="mt-0.5 shrink-0 text-muted"
+                  className={cn(
+                    'flex size-7 shrink-0 items-center justify-center rounded-full transition-colors duration-200',
+                    isOpen
+                      ? 'bg-primary text-background'
+                      : 'bg-elevated text-secondary group-hover:text-primary',
+                  )}
                   animate={{ rotate: isOpen ? 45 : 0 }}
                   transition={{ duration, ease: EASE }}
                 >
-                  <Plus className="size-5" />
+                  <Plus className="size-4" />
                 </motion.span>
               </button>
             </h3>
@@ -94,7 +94,7 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
                 initial={false}
                 animate={{ y: isOpen ? 0 : -6 }}
                 transition={{ duration, ease: EASE }}
-                className="pr-12 pb-5 pl-[3.25rem] text-sm leading-relaxed text-secondary md:text-base"
+                className="pr-16 pb-6 pl-[3.75rem] text-[15px] leading-relaxed text-secondary"
               >
                 {faq.answer}
               </motion.p>

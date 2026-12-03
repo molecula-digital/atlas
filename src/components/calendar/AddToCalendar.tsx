@@ -36,7 +36,7 @@ import {
 } from '@/components/ui/Tooltip'
 
 const optionClass =
-  'flex w-full cursor-pointer items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 text-left text-sm text-secondary transition-colors hover:border-accent/40 hover:bg-accent/5 hover:text-primary'
+  'flex w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-3 text-left text-sm text-secondary transition-colors hover:bg-elevated hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
 
 function GoogleIcon() {
   return (
@@ -183,7 +183,7 @@ export function AddToCalendar({
           <button type="button" onClick={downloadIcs} className={optionClass}>
             <Download className="h-4 w-4 shrink-0" />
             Apple Calendar
-            <span className="ml-auto font-mono text-2xs text-muted">.ics</span>
+            <span className="ml-auto font-mono text-xs text-muted">.ics</span>
           </button>
         </div>
       </DialogContent>

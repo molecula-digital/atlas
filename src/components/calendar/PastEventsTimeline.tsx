@@ -1,11 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowRight, MapPin } from 'lucide-react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import type { TechEvent } from '@/lib/events'
 import { formatEventDateBadge, getEventPath } from '@/lib/events'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { EVENT_SURFACE, captureEventCardClicked } from '@/lib/analytics'
+import { cn } from '@/lib/utils'
 import EventTypeBadge from './EventTypeBadge'
 import { EventSquareThumb } from './EventSquareThumb'
 
@@ -13,6 +14,7 @@ const INITIAL_VISIBLE = 6
 
 function TimelineRow({ event }: { event: TechEvent }) {
   const { day, month } = formatEventDateBadge(event.date)
+  const meta = [event.organizer, event.location].filter(Boolean)
 
   return (
     <li>
@@ -25,65 +27,106 @@ function TimelineRow({ event }: { event: TechEvent }) {
             'page',
           )
         }
-        className="group flex items-center gap-3 rounded-lg border border-border bg-card/80 p-2.5 text-left transition-colors duration-200 hover:border-accent/30 hover:bg-elevated/50"
+        className="group flex items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:px-6"
       >
-        <EventSquareThumb event={event} className="opacity-90" />
+        <span className="w-12 shrink-0 font-mono text-xs lowercase text-muted">
+          {day.padStart(2, '0')} {month}
+        </span>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <span className="line-clamp-2 text-sm font-sans font-semibold text-primary transition-colors group-hover:text-accent">
-              {event.title}
+        <EventSquareThumb
+          event={event}
+          className="hidden size-10 rounded-lg sm:block"
+        />
+
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-medium tracking-[-0.01em] text-primary">
+            {event.title}
+          </span>
+          {meta.length > 0 && (
+            <span className="mt-0.5 block truncate font-mono text-xs lowercase text-muted">
+              {meta.join(' / ')}
             </span>
-            <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted transition-colors group-hover:text-accent" />
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-mono text-2xs font-semibold lowercase text-muted">
-              {day} {month}
-            </span>
-            {event.organizer && (
-              <span className="truncate font-mono text-2xs text-secondary">
-                {event.organizer}
-              </span>
-            )}
-            {event.location && (
-              <span className="inline-flex items-center gap-1 truncate font-mono text-2xs text-muted">
-                <MapPin className="h-3 w-3 shrink-0" />
-                {event.location}
-              </span>
-            )}
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <EventTypeBadge isInPerson={event.isInPerson} />
-          </div>
-        </div>
+          )}
+        </span>
+
+        <EventTypeBadge
+          isInPerson={event.isInPerson}
+          className="hidden sm:inline-flex"
+        />
+        <ArrowRight
+          className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+          aria-hidden
+        />
       </a>
     </li>
   )
 }
 
+/** Past events as compact rows, grouped by year, newest first. */
 export function PastEventsTimeline({ events }: { events: TechEvent[] }) {
   const [expanded, setExpanded] = useState(false)
   const hasMore = events.length > INITIAL_VISIBLE
   const visible = expanded ? events : events.slice(0, INITIAL_VISIBLE)
 
+  const totals = new Map<string, number>()
+  for (const event of events) {
+    const year = event.date.slice(0, 4)
+    totals.set(year, (totals.get(year) ?? 0) + 1)
+  }
+
+  const groups: { year: string; events: TechEvent[] }[] = []
+  for (const event of visible) {
+    const year = event.date.slice(0, 4)
+    const last = groups[groups.length - 1]
+    if (last && last.year === year) last.events.push(event)
+    else groups.push({ year, events: [event] })
+  }
+
   return (
     <div>
-      <ol className="space-y-2">
-        {visible.map((event) => (
-          <TimelineRow key={event.id} event={event} />
-        ))}
-      </ol>
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        {groups.map((group, index) => {
+          const total = totals.get(group.year) ?? group.events.length
+          return (
+            <section
+              key={group.year}
+              aria-label={`Eventos de ${group.year}`}
+              className={cn(index > 0 && 'border-t border-border')}
+            >
+              <h3 className="flex items-center justify-between border-b border-border bg-card px-4 py-2.5 font-mono text-xs lowercase text-muted md:px-6">
+                <span className="text-secondary">{group.year}</span>
+                <span>
+                  {total} evento{total === 1 ? '' : 's'}
+                </span>
+              </h3>
+              <ol className="divide-y divide-border">
+                {group.events.map((event) => (
+                  <TimelineRow key={event.id} event={event} />
+                ))}
+              </ol>
+            </section>
+          )
+        })}
+      </div>
 
       {hasMore && (
         <div className="mt-6 flex justify-center">
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
-            className={buttonVariants({ variant: 'ghost', size: 'md' })}
+            aria-expanded={expanded}
+            className={buttonVariants({ variant: 'secondary', size: 'md' })}
           >
             {expanded
               ? 'Mostrar menos'
               : `Mostrar más (${events.length - INITIAL_VISIBLE})`}
+            <ChevronDown
+              className={cn(
+                'size-4 transition-transform',
+                expanded && 'rotate-180',
+              )}
+              aria-hidden
+            />
           </button>
         </div>
       )}

@@ -1,17 +1,37 @@
 import type { Metadata } from 'next'
-import { SectionBlock } from '@/components/layout/SectionBlock'
 import { getFeaturedEntries, getLatestEntries } from '@/lib/payload'
 import { getEntryCounts } from '@/lib/entry-counts'
 import { FAQS, SITE_URL, SITE_DESCRIPTION } from '@/config'
 
 import { HeroSection } from '@/components/sections/HeroSection'
-import { FeaturedSection } from '@/components/sections/FeaturedSection'
+import { StatsSection } from '@/components/sections/StatsSection'
+import {
+  FeaturedSection,
+  type HomeEntry,
+} from '@/components/sections/FeaturedSection'
 import { CommunitySection } from '@/components/sections/CommunitySection'
+import { LatestSection } from '@/components/sections/LatestSection'
 import { FaqCtaSection } from '@/components/sections/FaqCtaSection'
 import UpcomingEventsStrip from '@/components/calendar/UpcomingEventsStrip'
-import { Reveal } from '@/components/motion/Reveal'
 
 export const revalidate = 3600
+
+type EntryDoc = Awaited<ReturnType<typeof getLatestEntries>>['docs'][number]
+
+/** The plain props the home's entry cards take. */
+function toHomeEntry(entry: EntryDoc): HomeEntry {
+  return {
+    slug: entry.slug,
+    name: entry.name,
+    tagline: entry.tagline,
+    entryType: entry.entryType,
+    city: entry.city,
+    logo:
+      typeof entry.logo === 'object' && entry.logo?.url
+        ? { url: entry.logo.url, alt: entry.logo.alt ?? undefined }
+        : null,
+  }
+}
 
 export const metadata: Metadata = {
   title: 'Tech Atlas — Ecosistema Tech de Sinaloa',
@@ -99,39 +119,11 @@ export default async function HomePage() {
       />
 
       <HeroSection counts={counts} />
-
-      <SectionBlock id="eventos" className="pt-8">
-        <Reveal>
-          <UpcomingEventsStrip />
-        </Reveal>
-      </SectionBlock>
-
+      <StatsSection counts={counts} />
+      <FeaturedSection entries={featured.map(toHomeEntry)} />
+      <UpcomingEventsStrip className="mt-14 md:mt-20" />
       <CommunitySection />
-
-      <FeaturedSection
-        entries={featured.map((entry) => ({
-          slug: entry.slug,
-          name: entry.name,
-          tagline: entry.tagline,
-          entryType: entry.entryType,
-          city: entry.city,
-          logo:
-            typeof entry.logo === 'object' && entry.logo?.url
-              ? { url: entry.logo.url, alt: entry.logo.alt ?? undefined }
-              : null,
-        }))}
-        latestEntries={latest.map((entry) => ({
-          slug: entry.slug,
-          name: entry.name,
-          tagline: entry.tagline,
-          entryType: entry.entryType,
-          city: entry.city,
-          logo:
-            typeof entry.logo === 'object' && entry.logo?.url
-              ? { url: entry.logo.url, alt: entry.logo.alt ?? undefined }
-              : null,
-        }))}
-      />
+      <LatestSection entries={latest.map(toHomeEntry)} />
       <FaqCtaSection total={counts.total} />
     </>
   )

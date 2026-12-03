@@ -1,137 +1,115 @@
-'use client'
-
-import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
-  FolderOpen,
-  CalendarDays,
-  Newspaper,
-  Briefcase,
   ArrowLeft,
+  Briefcase,
+  CalendarDays,
+  FolderOpen,
+  Newspaper,
 } from 'lucide-react'
+import { ArrowChip } from '@/components/ui/ArrowChip'
 import { buttonVariants } from '@/components/ui/button-variants'
 
-const LINES = [
-  '> buscando página...',
-  '> no encontramos lo que buscas',
-  '> te puede interesar:',
-]
-
-const CHAR_DELAY = 40
-const LINE_PAUSE = 400
-
 const NAV_LINKS = [
-  { href: '/directorio', label: 'Directorio', icon: FolderOpen },
-  { href: '/eventos', label: 'Eventos', icon: CalendarDays },
-  { href: '/noticias', label: 'Noticias', icon: Newspaper },
-  { href: '/empleos', label: 'Empleos', icon: Briefcase },
+  {
+    href: '/directorio',
+    label: 'Directorio',
+    hint: 'startups, comunidades y personas',
+    icon: FolderOpen,
+  },
+  {
+    href: '/eventos',
+    label: 'Eventos',
+    hint: 'meetups, talleres y conferencias',
+    icon: CalendarDays,
+  },
+  {
+    href: '/noticias',
+    label: 'Noticias',
+    hint: 'lo último del ecosistema',
+    icon: Newspaper,
+  },
+  {
+    href: '/empleos',
+    label: 'Empleos',
+    hint: 'vacantes tech en sinaloa',
+    icon: Briefcase,
+  },
 ]
 
+/**
+ * The 404 body, shared by the frontend route group and the root not-found
+ * page. A calm big number, one line of copy, two pill actions and a
+ * hairline-ruled grid of the main sections.
+ */
 export function NotFoundContent() {
-  const [displayedLines, setDisplayedLines] = useState<string[]>([])
-  const [currentLine, setCurrentLine] = useState(0)
-  const [currentChar, setCurrentChar] = useState(0)
-  const [showLinks, setShowLinks] = useState(false)
-  const typing = currentLine < LINES.length
-
-  useEffect(() => {
-    if (currentLine >= LINES.length) {
-      const timer = setTimeout(() => setShowLinks(true), 300)
-      return () => clearTimeout(timer)
-    }
-
-    const line = LINES[currentLine]
-
-    if (currentChar < line.length) {
-      const timer = setTimeout(() => {
-        setDisplayedLines((prev) => {
-          const updated = [...prev]
-          updated[currentLine] = line.slice(0, currentChar + 1)
-          return updated
-        })
-        setCurrentChar((c) => c + 1)
-      }, CHAR_DELAY)
-      return () => clearTimeout(timer)
-    }
-
-    // Line complete — pause then move to next
-    const timer = setTimeout(() => {
-      setCurrentLine((l) => l + 1)
-      setCurrentChar(0)
-      setDisplayedLines((prev) => [...prev, ''])
-    }, LINE_PAUSE)
-    return () => clearTimeout(timer)
-  }, [currentLine, currentChar])
-
   return (
-    <div className="flex-1 flex flex-col items-center justify-center px-4 py-16">
-      {/* Terminal window */}
-      <div className="w-full max-w-2xl rounded-lg border border-border bg-card shadow-lg overflow-hidden">
-        {/* Title bar */}
-        <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-elevated">
-          <span className="w-3 h-3 rounded-full bg-red-500/80" />
-          <span className="w-3 h-3 rounded-full bg-yellow-500/80" />
-          <span className="w-3 h-3 rounded-full bg-green-500/80" />
-          <span className="ml-2 text-xs font-mono text-muted">tech_atlas</span>
-        </div>
+    <div className="flex flex-1 flex-col justify-center py-8 md:py-16">
+      <p className="font-mono text-xs lowercase text-muted">error / 404</p>
+      <p
+        aria-hidden="true"
+        className="mt-4 font-sans text-[6.5rem] font-semibold leading-[0.9] tracking-[-0.06em] text-primary sm:text-[9rem] md:text-[11rem]"
+      >
+        404
+      </p>
+      <h1 className="mt-6 max-w-2xl text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-4xl">
+        No encontramos esta página
+      </h1>
+      <p className="mt-3 max-w-xl text-base leading-relaxed text-secondary">
+        Es posible que el enlace esté roto o que la página se haya movido.
+        Vuelve al inicio o sigue explorando el ecosistema tech de Sinaloa.
+      </p>
 
-        {/* Terminal body */}
-        <div className="p-6 font-mono text-sm min-h-[200px]">
-          {/* 404 heading */}
-          <p className="text-accent font-bold text-lg mb-4">404</p>
-
-          {/* Typed lines */}
-          {displayedLines.map((line, i) => (
-            <p key={LINES[i] ?? i} className="text-secondary leading-relaxed">
-              {line}
-              {typing && i === currentLine && (
-                <span aria-hidden="true" className="animate-pulse text-accent">
-                  ▌
-                </span>
-              )}
-            </p>
-          ))}
-
-          {/* Cursor on empty state */}
-          {displayedLines.length === 0 && typing && (
-            <p className="text-secondary">
-              <span aria-hidden="true" className="animate-pulse text-accent">
-                ▌
-              </span>
-            </p>
-          )}
-
-          {/* Navigation links */}
-          <div
-            className={`mt-6 grid grid-cols-2 gap-3 transition-opacity duration-300 ${
-              showLinks ? 'opacity-100' : 'opacity-0 pointer-events-none'
-            }`}
-          >
-            {NAV_LINKS.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                className={buttonVariants({
-                  size: 'md',
-                  className: 'justify-start',
-                })}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                {label}
-              </Link>
-            ))}
-          </div>
-        </div>
+      <div className="mt-8 flex flex-wrap items-center gap-3">
+        <Link
+          href="/"
+          className={buttonVariants({ variant: 'primary', size: 'lg' })}
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Volver al inicio
+        </Link>
+        <Link
+          href="/directorio"
+          className={buttonVariants({ variant: 'secondary', size: 'lg' })}
+        >
+          Explorar el directorio
+          <ArrowChip />
+        </Link>
       </div>
 
-      {/* Back to home */}
-      <Link
-        href="/"
-        className="mt-6 inline-flex items-center gap-2 text-sm font-mono text-muted hover:text-accent transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        Volver al inicio
-      </Link>
+      <nav aria-label="Secciones del sitio" className="mt-14 md:mt-20">
+        <p className="mb-4 font-mono text-xs lowercase text-muted">
+          te puede interesar /
+        </p>
+        <ul className="grid overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2 lg:grid-cols-4">
+          {NAV_LINKS.map(({ href, label, hint, icon: Icon }, index) => (
+            <li
+              key={href}
+              className={
+                index === 0
+                  ? undefined
+                  : 'border-t border-border sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(even)]:border-l lg:border-t-0 lg:border-l'
+              }
+            >
+              <Link
+                href={href}
+                className="group flex h-full items-center gap-3 bg-card p-4 transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background">
+                  <Icon className="size-4 text-accent" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold text-primary">
+                    {label}
+                  </span>
+                  <span className="block truncate font-mono text-xs lowercase text-muted">
+                    {hint}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   )
 }

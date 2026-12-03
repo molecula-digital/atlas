@@ -9,6 +9,11 @@ interface UsePaginatedDataOptions {
   pageSize: number
   /** Element scrolled into view on page change; falls back to the top of the page. */
   scrollTargetId?: string
+  /**
+   * Hold the request until the caller's params are settled (e.g. read from
+   * the URL after mount), so the first fetch is the right one. Default true.
+   */
+  enabled?: boolean
 }
 
 interface UsePaginatedDataResult<T> {
@@ -27,6 +32,7 @@ export function usePaginatedData<T>({
   params,
   pageSize,
   scrollTargetId,
+  enabled = true,
 }: UsePaginatedDataOptions): UsePaginatedDataResult<T> {
   const [data, setData] = useState<PaginatedResponse<T> | null>(null)
   const [loading, setLoading] = useState(true)
@@ -70,14 +76,21 @@ export function usePaginatedData<T>({
     [endpoint, paramsKey, pageSize],
   )
 
-  // Reset to page 1 when params change
+  // Reset to page 1 when params change. The first settled params keep the
+  // `?page=` the visitor arrived with.
+  const settledKey = useRef<string | null>(null)
   useEffect(() => {
-    queueMicrotask(() => setPageState(1))
-  }, [paramsKey])
+    if (!enabled) return
+    if (settledKey.current !== null && settledKey.current !== paramsKey) {
+      queueMicrotask(() => setPageState(1))
+    }
+    settledKey.current = paramsKey
+  }, [paramsKey, enabled])
 
   useEffect(() => {
+    if (!enabled) return
     void Promise.resolve().then(() => fetchData(page))
-  }, [fetchData, page])
+  }, [fetchData, page, enabled])
 
   const setPage = useCallback(
     (target: number) => {

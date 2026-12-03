@@ -2,29 +2,42 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 /**
- * Small mono label used for entry types, tags, and event modality.
- * Tones set their own border color — Tailwind v4's bare `border` would
- * otherwise fall back to currentColor and outline the tinted badges.
+ * Small chip for entry types, tags, and event modality: `rounded-md`,
+ * 11px, tinted background. Entry types use the hue tones (see
+ * `lib/entry-type-style.ts`); everything else uses accent, success, info, or
+ * neutral. Tones set their own border color — Tailwind v4's bare `border`
+ * would otherwise fall back to currentColor.
  */
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 font-mono text-2xs whitespace-nowrap border',
+  'inline-flex items-center gap-1 border text-[11px] leading-4 font-medium whitespace-nowrap',
   {
     variants: {
       tone: {
-        accent: 'bg-accent/10 text-accent border-accent/25',
+        accent: 'border-transparent bg-accent/12 text-accent',
         success:
-          'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-transparent',
-        info: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-transparent',
-        neutral: 'bg-elevated text-muted border-border',
+          'border-transparent bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+        info: 'border-transparent bg-blue-500/12 text-blue-700 dark:text-blue-300',
+        neutral: 'border-border bg-elevated text-secondary',
+        violet:
+          'border-transparent bg-violet-500/12 text-violet-700 dark:bg-violet-400/12 dark:text-violet-300',
+        sky: 'border-transparent bg-sky-500/12 text-sky-700 dark:bg-sky-400/12 dark:text-sky-300',
+        amber:
+          'border-transparent bg-amber-500/14 text-amber-800 dark:bg-amber-400/12 dark:text-amber-300',
+        orange:
+          'border-transparent bg-orange-500/12 text-orange-700 dark:bg-orange-400/12 dark:text-orange-300',
+        cyan: 'border-transparent bg-cyan-500/12 text-cyan-800 dark:bg-cyan-400/12 dark:text-cyan-300',
+        rose: 'border-transparent bg-rose-500/12 text-rose-700 dark:bg-rose-400/12 dark:text-rose-300',
       },
       shape: {
+        /** The default chip. */
+        chip: 'rounded-md px-1.5 py-0.5',
         pill: 'rounded-full px-2 py-0.5',
         square: 'rounded-xs px-1.5 py-0.5',
       },
     },
     defaultVariants: {
       tone: 'accent',
-      shape: 'pill',
+      shape: 'chip',
     },
   },
 )

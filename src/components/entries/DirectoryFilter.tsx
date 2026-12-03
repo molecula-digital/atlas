@@ -1,36 +1,42 @@
 'use client'
 
 import {
-  LayoutGrid,
-  SlidersHorizontal,
-  ChevronDown,
   ArrowUpDown,
+  FolderOpen,
+  LayoutGrid,
+  MapPin,
+  SearchX,
+  X,
+  type LucideIcon,
 } from 'lucide-react'
-import {
-  ENTRY_TYPE_COLORS,
-  ENTRY_TYPE_ICONS,
-  ENTRY_TYPE_LABELS,
-  type AtlasEntryType,
-} from '@/config'
+import { ENTRY_TYPE_CONFIG, ENTRY_TYPES, type AtlasEntryType } from '@/config'
 import { ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
-import { PageHero } from '@/components/ui/PageHero'
-import { Card } from '@/components/ui/Card'
-import { PaginatedView } from '@/components/ui/PaginatedView'
+import { ENTRY_TYPE_ICON_CLASS } from '@/lib/entry-type-style'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { SearchField } from '@/components/ui/SearchField'
+import { EmptyState } from '@/components/ui/EmptyState'
+import {
+  PaginatedView,
+  type PaginatedSummary,
+} from '@/components/ui/PaginatedView'
+import { buttonVariants } from '@/components/ui/button-variants'
 import { EntryCardSkeleton } from './EntryCardSkeleton'
 import type { Entry, Media } from '@/payload-types'
 import { EntryCard } from './EntryCard'
-import { buttonVariants } from '@/components/ui/button-variants'
 import {
   useDirectoryFilters,
   typeToPath,
   SORT_OPTIONS,
+  MAX_QUERY_LENGTH,
   type CityInfo,
+  type SortOption,
 } from './useDirectoryFilters'
-import { SectorMultiSelect } from './SectorMultiSelect'
+import { FilterDropdown, SectorMultiSelect } from './SectorMultiSelect'
 import { WhatsAppCta } from '@/components/sections/WhatsAppCta'
 import { WHATSAPP_SURFACE } from '@/lib/analytics-events'
-import Link from 'next/link'
 import { formatCappedCount } from '@/lib/format'
+import { cn } from '@/lib/utils'
+import Link from 'next/link'
 
 interface Props {
   cities: CityInfo[]
@@ -53,6 +59,10 @@ function renderEntryItem(
     typeof entry.logo === 'object' && entry.logo !== null
       ? (entry.logo as Media)
       : null
+  const cover =
+    typeof entry.coverImage === 'object' && entry.coverImage !== null
+      ? (entry.coverImage as Media)
+      : null
   const isUserProfile = entry.kind === 'user-profile'
 
   return (
@@ -67,6 +77,11 @@ function renderEntryItem(
             ? { url: logo.url, alt: logo.alt ?? undefined }
             : null
         }
+        coverImage={
+          cover && cover.url
+            ? { url: cover.url, alt: cover.alt ?? undefined }
+            : null
+        }
         city={entry.city}
         href={isUserProfile ? entry.href : undefined}
         hideCity={isUserProfile}
@@ -76,13 +91,65 @@ function renderEntryItem(
   )
 }
 
-/* ── DirectoryFilter ── */
-
-function FilterSectionTitle({ children }: { children: React.ReactNode }) {
+/** One category pill: icon in the type's color, label, mono count. */
+function CategoryChip({
+  href,
+  label,
+  count,
+  icon: Icon,
+  iconClassName,
+  active,
+  onSelect,
+}: {
+  href: string
+  label: string
+  count: number
+  icon: LucideIcon
+  iconClassName?: string
+  active: boolean
+  onSelect: () => void
+}) {
   return (
-    <h3 className="mb-3 font-mono text-xs lowercase text-muted">{children}</h3>
+    <li className="shrink-0">
+      <Link
+        href={href}
+        aria-current={active ? 'page' : undefined}
+        onClick={(e) => {
+          e.preventDefault()
+          onSelect()
+        }}
+        className={cn(
+          'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+          active
+            ? 'border-transparent bg-primary text-background'
+            : 'border-border bg-card text-secondary hover:bg-elevated hover:text-primary',
+        )}
+      >
+        <Icon
+          className={cn(
+            'size-3.5 shrink-0',
+            active ? 'text-background' : (iconClassName ?? 'text-muted'),
+          )}
+          aria-hidden="true"
+        />
+        {label}
+        <span
+          className={cn(
+            'font-mono text-[11px] tabular-nums',
+            active ? 'text-background/70' : 'text-muted',
+          )}
+        >
+          {formatCappedCount(count)}
+        </span>
+      </Link>
+    </li>
   )
 }
+
+const SORT_FILTER_OPTIONS = SORT_OPTIONS.map((o) => ({
+  value: o.value,
+  label: o.label,
+}))
 
 export default function DirectoryFilter({
   cities,
@@ -96,10 +163,14 @@ export default function DirectoryFilter({
   const activeCity = initialCity
 
   const {
+    ready,
+    query,
+    appliedQuery,
+    setQuery,
+    submitQuery,
+    clearQuery,
     currentSort,
     setSort,
-    mobileOpen,
-    setMobileOpen,
     selectedSectors,
     setSectors,
     showSectorFilter,
@@ -108,234 +179,253 @@ export default function DirectoryFilter({
     apiParams,
     activeCityName,
     activeTypeName,
-    heading,
     selectType,
     selectCity,
     clearFilters,
   } = useDirectoryFilters({ cities, activeType, activeCity })
 
-  /* ── Shared sidebar content ── */
-  const sidebarContent = (
-    <>
-      {/* Category filters */}
-      <div>
-        <FilterSectionTitle>Categorías</FilterSectionTitle>
-        <div className="space-y-1">
+  /* ── Page header ── */
+  const typeConfig = activeType
+    ? ENTRY_TYPE_CONFIG[activeType as AtlasEntryType]
+    : undefined
+  const cityCount = cities.find((c) => c.id === activeCity)?.count
+
+  let headerIcon: LucideIcon = FolderOpen
+  let headerIconClass: string | undefined
+  let title = 'Ecosistema tech de Sinaloa'
+  let description =
+    'Startups, empresas, consultoras, comunidades y talento que construyen tecnología desde Sinaloa.'
+  let headerCount = totalCount
+  if (typeConfig) {
+    headerIcon = ENTRY_TYPE_ICON_MAP[typeConfig.icon] ?? FolderOpen
+    headerIconClass = ENTRY_TYPE_ICON_CLASS[activeType as AtlasEntryType]
+    title = typeConfig.labelPlural
+    description = `${typeConfig.description}.`
+    headerCount = typeCounts[activeType] ?? 0
+  } else if (activeCityName) {
+    headerIcon = MapPin
+    title = activeCityName
+    description = `Empresas, startups, comunidades y talento tech en ${activeCityName}, Sinaloa.`
+    headerCount = cityCount ?? 0
+  }
+
+  const searchScope = activeTypeName
+    ? activeTypeName.toLowerCase()
+    : activeCityName
+      ? `${activeCityName}`
+      : 'el directorio'
+
+  /* ── Results ── */
+  const sortLabel =
+    SORT_OPTIONS.find((o) => o.value === currentSort)?.label ?? 'Relevancia'
+
+  const renderSummary = ({ totalDocs }: PaginatedSummary) => (
+    <div className="relative mb-4 flex items-center justify-between gap-3">
+      <p
+        className="min-w-0 truncate font-mono text-xs lowercase text-muted"
+        aria-live="polite"
+      >
+        {totalDocs === null
+          ? 'cargando…'
+          : `${totalDocs} ${totalDocs === 1 ? 'resultado' : 'resultados'}`}
+        {appliedQuery && (
+          <>
+            {' para '}
+            <span className="normal-case text-primary">“{appliedQuery}”</span>
+          </>
+        )}
+      </p>
+      <FilterDropdown
+        label="Orden"
+        valueLabel={sortLabel}
+        icon={ArrowUpDown}
+        options={SORT_FILTER_OPTIONS}
+        selected={[currentSort]}
+        onChange={([value]) => value && setSort(value as SortOption)}
+        active={false}
+        align="end"
+        className="shrink-0"
+      />
+    </div>
+  )
+
+  const emptyState = appliedQuery ? (
+    <EmptyState
+      icon={SearchX}
+      title={`Sin resultados para “${appliedQuery}”`}
+      subtitle="Prueba con otra palabra o quita algún filtro."
+      action={
+        <button
+          type="button"
+          onClick={clearQuery}
+          className={buttonVariants({ variant: 'secondary', size: 'md' })}
+        >
+          Limpiar búsqueda
+        </button>
+      }
+    />
+  ) : (
+    <EmptyState
+      icon={SearchX}
+      title="No hay perfiles con estos filtros"
+      subtitle="Quita algún filtro o explora el directorio completo."
+      action={
+        activeFilterCount > 0 ? (
           <Link
             href="/directorio"
             onClick={(e) => {
               e.preventDefault()
               clearFilters()
             }}
-            className={`w-full flex items-center justify-between py-2 px-3 rounded text-left transition-colors ${
-              !activeType && !activeCity ? 'bg-accent/10' : 'hover:bg-elevated'
-            }`}
+            className={buttonVariants({ variant: 'secondary', size: 'md' })}
           >
-            <span className="flex items-center gap-2.5">
-              <LayoutGrid
-                className={`w-4 h-4 shrink-0 ${
-                  !activeType && !activeCity ? 'text-accent' : 'text-muted'
-                }`}
-              />
-              <span
-                className={`text-xs ${
-                  !activeType && !activeCity
-                    ? 'text-accent font-medium'
-                    : 'text-primary'
-                }`}
-              >
-                Todos
-              </span>
-            </span>
-            <span className="text-2xs font-mono text-muted">{totalCount}</span>
+            Ver todo el directorio
           </Link>
-
-          {Object.entries(ENTRY_TYPE_LABELS).map(([type, label]) => {
-            const IconComponent =
-              ENTRY_TYPE_ICON_MAP[ENTRY_TYPE_ICONS[type]] || LayoutGrid
-            const isActive = activeType === type
-            const iconColor = ENTRY_TYPE_COLORS[type as AtlasEntryType]
-            const count = typeCounts[type] ?? 0
-            return (
-              <a
-                key={type}
-                href={typeToPath(type)}
-                onClick={(e) => {
-                  e.preventDefault()
-                  selectType(type)
-                }}
-                className={`w-full flex items-center justify-between py-2 px-3 rounded text-left transition-colors ${
-                  isActive ? 'bg-accent/10' : 'hover:bg-elevated'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <IconComponent className={`w-4 h-4 shrink-0 ${iconColor}`} />
-                  <span
-                    className={`text-xs ${
-                      isActive ? 'text-accent font-medium' : 'text-primary'
-                    }`}
-                  >
-                    {label}
-                  </span>
-                </span>
-                <span className="text-2xs font-mono text-muted">
-                  {formatCappedCount(count)}
-                </span>
-              </a>
-            )
-          })}
-        </div>
-      </div>
-
-      {showSectorFilter && (
-        <>
-          <hr className="border-border" />
-          <div>
-            <FilterSectionTitle>Sector</FilterSectionTitle>
-            <SectorMultiSelect
-              selected={selectedSectors}
-              onChange={setSectors}
-            />
-          </div>
-        </>
-      )}
-
-      <hr className="border-border" />
-
-      {/* City filters */}
-      <div>
-        <FilterSectionTitle>Municipios</FilterSectionTitle>
-        <div className="space-y-1">
-          {sortedCities.map((mun) => (
-            <button
-              key={mun.id}
-              onClick={() => selectCity(mun.id)}
-              className={`w-full flex items-center justify-between py-2 px-3 rounded text-left transition-colors cursor-pointer ${
-                activeCity === mun.id ? 'bg-accent/10' : 'hover:bg-elevated'
-              }`}
-            >
-              <span
-                className={`text-xs ${
-                  activeCity === mun.id
-                    ? 'text-accent font-medium'
-                    : 'text-primary'
-                }`}
-              >
-                {mun.name}
-              </span>
-              <span className="text-2xs font-mono text-muted">{mun.count}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <hr className="border-border" />
-
-      {/* Sort options */}
-      <div>
-        <FilterSectionTitle>Ordenar</FilterSectionTitle>
-        <div className="space-y-1">
-          {SORT_OPTIONS.map((opt) => {
-            const isActive = currentSort === opt.value
-            return (
-              <button
-                key={opt.value}
-                onClick={() => setSort(opt.value)}
-                className={`w-full flex items-center gap-2.5 py-2 px-3 rounded text-left transition-colors cursor-pointer ${
-                  isActive ? 'bg-accent/10' : 'hover:bg-elevated'
-                }`}
-              >
-                <ArrowUpDown
-                  className={`w-4 h-4 shrink-0 ${isActive ? 'text-accent' : 'text-muted'}`}
-                />
-                <span
-                  className={`text-xs ${isActive ? 'text-accent font-medium' : 'text-primary'}`}
-                >
-                  {opt.label}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-    </>
+        ) : undefined
+      }
+    />
   )
+
+  const cityOptions = [
+    ...(activeCity
+      ? [{ value: '', label: 'Todos los municipios', icon: LayoutGrid }]
+      : []),
+    ...sortedCities.map((c) => ({
+      value: c.id,
+      label: c.name,
+      count: c.count,
+    })),
+  ]
 
   return (
     <div id="directory-top">
-      <PageHero
-        eyebrow="directorio"
-        title={heading}
-        description="Explora el directorio del ecosistema tech."
+      <PageHeader
         breadcrumb={
           activeCityName || activeTypeName
             ? [
                 { label: 'Inicio', href: '/' },
-                { label: 'Directorio', onClick: clearFilters },
+                { label: 'Directorio', href: '/directorio' },
                 { label: activeCityName || activeTypeName || '' },
               ]
             : [{ label: 'Inicio', href: '/' }, { label: 'Directorio' }]
         }
+        icon={headerIcon}
+        iconClassName={headerIconClass}
+        label={`(${headerCount}) ${headerCount === 1 ? 'perfil' : 'perfiles'}`}
+        title={title}
+        description={description}
+        className="pb-8 md:pb-10"
       />
 
-      {/* Mobile filter panel */}
-      <div className="lg:hidden mb-6">
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className={buttonVariants({
-            size: 'md',
-            className: 'w-full justify-between backdrop-blur-sm',
-          })}
-        >
-          <span className="flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-muted" />
-            Filtros
-            {activeFilterCount > 0 && (
-              <span className="px-1.5 py-0.5 text-[10px] rounded bg-accent/20 text-accent">
-                {activeFilterCount}
-              </span>
-            )}
-          </span>
-          <ChevronDown
-            className={`w-4 h-4 text-muted transition-transform duration-250 ${
-              mobileOpen ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
+      <SearchField
+        value={query}
+        onChange={setQuery}
+        onSubmit={submitQuery}
+        label={`Buscar en ${searchScope}`}
+        maxLength={MAX_QUERY_LENGTH}
+        placeholder={
+          activeTypeName
+            ? `Buscar en ${activeTypeName.toLowerCase()}…`
+            : 'Buscar por nombre o descripción…'
+        }
+        inputClassName="h-12 md:h-14 md:text-base"
+      />
+      <p className="sr-only">
+        Hasta {MAX_QUERY_LENGTH} caracteres. Los resultados se actualizan al
+        escribir.
+      </p>
 
-        <div className={`collapse-grid ${mobileOpen ? 'open' : ''}`}>
-          <div className="collapse-content">
-            <Card className="mt-2 space-y-4 overflow-visible p-4">
-              {sidebarContent}
-            </Card>
-          </div>
+      {/* Filter bar: category chips, then municipio / sector / clear. */}
+      <div className="mt-4 space-y-3">
+        <nav
+          aria-label="Categorías"
+          className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden"
+        >
+          <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+            <CategoryChip
+              href="/directorio"
+              label="Todos"
+              count={totalCount}
+              icon={LayoutGrid}
+              active={!activeType && !activeCity}
+              onSelect={clearFilters}
+            />
+            {ENTRY_TYPES.map((type) => {
+              const config = ENTRY_TYPE_CONFIG[type]
+              return (
+                <CategoryChip
+                  key={type}
+                  href={typeToPath(type)}
+                  label={config.labelPlural}
+                  count={typeCounts[type] ?? 0}
+                  icon={ENTRY_TYPE_ICON_MAP[config.icon] ?? LayoutGrid}
+                  iconClassName={ENTRY_TYPE_ICON_CLASS[type]}
+                  active={activeType === type}
+                  onSelect={() => selectType(type)}
+                />
+              )
+            })}
+          </ul>
+        </nav>
+
+        <div className="relative flex flex-wrap items-center gap-2">
+          <FilterDropdown
+            label="Municipio"
+            icon={MapPin}
+            options={cityOptions}
+            selected={activeCity ? [activeCity] : []}
+            onChange={([value]) => {
+              if (value) selectCity(value)
+              else if (activeCity) selectCity(activeCity)
+            }}
+          />
+          {showSectorFilter && (
+            <SectorMultiSelect
+              selected={selectedSectors}
+              onChange={setSectors}
+            />
+          )}
+          {activeFilterCount > 0 && (
+            <Link
+              href="/directorio"
+              onClick={(e) => {
+                e.preventDefault()
+                clearFilters()
+              }}
+              className={buttonVariants({
+                variant: 'ghost',
+                size: 'sm',
+                className: 'text-muted',
+              })}
+            >
+              <X className="size-3.5" aria-hidden="true" />
+              Limpiar filtros
+            </Link>
+          )}
         </div>
       </div>
 
-      {/* Desktop: sidebar + content grid */}
-      <div className="grid items-start gap-6 lg:grid-cols-[240px_1fr]">
-        {/* Desktop sidebar — overflow visible so the sector dropdown can escape */}
-        <Card
-          as="aside"
-          className="hidden space-y-4 overflow-visible p-4 lg:sticky lg:top-14 lg:block"
-        >
-          {sidebarContent}
-        </Card>
-
-        {/* Content area */}
+      <div id="directory-results" className="mt-8 scroll-mt-20">
         <PaginatedView<Entry>
           endpoint="/api/directory/entries"
           params={apiParams}
+          enabled={ready}
           renderItem={(entry) => renderEntryItem(entry, Boolean(activeType))}
           renderSkeleton={() => <EntryCardSkeleton />}
+          renderSummary={renderSummary}
+          emptyState={emptyState}
           layout="grid"
           gridCols="grid-cols-1 sm:grid-cols-2 xl:grid-cols-3"
           pageSize={pageSize}
-          scrollTargetId="directory-top"
+          scrollTargetId="directory-results"
         />
       </div>
 
-      <WhatsAppCta className="mt-8" surface={WHATSAPP_SURFACE.directory} />
+      <WhatsAppCta
+        className="mt-14 md:mt-20"
+        surface={WHATSAPP_SURFACE.directory}
+        titleId="whatsapp-cta-title"
+      />
     </div>
   )
 }

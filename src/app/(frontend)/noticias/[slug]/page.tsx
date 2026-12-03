@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
-import type { LucideIcon } from 'lucide-react'
-import { CalendarDays, ExternalLink, Newspaper, UserRound } from 'lucide-react'
+import { ExternalLink } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { draftMode } from 'next/headers'
 import { RichText } from '@payloadcms/richtext-lexical/react'
@@ -9,7 +8,9 @@ import {
   getPayloadClient,
   getPublishedNews,
 } from '@/lib/payload'
-import { Card } from '@/components/ui/Card'
+import { Badge } from '@/components/ui/Badge'
+import { ArrowChip } from '@/components/ui/ArrowChip'
+import { SectionHeader } from '@/components/ui/SectionHeader'
 import { buttonVariants } from '@/components/ui/button-variants'
 import ShareButton from '@/components/ui/ShareButton'
 import { NewsCard } from '@/components/news/NewsCard'
@@ -68,38 +69,32 @@ export async function generateMetadata({
   }
 }
 
-/** Card heading for the sidebar cards — same chrome as entry and event detail. */
-function SidebarTitle({ children }: { children: React.ReactNode }) {
+/** Mono lowercase label over an aside block. */
+function AsideTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="mb-4 font-mono text-xs lowercase text-muted">{children}</h2>
+    <h2 className="mb-3 font-mono text-xs lowercase text-muted">{children}</h2>
   )
 }
 
+/** One hairline row of the details list: mono label left, value right. */
 function DetailRow({
   label,
-  Icon,
   children,
 }: {
   label: string
-  Icon: LucideIcon
   children: React.ReactNode
 }) {
   return (
-    <div className="space-y-1.5">
-      <span className="flex items-center gap-1.5 text-sm text-muted">
-        <Icon className="h-3.5 w-3.5 shrink-0" />
+    <div className="flex items-start justify-between gap-4 px-4 py-3">
+      <dt className="shrink-0 font-mono text-xs lowercase leading-5 text-muted">
         {label}
-      </span>
-      <div className="break-words text-sm text-primary">{children}</div>
+      </dt>
+      <dd className="min-w-0 break-words text-right text-sm leading-5 text-primary">
+        {children}
+      </dd>
     </div>
   )
 }
-
-const sidebarActionClass = cn(
-  'inline-flex h-auto w-full cursor-pointer items-center justify-start gap-2 rounded-md border-transparent bg-transparent px-0 py-1.5',
-  'font-sans text-xs font-normal text-secondary shadow-none',
-  'hover:border-transparent hover:bg-transparent hover:text-accent',
-)
 
 /** Up to three other articles: same category first, then the most recent. */
 async function getMoreNews(article: News) {
@@ -194,87 +189,159 @@ export default async function NewsDetailPage({
           { label: 'Noticias', href: '/noticias' },
           { label: article.title as string },
         ]}
+        className="mb-8"
       />
 
-      {/*
-        Mobile order: cover → intro → body → details.
-        Desktop: left = cover + details + tags + actions (sticky);
-                 right = intro + body. `contents` lets `order-*` reshuffle.
-      */}
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-        <aside className="contents lg:sticky lg:top-14 lg:block lg:space-y-4">
-          <Reveal className="order-1">
-            <NewsCover
-              coverUrl={coverUrl}
-              title={article.title}
-              category={article.category}
-              priority
-              sizes="(max-width: 1024px) 100vw, 20rem"
-              className="aspect-[16/9] rounded-lg border border-border lg:aspect-[4/3]"
-            />
-          </Reveal>
+      <Reveal>
+        <header className="rounded-2xl border border-border bg-card p-6 md:p-8">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <NewsCategoryBadge category={article.category} />
+            <p className="flex flex-wrap items-center gap-x-1.5 font-mono text-xs lowercase text-muted">
+              <time dateTime={article.publishDate}>
+                {formatDateEs(article.publishDate as string)}
+              </time>
+              {source && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-sm underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    {source.name}
+                  </a>
+                </>
+              )}
+            </p>
+          </div>
+          <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.035em] break-words text-primary md:text-5xl">
+            {article.title as string}
+          </h1>
+          {article.excerpt && (
+            <p className="mt-5 text-base leading-relaxed text-secondary md:text-lg">
+              {article.excerpt as string}
+            </p>
+          )}
+          {source && (
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonVariants({
+                  variant: hasContent ? 'secondary' : 'primary',
+                  size: 'lg',
+                  className: 'max-w-full',
+                })}
+              >
+                <span className="truncate">
+                  Leer nota completa en {source.name}
+                </span>
+                <ArrowChip external />
+              </a>
+            </div>
+          )}
+        </header>
+      </Reveal>
 
-          <Reveal delay={0.1} className="order-4 space-y-4">
-            <Card className="p-4">
-              <SidebarTitle>Detalles</SidebarTitle>
-              <div className="space-y-4">
-                <DetailRow label="Publicada" Icon={CalendarDays}>
-                  <time dateTime={article.publishDate} className="font-mono">
+      {coverUrl && (
+        <Reveal delay={0.04} className="mt-10">
+          <NewsCover
+            coverUrl={coverUrl}
+            title={article.title}
+            category={article.category}
+            priority
+            sizes="(max-width: 1280px) 100vw, 1200px"
+            className="aspect-[16/9] rounded-2xl border border-border md:aspect-[2/1]"
+          />
+        </Reveal>
+      )}
+
+      <div
+        className={cn(
+          'mt-10 grid gap-10 lg:mt-12',
+          hasContent
+            ? 'lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14 xl:grid-cols-[minmax(0,1fr)_20rem]'
+            : 'max-w-md',
+        )}
+      >
+        {hasContent && (
+          <Reveal delay={0.06} className="min-w-0">
+            <section
+              aria-label="La nota"
+              className="rounded-2xl border border-border bg-card p-6 md:p-8"
+            >
+              <div className="prose max-w-none text-[15px] leading-7 dark:prose-invert prose-headings:font-semibold prose-headings:tracking-[-0.02em] prose-headings:text-primary prose-p:text-secondary prose-a:text-accent prose-strong:text-primary prose-li:text-secondary md:text-base">
+                <RichText data={body} />
+              </div>
+            </section>
+          </Reveal>
+        )}
+
+        <Reveal delay={0.1} className="lg:sticky lg:top-20 lg:self-start">
+          <aside className="space-y-6">
+            <section className="overflow-hidden rounded-2xl border border-border bg-card">
+              <h2 className="border-b border-border px-4 py-3 font-mono text-xs lowercase text-muted">
+                detalles
+              </h2>
+              <dl className="divide-y divide-border">
+                <DetailRow label="publicada">
+                  <time dateTime={article.publishDate}>
                     {formatDateEs(article.publishDate as string)}
                   </time>
                 </DetailRow>
                 {categoryLabel && (
-                  <DetailRow label="Categoría" Icon={Newspaper}>
+                  <DetailRow label="categoría">
                     <NewsCategoryBadge category={article.category} />
                   </DetailRow>
                 )}
                 {source && (
-                  <DetailRow label="Fuente" Icon={ExternalLink}>
+                  <DetailRow label="fuente">
                     <a
                       href={source.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono text-accent hover:underline"
+                      className="inline-flex items-center gap-1 text-accent hover:underline"
                     >
                       {source.name}
+                      <ExternalLink className="size-3.5" aria-hidden="true" />
                     </a>
                   </DetailRow>
                 )}
                 {authorName && (
-                  <DetailRow label="Autor" Icon={UserRound}>
-                    {authorName}
-                  </DetailRow>
+                  <DetailRow label="autor">{authorName}</DetailRow>
                 )}
-              </div>
-            </Card>
+              </dl>
+            </section>
 
             {tags.length > 0 && (
-              <Card className="p-4">
-                <SidebarTitle>Etiquetas</SidebarTitle>
-                <div className="flex flex-wrap gap-2">
+              <div>
+                <AsideTitle>etiquetas</AsideTitle>
+                <div className="flex flex-wrap gap-1.5">
                   {tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-md border border-border bg-elevated px-2 py-0.5 font-mono text-xs text-secondary"
-                    >
+                    <Badge key={tag} tone="neutral">
                       {tag}
-                    </span>
+                    </Badge>
                   ))}
                 </div>
-              </Card>
+              </div>
             )}
 
-            <Card className="p-4">
-              <SidebarTitle>Acciones</SidebarTitle>
-              <div className="space-y-2">
+            <div>
+              <AsideTitle>acciones</AsideTitle>
+              <div className="flex flex-wrap gap-2">
                 {source && (
                   <a
                     href={source.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={sidebarActionClass}
+                    className={buttonVariants({
+                      variant: 'outline',
+                      size: 'md',
+                    })}
                   >
-                    <ExternalLink className="h-4 w-4 shrink-0" />
+                    <ExternalLink className="size-4" aria-hidden="true" />
                     Leer nota original
                   </a>
                 )}
@@ -282,80 +349,37 @@ export default async function NewsDetailPage({
                   title={`${article.title} | Tech Atlas`}
                   url={url}
                   size="md"
-                  className={sidebarActionClass}
+                  className={buttonVariants({ variant: 'outline', size: 'md' })}
                   contentType="news"
                   contentId={article.slug}
                 />
               </div>
-            </Card>
-          </Reveal>
-        </aside>
-
-        <div className="contents lg:block lg:space-y-6">
-          <Reveal delay={0.04} className="order-2 space-y-4">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <NewsCategoryBadge category={article.category} />
-              <time
-                dateTime={article.publishDate}
-                className="font-mono text-xs text-muted"
-              >
-                {formatDateEs(article.publishDate as string)}
-              </time>
             </div>
-            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-primary md:text-4xl">
-              {article.title as string}
-            </h1>
-            {article.excerpt && (
-              <p className="max-w-2xl text-base leading-relaxed text-secondary md:text-lg">
-                {article.excerpt as string}
-              </p>
-            )}
-            {source && (
-              <a
-                href={source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonVariants({
-                  variant: hasContent ? 'neutral' : 'accent-filled',
-                  size: 'lg',
-                  className: 'px-4 py-2.5',
-                })}
-              >
-                <ExternalLink className="size-4" aria-hidden="true" />
-                Leer nota completa en {source.name}
-              </a>
-            )}
-          </Reveal>
-
-          {hasContent && (
-            <Reveal delay={0.06} className="order-3">
-              <Card as="section">
-                <SidebarTitle>La nota</SidebarTitle>
-                <div className="prose prose-sm max-w-none dark:prose-invert prose-p:text-secondary prose-headings:text-primary prose-a:text-accent md:prose-base">
-                  <RichText data={body} />
-                </div>
-              </Card>
-            </Reveal>
-          )}
-        </div>
+          </aside>
+        </Reveal>
       </div>
 
       <Reveal>
-        <WhatsAppCta className="mt-8" surface={WHATSAPP_SURFACE.newsDetail} />
+        <WhatsAppCta
+          className="mt-14 md:mt-20"
+          surface={WHATSAPP_SURFACE.newsDetail}
+          titleId="whatsapp-cta-title"
+        />
       </Reveal>
 
       {more.length > 0 && (
-        <section aria-labelledby="mas-noticias" className="mt-10">
-          <h2
+        <section aria-labelledby="mas-noticias" className="mt-14 md:mt-20">
+          <SectionHeader
             id="mas-noticias"
-            className="mb-4 font-display text-xl font-bold text-primary md:text-2xl"
-          >
-            Más noticias
-          </h2>
-          <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            label="relacionadas"
+            title="Más noticias"
+            href="/noticias"
+            linkLabel="Ver todas"
+          />
+          <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {more.map((item) => (
               <StaggerItem key={item.id} className="min-w-0">
-                <NewsCard article={item} />
+                <NewsCard article={item} titleAs="h3" />
               </StaggerItem>
             ))}
           </Stagger>

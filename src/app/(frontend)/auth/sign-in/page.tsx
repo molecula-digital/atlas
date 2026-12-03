@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { LogIn } from 'lucide-react'
+import Image from 'next/image'
 import { SignInButton } from '@/components/auth/SignInButton'
 
 export const metadata: Metadata = {
@@ -12,23 +12,32 @@ export const metadata: Metadata = {
 export default function SignInPage() {
   return (
     <div className="flex flex-col items-center text-center">
-      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-accent/30 bg-accent/10">
-        <LogIn className="h-5 w-5 text-accent" />
-      </div>
+      {/* App-icon tile: the Atlas globe mark. */}
+      <Image
+        src="/web-app-manifest-192x192.png"
+        alt=""
+        width={56}
+        height={56}
+        priority
+        className="mb-6 size-14 rounded-xl border border-border"
+      />
 
-      <h1 className="font-display text-xl font-bold tracking-tight text-primary">
+      <p className="mb-2 font-mono text-xs lowercase text-muted">
+        tech atlas / cuenta
+      </p>
+      <h1 className="text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary">
         Iniciar sesión
       </h1>
-      <p className="mt-2 text-xs leading-relaxed text-muted">
+      <p className="mt-3 text-[15px] leading-relaxed text-secondary">
         Inicia sesión para administrar tus registros y publicar empleos.
       </p>
 
-      <div className="mt-6 w-full">
+      <div className="mt-8 w-full">
         <SignInButton />
       </div>
 
-      <p className="mt-6 font-mono text-2xs text-muted">
-        Al iniciar sesion, aceptas nuestros terminos de uso.
+      <p className="mt-6 font-mono text-xs lowercase text-muted">
+        Al iniciar sesión, aceptas nuestros términos de uso.
       </p>
     </div>
   )

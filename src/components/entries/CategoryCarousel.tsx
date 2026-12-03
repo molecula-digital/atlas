@@ -10,6 +10,9 @@ import {
   CarouselNext,
 } from '@/components/ui/Carousel'
 import { ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
+import { ENTRY_TYPE_ICON_CLASS } from '@/lib/entry-type-style'
+import type { AtlasEntryType } from '@/config'
+import { cn } from '@/lib/utils'
 
 export interface CategoryData {
   type: string
@@ -52,20 +55,30 @@ export default function CategoryCarousel({
             >
               <a
                 href={`/${category.slug}`}
-                className="group block bg-card border border-border rounded-lg p-5 hover:border-accent/50 transition-all duration-300 h-full"
+                className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-md bg-accent/10 flex items-center justify-center group-hover:bg-accent/20 transition-colors">
-                    {Icon && <Icon className="w-5 h-5 text-accent" />}
-                  </div>
-                  <span className="text-2xl font-mono font-bold text-primary">
-                    {category.count}
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <span className="flex size-10 items-center justify-center rounded-xl border border-border bg-background">
+                    {Icon && (
+                      <Icon
+                        className={cn(
+                          'size-5',
+                          ENTRY_TYPE_ICON_CLASS[
+                            category.type as AtlasEntryType
+                          ] ?? 'text-accent',
+                        )}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+                  <span className="font-mono text-xs tabular-nums text-muted">
+                    ({category.count})
                   </span>
                 </div>
-                <h3 className="font-sans font-semibold text-primary group-hover:text-accent transition-colors">
+                <h3 className="text-base font-semibold tracking-[-0.01em] text-primary">
                   {category.label}
                 </h3>
-                <p className="text-sm text-muted mt-1">
+                <p className="mt-1 line-clamp-2 text-sm leading-5 text-secondary">
                   {category.description}
                 </p>
               </a>

@@ -22,7 +22,7 @@ export function RandomEntries() {
 
   if (loading) {
     return (
-      <div className="grid sm:grid-cols-3 gap-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {Array.from({ length: 3 }, (_, i) => (
           <EntryCardSkeleton key={i} />
         ))}
@@ -33,7 +33,7 @@ export function RandomEntries() {
   if (entries.length === 0) return null
 
   return (
-    <div className="grid sm:grid-cols-3 gap-4">
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {entries.map((entry) => {
         const logo =
           typeof entry.logo === 'object' && entry.logo !== null
@@ -48,6 +48,11 @@ export function RandomEntries() {
             tagline={entry.tagline ?? undefined}
             entryType={entry.entryType}
             logo={logo && logo.url ? { url: logo.url, alt: logo.alt } : null}
+            coverImage={
+              typeof entry.coverImage === 'object' && entry.coverImage?.url
+                ? { url: entry.coverImage.url, alt: entry.coverImage.alt }
+                : null
+            }
             city={entry.city}
           />
         )

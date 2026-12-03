@@ -12,7 +12,10 @@ import { MAP_HEIGHT, MAP_WIDTH, MUNICIPALITY_SHAPES } from './sinaloa-shapes'
 import styles from './hero-map.module.css'
 
 /** Labels beyond this many would start colliding around Culiacán. */
-const MAX_LABELS = 5
+const MAX_LABELS = 3
+
+/** Labels of municipalities east of this share of the width sit on their left. */
+const FLIP_LABEL_AT = 0.6
 
 interface HeroMapProps {
   cities: CityStat[]
@@ -20,9 +23,15 @@ interface HeroMapProps {
 }
 
 /**
- * The home's one map: Sinaloa shaded by entries per municipality. Hovering or
- * focusing a municipality, on the map or in the chips below it, shows its
- * breakdown in the info card. Clicking opens that municipality's directory.
+ * The home's one map: Sinaloa shaded by entries per municipality, in a card
+ * with a caption below (toolhub's featured card). Hovering or focusing a
+ * municipality, on the map or in the caption chips, shows its breakdown in
+ * the info panel. Clicking opens that municipality's directory.
+ *
+ * The map is portrait (400×519), so it always sizes from the card's width
+ * and never from a fixed height: it cannot overflow the card. From sm to xl,
+ * where the card spans the whole column, the info panel sits beside the map
+ * instead of over it.
  */
 export function HeroMap({ cities, total }: HeroMapProps) {
   const [active, setActive] = useState<string | null>(null)
@@ -30,62 +39,82 @@ export function HeroMap({ cities, total }: HeroMapProps) {
   const live = cities.filter((city) => city.total > 0)
 
   return (
-    <div id="map" className="min-w-0 scroll-mt-20">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3, ease: EASE }}
-        className={cn(
-          styles.plate,
-          'grid grid-cols-[minmax(0,0.8fr)_minmax(0,1fr)] items-center gap-4 rounded-2xl border border-border p-4 sm:p-5 lg:block lg:h-[34rem] lg:p-0',
-        )}
+    <motion.figure
+      id="map"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3, ease: EASE }}
+      className="min-w-0 scroll-mt-20 overflow-hidden rounded-2xl border border-border bg-card"
+    >
+      <div
+        className="grid sm:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] xl:grid-cols-1"
         onMouseLeave={() => setActive(null)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null))
             setActive(null)
         }}
       >
-        <ChoroplethMap
-          cities={cities}
-          active={active}
-          onActive={setActive}
-          className="w-full lg:absolute lg:inset-y-6 lg:left-1/2 lg:w-auto lg:-translate-x-[40%]"
+        <div className={cn(styles.plate, 'relative p-4')}>
+          <ChoroplethMap
+            cities={cities}
+            active={active}
+            onActive={setActive}
+            // Stacked, the map hugs the right edge so the Pacific on its
+            // left leaves room for the info panel.
+            className="ml-auto w-[88%] max-w-[22rem] sm:mx-auto sm:w-full sm:max-w-[20rem] xl:mr-0 xl:ml-auto xl:w-[88%]"
+          />
+          {/* Over the map's empty south-west (the Pacific) when stacked. */}
+          <InfoCard
+            city={activeCity}
+            total={total}
+            compact
+            className="absolute bottom-3 left-3 w-[min(10rem,calc(100%-1.5rem))] border border-border bg-card/95 shadow-lg backdrop-blur-sm sm:hidden xl:block"
+          />
+        </div>
+        <InfoCard
+          city={activeCity}
+          total={total}
+          className="hidden border-l border-border p-5 sm:flex sm:flex-col sm:justify-center xl:hidden"
         />
-        <InfoCard city={activeCity} total={total} />
-      </motion.div>
+      </div>
 
-      {live.length > 0 && (
-        <Stagger
-          as="ul"
-          delay={0.15}
-          className="mt-3 flex flex-wrap gap-2"
-          aria-label="Municipios con registros"
-        >
-          {live.map((city) => (
-            <StaggerItem as="li" key={city.id}>
-              <Link
-                href={`/directorio/${city.id}`}
-                onMouseEnter={() => setActive(city.id)}
-                onMouseLeave={() => setActive(null)}
-                onFocus={() => setActive(city.id)}
-                onBlur={() => setActive(null)}
-                className={cn(
-                  'inline-flex items-baseline gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-                  active === city.id
-                    ? 'border-accent bg-accent text-accent-foreground'
-                    : 'border-border bg-card text-primary hover:border-accent/60',
-                )}
-              >
-                {city.seat ?? city.name}
-                <span className="font-mono text-[11px] tabular-nums opacity-75">
-                  {city.total}
-                </span>
-              </Link>
-            </StaggerItem>
-          ))}
-        </Stagger>
-      )}
-    </div>
+      <figcaption className="border-t border-border p-4">
+        <p className="font-mono text-xs lowercase text-muted">
+          mapa / registros por municipio
+        </p>
+        {live.length > 0 && (
+          <Stagger
+            as="ul"
+            delay={0.15}
+            className="mt-3 flex flex-wrap gap-1.5"
+            aria-label="Municipios con registros"
+          >
+            {live.map((city) => (
+              <StaggerItem as="li" key={city.id}>
+                <Link
+                  href={`/directorio/${city.id}`}
+                  onMouseEnter={() => setActive(city.id)}
+                  onMouseLeave={() => setActive(null)}
+                  onFocus={() => setActive(city.id)}
+                  onBlur={() => setActive(null)}
+                  className={cn(
+                    'inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                    active === city.id
+                      ? 'bg-primary text-background'
+                      : 'bg-elevated text-primary hover:bg-border',
+                  )}
+                >
+                  {city.seat ?? city.name}
+                  <span className="font-mono text-[11px] tabular-nums opacity-70">
+                    {city.total}
+                  </span>
+                </Link>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        )}
+      </figcaption>
+    </motion.figure>
   )
 }
 
@@ -212,7 +241,7 @@ function ChoroplethMap({
       </svg>
 
       {/* HTML labels stay crisp at any scale; too crowded on the small map. */}
-      <div aria-hidden="true" className="hidden lg:block">
+      <div aria-hidden="true" className="hidden xl:block">
         {shapes
           .filter((shape) => labelled.has(shape.id))
           .map((shape) => {
@@ -222,7 +251,8 @@ function ChoroplethMap({
                 key={`label-${shape.id}`}
                 className={cn(
                   styles.label,
-                  'absolute flex items-baseline gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold shadow-sm',
+                  shape.cx / MAP_WIDTH > FLIP_LABEL_AT && styles.labelWest,
+                  'absolute flex items-baseline gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium',
                   active === shape.id
                     ? 'border-primary bg-primary text-background'
                     : 'border-border bg-card text-primary',
@@ -244,12 +274,23 @@ function ChoroplethMap({
   )
 }
 
-function InfoCard({ city, total }: { city: CityStat | null; total: number }) {
+function InfoCard({
+  city,
+  total,
+  compact = false,
+  className,
+}: {
+  city: CityStat | null
+  total: number
+  /** Over the map: no hint line, so it covers as little land as possible. */
+  compact?: boolean
+  className?: string
+}) {
   const rows = city ? typeBreakdown(city.byType) : []
   const top = rows[0]?.count ?? 1
 
   return (
-    <div className="relative z-10 min-w-0 rounded-xl border border-border bg-card/95 p-3.5 shadow-lg backdrop-blur-sm sm:p-4 lg:absolute lg:bottom-5 lg:left-5 lg:w-[15rem]">
+    <div className={cn('z-10 min-w-0 rounded-xl p-3', className)}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={city?.id ?? 'state'}
@@ -260,14 +301,14 @@ function InfoCard({ city, total }: { city: CityStat | null; total: number }) {
         >
           {city ? (
             <>
-              <p className="font-mono text-xs text-muted">
-                Municipio{city.seat ? ` · ${city.seat}` : ''}
+              <p className="font-mono text-xs lowercase text-muted">
+                municipio{city.seat ? ` · ${city.seat}` : ''}
               </p>
               <p className="mt-1 flex items-baseline justify-between gap-3">
-                <span className="truncate font-display text-lg font-bold text-primary sm:text-xl">
+                <span className="truncate text-lg font-semibold tracking-[-0.02em] text-primary">
                   {city.name}
                 </span>
-                <span className="font-display text-2xl font-bold tabular-nums tracking-tight text-accent sm:text-3xl">
+                <span className="text-2xl font-semibold tabular-nums tracking-[-0.04em] text-accent">
                   {city.total}
                 </span>
               </p>
@@ -297,10 +338,13 @@ function InfoCard({ city, total }: { city: CityStat | null; total: number }) {
                   </ul>
                   <Link
                     href={`/directorio/${city.id}`}
-                    className="mt-3 inline-flex items-center gap-1 font-mono text-xs font-semibold text-accent hover:underline"
+                    className="group mt-3 inline-flex items-center gap-1 text-xs font-medium text-secondary transition-colors hover:text-primary"
                   >
                     Ver su directorio
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                    <ArrowRight
+                      className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </Link>
                 </>
               ) : (
@@ -308,7 +352,7 @@ function InfoCard({ city, total }: { city: CityStat | null; total: number }) {
                   Todavía nadie lo ha registrado.{' '}
                   <Link
                     href="/dashboard"
-                    className="font-semibold text-accent hover:underline"
+                    className="font-medium text-accent hover:underline"
                   >
                     Agrega el primero
                   </Link>
@@ -317,15 +361,20 @@ function InfoCard({ city, total }: { city: CityStat | null; total: number }) {
             </>
           ) : (
             <>
-              <p className="font-mono text-xs text-muted">
-                Sinaloa · todo el estado
+              <p className="font-mono text-xs lowercase text-muted">
+                sinaloa · todo el estado
               </p>
               <p className="mt-1 flex items-baseline gap-2">
-                <span className="font-display text-3xl font-bold tabular-nums tracking-tight text-primary sm:text-4xl">
+                <span className="text-3xl font-semibold tabular-nums tracking-[-0.04em] text-primary">
                   {total}
                 </span>
                 <span className="text-sm text-secondary">registros</span>
               </p>
+              {!compact && (
+                <p className="mt-1 text-xs leading-relaxed text-muted">
+                  Elige un municipio para ver su desglose.
+                </p>
+              )}
             </>
           )}
         </motion.div>

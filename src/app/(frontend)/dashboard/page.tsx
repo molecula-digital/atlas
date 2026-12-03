@@ -6,15 +6,18 @@ import { AuthGuard } from '@/components/auth/AuthGuard'
 import { ProfileForm } from './profile/ProfileForm'
 import { MyEntries } from '@/components/dashboard/MyEntries'
 import { MyJobs } from '@/components/dashboard/MyJobs'
-import { Briefcase, User, FolderKanban } from 'lucide-react'
+import { CreateResourceCard } from '@/components/dashboard/CreateResourceCard'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { cn } from '@/lib/utils'
+import { Briefcase, User, FolderKanban, FolderPlus } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 type Tab = 'profile' | 'projects' | 'jobs'
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
-  { id: 'profile', label: 'Mi Perfil', icon: User },
-  { id: 'projects', label: 'Mis Registros', icon: FolderKanban },
-  { id: 'jobs', label: 'Mis Empleos', icon: Briefcase },
+  { id: 'profile', label: 'Mi perfil', icon: User },
+  { id: 'projects', label: 'Mis registros', icon: FolderKanban },
+  { id: 'jobs', label: 'Mis empleos', icon: Briefcase },
 ]
 
 function getInitials(name: string): string {
@@ -40,58 +43,97 @@ function DashboardContent() {
   const firstName = user?.name?.split(' ')[0] || 'Usuario'
 
   return (
-    <section>
-      <div className="max-w-4xl mx-auto">
-        {/* Welcome header */}
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-full bg-accent/15 border border-accent/20 flex items-center justify-center text-accent font-bold text-sm shrink-0">
-            {user?.name ? getInitials(user.name) : '?'}
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-primary">
-              Hola, {firstName}
-            </h1>
-            <p className="text-xs font-mono text-muted">
+    <div className="pb-16">
+      <PageHeader
+        breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Tu panel' }]}
+        label={`hola, ${firstName}`}
+        title="Tu panel"
+        description="Administra tu perfil, tus registros en el directorio y tus vacantes."
+        actions={
+          <div className="flex max-w-full min-w-0 items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-card text-xs font-semibold text-accent"
+            >
+              {user?.name ? getInitials(user.name) : '?'}
+            </span>
+            <p className="min-w-0 truncate font-mono text-xs lowercase text-muted">
               {user?.email}
               {user?.createdAt &&
-                ` · Miembro desde ${getMemberSince(user.createdAt)}`}
+                ` · miembro desde ${getMemberSince(user.createdAt)}`}
             </p>
           </div>
-        </div>
+        }
+      />
 
-        {/* Tab bar */}
-        <div className="flex gap-1 mb-6 p-1 bg-elevated rounded-lg border border-border w-fit">
+      {/* Quick actions */}
+      <section aria-labelledby="dashboard-create">
+        <h2 id="dashboard-create" className="sr-only">
+          Crear
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <CreateResourceCard
+            href="/dashboard/entries/new"
+            icon={FolderPlus}
+            label="directorio"
+            title="Agregar registro"
+            description="Comparte un proyecto, comunidad, startup o perfil en el directorio."
+          />
+          <CreateResourceCard
+            href="/dashboard/jobs/new"
+            icon={Briefcase}
+            label="empleos"
+            title="Publicar empleo"
+            description="Comparte una vacante con la comunidad tech de Sinaloa."
+          />
+        </div>
+      </section>
+
+      {/* Tabs */}
+      <div className="mt-12 md:mt-14">
+        <div
+          role="tablist"
+          aria-label="Secciones de tu panel"
+          className="mb-8 flex w-full gap-1 rounded-full border border-border bg-card p-1 sm:w-fit"
+        >
           {TABS.map((tab) => {
             const Icon = tab.icon
+            const selected = activeTab === tab.id
             return (
               <button
                 key={tab.id}
+                type="button"
+                role="tab"
+                id={`dashboard-tab-${tab.id}`}
+                aria-selected={selected}
+                aria-controls={`dashboard-panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex cursor-pointer items-center gap-1.5 rounded-md px-4 py-1.5 text-xs font-mono font-medium transition-colors ${
-                  activeTab === tab.id
-                    ? 'bg-card text-primary shadow-sm border border-border'
-                    : 'text-muted hover:text-secondary border border-transparent'
-                }`}
+                className={cn(
+                  'flex h-8 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:flex-none sm:px-4',
+                  selected
+                    ? 'bg-elevated text-primary'
+                    : 'text-muted hover:text-primary',
+                )}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="hidden size-3.5 sm:block" aria-hidden="true" />
                 {tab.label}
               </button>
             )
           })}
         </div>
 
-        {/* Tab content */}
-        {activeTab === 'profile' && (
-          <div className="flex flex-col md:flex-row gap-6">
-            <div className="flex-1 bg-card border border-border rounded-lg p-6">
-              <ProfileForm />
-            </div>
-          </div>
-        )}
-        {activeTab === 'projects' && <MyEntries />}
-        {activeTab === 'jobs' && <MyJobs />}
+        <div
+          role="tabpanel"
+          id={`dashboard-panel-${activeTab}`}
+          aria-labelledby={`dashboard-tab-${activeTab}`}
+          className="@container"
+        >
+          {activeTab === 'profile' && <ProfileForm />}
+          {activeTab === 'projects' && <MyEntries />}
+          {activeTab === 'jobs' && <MyJobs />}
+        </div>
       </div>
-    </section>
+    </div>
   )
 }
 

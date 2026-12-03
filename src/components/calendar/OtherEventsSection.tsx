@@ -1,17 +1,21 @@
 import type { TechEvent } from '@/lib/events'
-import { SectionTitle } from '@/components/ui/SectionTitle'
+import { SectionHeader } from '@/components/ui/SectionHeader'
 import { EventLinkCard } from './EventLinkCard'
 
-/** Related-events grid for event detail pages (mirrors entry “Mira más”). */
+/** Related upcoming events for event detail pages (mirrors entry “Mira más”). */
 export function OtherEventsSection({ events }: { events: TechEvent[] }) {
   if (events.length === 0) return null
 
   return (
-    <section className="mt-12">
-      <SectionTitle eyebrow="agenda" className="mb-6">
-        Otros eventos
-      </SectionTitle>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <section aria-labelledby="otros-eventos" className="mt-14 md:mt-20">
+      <SectionHeader
+        id="otros-eventos"
+        label="agenda / próximos"
+        title="Otros eventos"
+        href="/eventos"
+        linkLabel="Ver todos"
+      />
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {events.map((event) => (
           <EventLinkCard key={event.id} event={event} />
         ))}

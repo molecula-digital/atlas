@@ -1,7 +1,20 @@
 import type { Metadata } from 'next'
-import { CalendarSection } from '@/components/sections/CalendarSection'
-import { PastEventsSection } from '@/components/sections/PastEventsSection'
-import { PageHero } from '@/components/ui/PageHero'
+import { CalendarDays } from 'lucide-react'
+import EventCalendar from '@/components/calendar/EventCalendar'
+import { PastEventsTimeline } from '@/components/calendar/PastEventsTimeline'
+import { UpcomingEventsSchedule } from '@/components/calendar/UpcomingEventsSchedule'
+import { ArrowChip } from '@/components/ui/ArrowChip'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { SectionHeader } from '@/components/ui/SectionHeader'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { EVENT_SURFACE } from '@/lib/analytics-events'
+import {
+  eventDocToTechEvent,
+  getEventDateToday,
+  selectPastEvents,
+  selectUpcomingEvents,
+} from '@/lib/events'
+import { getPublishedEvents } from '@/lib/payload'
 import { SITE_URL } from '@/config'
 
 export const revalidate = 3600
@@ -20,7 +33,30 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 }
 
-export default function EventosPage() {
+const CALENDAR_ANCHOR = 'calendario'
+/** Deep link to the past-events archive (`/eventos#historial`). */
+const PAST_EVENTS_ANCHOR = 'historial'
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="flex flex-col-reverse px-4 py-3.5 md:px-5">
+      <dt className="mt-1.5 font-mono text-xs lowercase text-muted">{label}</dt>
+      <dd className="font-sans text-2xl font-semibold leading-none tracking-[-0.035em] text-primary">
+        {value}
+      </dd>
+    </div>
+  )
+}
+
+export default async function EventosPage() {
+  const result = await getPublishedEvents(200)
+  const all = result.docs.map(eventDocToTechEvent)
+  const today = getEventDateToday()
+  const upcoming = selectUpcomingEvents(all, today)
+  const past = selectPastEvents(all, today)
+  const year = today.slice(0, 4)
+  const thisYear = all.filter((event) => event.date.startsWith(year)).length
+
   return (
     <>
       <script
@@ -36,20 +72,86 @@ export default function EventosPage() {
           }),
         }}
       />
-      <PageHero
-        eyebrow="agenda"
-        title={
-          <>
-            Eventos tech
-            <br />
-            en Sinaloa
-          </>
-        }
-        description="Meetups, talleres, hackatones y conferencias. Explora el mes o salta a un evento desde la lista."
-        breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Eventos' }]}
-      />
-      <CalendarSection placement="events_page" />
-      <PastEventsSection />
+
+      <div className="flex flex-col gap-8 pb-12 md:pb-14">
+        <PageHeader
+          className="pb-0 md:pb-0"
+          breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Eventos' }]}
+          icon={CalendarDays}
+          title="Eventos tech en Sinaloa"
+          description="Meetups, talleres, hackatones y conferencias. Revisa lo que viene, explora el mes o repasa lo que ya pasó."
+          actions={
+            <>
+              <a
+                href={`#${CALENDAR_ANCHOR}`}
+                className={buttonVariants({ variant: 'primary', size: 'md' })}
+              >
+                Ver calendario
+                <ArrowChip />
+              </a>
+              {past.length > 0 && (
+                <a
+                  href={`#${PAST_EVENTS_ANCHOR}`}
+                  className={buttonVariants({
+                    variant: 'secondary',
+                    size: 'md',
+                  })}
+                >
+                  Lo que ya pasó
+                </a>
+              )}
+            </>
+          }
+        />
+
+        <dl className="grid w-full max-w-md grid-cols-3 divide-x divide-border overflow-hidden rounded-2xl border border-border bg-card">
+          <Stat value={upcoming.length} label="próximos" />
+          <Stat value={thisYear} label={`en ${year}`} />
+          <Stat value={past.length} label="realizados" />
+        </dl>
+      </div>
+
+      <section aria-labelledby="proximos-eventos">
+        <SectionHeader
+          id="proximos-eventos"
+          label="01 / próximos"
+          title="Próximos eventos"
+        />
+        <UpcomingEventsSchedule
+          events={upcoming}
+          surface={EVENT_SURFACE.eventsPageCalendarSidebar}
+        />
+      </section>
+
+      <section
+        id={CALENDAR_ANCHOR}
+        aria-labelledby="calendario-eventos"
+        className="mt-14 scroll-mt-20 md:mt-20"
+      >
+        <SectionHeader
+          id="calendario-eventos"
+          label="02 / calendario"
+          title="Calendario"
+          description="Explora el mes y salta a cualquier evento."
+        />
+        <EventCalendar placement="events_page" />
+      </section>
+
+      {past.length > 0 && (
+        <section
+          id={PAST_EVENTS_ANCHOR}
+          aria-labelledby="eventos-pasados"
+          className="mt-14 scroll-mt-20 md:mt-20"
+        >
+          <SectionHeader
+            id="eventos-pasados"
+            label="03 / archivo"
+            title="Lo que ya pasó"
+            description="Meetups, talleres y conferencias que ya dejaron huella."
+          />
+          <PastEventsTimeline events={past} />
+        </section>
+      )}
     </>
   )
 }

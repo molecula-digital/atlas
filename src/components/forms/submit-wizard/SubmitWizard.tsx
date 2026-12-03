@@ -2,7 +2,6 @@
 
 import {
   ArrowLeft,
-  ArrowRight,
   Send,
   CheckCircle,
   AlertCircle,
@@ -17,6 +16,8 @@ import StepDetails from './StepDetails'
 import StepLinks from './StepLinks'
 import StepReview from './StepReview'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { ArrowChip } from '@/components/ui/ArrowChip'
+import { FormActions } from '../fields'
 
 interface Props {
   cities: CityOption[]
@@ -39,84 +40,98 @@ export default function SubmitWizard({ cities }: Props) {
 
   if (state.result === 'success') {
     return (
-      <div className="text-center py-16 space-y-4">
-        <CheckCircle className="w-16 h-16 mx-auto text-accent" />
-        <h2 className="text-2xl font-display font-bold text-primary">
+      <div className="flex flex-col items-center py-12 text-center md:py-16">
+        <span className="mb-6 flex size-14 items-center justify-center rounded-xl border border-border bg-card">
+          <CheckCircle className="size-6 text-accent" aria-hidden="true" />
+        </span>
+        <h2 className="text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary">
           {copy?.successTitle ?? 'Registro enviado'}
         </h2>
-        <p className="text-secondary max-w-md mx-auto">
+        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-secondary">
           {copy?.successMessage ??
             'Tu registro ha sido recibido. Lo revisaremos y lo agregaremos al directorio pronto.'}
         </p>
-        <Link
-          href="/directorio"
-          className={buttonVariants({
-            variant: 'accent',
-            size: 'md',
-            className: 'mt-4',
-          })}
-        >
-          VER DIRECTORIO
-        </Link>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/directorio"
+            className={buttonVariants({ variant: 'primary', size: 'lg' })}
+          >
+            Ver directorio
+            <ArrowChip />
+          </Link>
+          <Link
+            href="/dashboard"
+            className={buttonVariants({ variant: 'outline', size: 'lg' })}
+          >
+            Volver a tu panel
+          </Link>
+        </div>
       </div>
     )
   }
 
   if (state.result === 'error') {
     return (
-      <div className="text-center py-16 space-y-4">
-        <AlertCircle className="w-16 h-16 mx-auto text-red-500" />
-        <h2 className="text-2xl font-display font-bold text-primary">
+      <div className="flex flex-col items-center py-12 text-center md:py-16">
+        <span className="mb-6 flex size-14 items-center justify-center rounded-xl border border-border bg-card">
+          <AlertCircle
+            className="size-6 text-red-600 dark:text-red-400"
+            aria-hidden="true"
+          />
+        </span>
+        <h2 className="text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary">
           Error al enviar
         </h2>
-        <p className="text-secondary max-w-md mx-auto">
+        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-secondary">
           Hubo un problema al enviar tu registro. Por favor intenta de nuevo.
         </p>
         <button
+          type="button"
           onClick={clearResult}
           className={buttonVariants({
-            variant: 'accent',
-            size: 'md',
-            className: 'mt-4',
+            variant: 'primary',
+            size: 'lg',
+            className: 'mt-8',
           })}
         >
-          INTENTAR DE NUEVO
+          Intentar de nuevo
         </button>
       </div>
     )
   }
 
-  const CurrentStepIcon = STEPS[state.step].icon
+  const total = STEPS.length
+  const current = STEPS[state.step]
+  const progress = ((state.step + 1) / total) * 100
+  const pad = (n: number) => String(n).padStart(2, '0')
 
   return (
-    <form onSubmit={(e) => e.preventDefault()} className="space-y-6">
-      {/* Step header */}
-      <div className="space-y-4">
-        {/* Progress bars */}
-        <div className="flex items-center gap-1">
-          {STEPS.map((s, i) => (
-            <div key={s.label} className="flex-1">
-              <div
-                className={`h-1.5 rounded-full transition-colors ${
-                  i <= state.step ? 'bg-accent' : 'bg-border'
-                }`}
-              />
-            </div>
-          ))}
+    <form onSubmit={(e) => e.preventDefault()} className="space-y-8">
+      {/* Step indicator: "01 / 05" + progress bar */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-4 font-mono text-xs lowercase text-muted">
+          <p>
+            <span className="text-primary">{pad(state.step + 1)}</span> /{' '}
+            {pad(total)} · {current.label}
+          </p>
+          {state.step < total - 1 && (
+            <p className="hidden sm:block">
+              sigue: {STEPS[state.step + 1].label}
+            </p>
+          )}
         </div>
-        {/* Step info with icon */}
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0">
-            <CurrentStepIcon className="w-5 h-5 text-accent" />
-          </div>
-          <div>
-            <span className="text-xs font-mono text-muted block leading-tight">
-              PASO {state.step + 1} DE {STEPS.length}
-            </span>
-            <span className="text-sm font-mono font-semibold text-accent tracking-wide">
-              {STEPS[state.step].label.toUpperCase()}
-            </span>
-          </div>
+        <div
+          role="progressbar"
+          aria-label={`Paso ${state.step + 1} de ${total}: ${current.label}`}
+          aria-valuemin={1}
+          aria-valuemax={total}
+          aria-valuenow={state.step + 1}
+          className="h-1 overflow-hidden rounded-full bg-border"
+        >
+          <div
+            className="h-full rounded-full bg-accent transition-[width] duration-300"
+            style={{ width: `${progress}%` }}
+          />
         </div>
       </div>
 
@@ -138,29 +153,29 @@ export default function SubmitWizard({ cities }: Props) {
       )}
 
       {/* Navigation */}
-      <div className="flex items-center justify-between pt-4 border-t border-border">
+      <FormActions>
         {state.step > 0 ? (
           <button
             type="button"
             onClick={prevStep}
-            className={buttonVariants({ size: 'md' })}
+            className={buttonVariants({ variant: 'outline', size: 'md' })}
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            ANTERIOR
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Anterior
           </button>
         ) : (
           <div />
         )}
 
-        {state.step < STEPS.length - 1 ? (
+        {state.step < total - 1 ? (
           <button
             type="button"
             onClick={nextStep}
             disabled={!canAdvance}
-            className={buttonVariants({ variant: 'accent', size: 'md' })}
+            className={buttonVariants({ variant: 'primary', size: 'md' })}
           >
-            SIGUIENTE
-            <ArrowRight className="w-3.5 h-3.5" />
+            Siguiente
+            <ArrowChip />
           </button>
         ) : (
           <button
@@ -171,23 +186,23 @@ export default function SubmitWizard({ cities }: Props) {
           >
             {state.uploadingImages ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                SUBIENDO IMÁGENES...
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                Subiendo imágenes…
               </>
             ) : state.submitting ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ENVIANDO...
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                Enviando…
               </>
             ) : (
               <>
-                <Send className="w-4 h-4" />
-                ENVIAR
+                <Send className="size-4" aria-hidden="true" />
+                Enviar
               </>
             )}
           </button>
         )}
-      </div>
+      </FormActions>
     </form>
   )
 }

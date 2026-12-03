@@ -28,12 +28,12 @@ export function EventCoverImage({
         src={event.image}
         alt={event.title}
         fill
-        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 22rem, 26rem"
+        sizes="(max-width: 1024px) 100vw, 22rem"
         className="object-cover"
         priority
       />
       {onExpand && (
-        <span className="absolute bottom-2 right-2 z-10 inline-flex items-center gap-1.5 rounded-md bg-black/60 px-2 py-1 font-mono text-2xs text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+        <span className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 font-mono text-[11px] lowercase text-white opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
           <Maximize2 size={11} />
           Ver imagen
         </span>
@@ -42,7 +42,7 @@ export function EventCoverImage({
   )
 
   const containerClass = cn(
-    'relative aspect-square overflow-hidden rounded-xl border border-border bg-elevated',
+    'relative block aspect-square overflow-hidden rounded-2xl border border-border bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
     onExpand && 'group cursor-pointer',
     className,
   )

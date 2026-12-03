@@ -1,6 +1,6 @@
-import { X, Plus } from 'lucide-react'
 import { TYPE_COPY, type StepProps } from './types'
-import { buttonVariants } from '@/components/ui/button-variants'
+import { Field, INPUT_CLASS, TagEditor } from '../fields'
+import { StepHeading } from './StepHeading'
 
 export default function StepLinks({ state, setField }: StepProps) {
   const copy = state.entryType ? TYPE_COPY[state.entryType] : null
@@ -21,153 +21,107 @@ export default function StepLinks({ state, setField }: StepProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-4">
-        <h2 className="text-xl font-display font-bold text-primary">Enlaces</h2>
-        <p className="text-sm text-secondary">
-          Todos los campos son opcionales.
-        </p>
-        <div className="space-y-3">
-          <label className="block">
-            <span className="text-xs font-mono text-muted">Sitio web</span>
+    <div className="space-y-10">
+      <div>
+        <StepHeading
+          title="Enlaces"
+          description="Todos los campos son opcionales."
+        />
+        <div className="space-y-5">
+          <Field label="Sitio web">
             <input
               type="url"
               value={state.website}
               onChange={(e) => setField('website', e.target.value)}
               placeholder="https://tu-sitio.com"
-              className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
+              className={INPUT_CLASS}
             />
-          </label>
-          <label className="block">
-            <span className="text-xs font-mono text-muted">X</span>
-            <input
-              type="text"
-              value={state.x}
-              onChange={(e) => setField('x', e.target.value)}
-              placeholder="@usuario"
-              className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
-            />
-          </label>
-          <label className="block">
-            <span className="text-xs font-mono text-muted">Instagram</span>
-            <input
-              type="text"
-              value={state.instagram}
-              onChange={(e) => setField('instagram', e.target.value)}
-              placeholder="@usuario"
-              className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
-            />
-          </label>
-          <label className="block">
-            <span className="text-xs font-mono text-muted">LinkedIn</span>
-            <input
-              type="url"
-              value={state.linkedin}
-              onChange={(e) => setField('linkedin', e.target.value)}
-              placeholder="https://linkedin.com/in/usuario"
-              className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
-            />
-          </label>
-          <label className="block">
-            <span className="text-xs font-mono text-muted">GitHub</span>
-            <input
-              type="text"
-              value={state.github}
-              onChange={(e) => setField('github', e.target.value)}
-              placeholder="usuario"
-              className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
-            />
-          </label>
-          <label className="block">
-            <span className="text-xs font-mono text-muted">YouTube</span>
-            <input
-              type="url"
-              value={state.youtube}
-              onChange={(e) => setField('youtube', e.target.value)}
-              placeholder="https://youtube.com/@canal"
-              className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
-            />
-          </label>
-          {state.entryType === 'community' && (
-            <>
-              <label className="block">
-                <span className="text-xs font-mono text-muted">Discord</span>
-                <input
-                  type="url"
-                  value={state.discord}
-                  onChange={(e) => setField('discord', e.target.value)}
-                  placeholder="https://discord.gg/..."
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
-                />
-              </label>
-              <label className="block">
-                <span className="text-xs font-mono text-muted">Telegram</span>
-                <input
-                  type="url"
-                  value={state.telegram}
-                  onChange={(e) => setField('telegram', e.target.value)}
-                  placeholder="https://t.me/..."
-                  className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
-                />
-              </label>
-            </>
-          )}
+          </Field>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="X">
+              <input
+                type="text"
+                value={state.x}
+                onChange={(e) => setField('x', e.target.value)}
+                placeholder="@usuario"
+                className={INPUT_CLASS}
+              />
+            </Field>
+            <Field label="Instagram">
+              <input
+                type="text"
+                value={state.instagram}
+                onChange={(e) => setField('instagram', e.target.value)}
+                placeholder="@usuario"
+                className={INPUT_CLASS}
+              />
+            </Field>
+            <Field label="LinkedIn">
+              <input
+                type="url"
+                value={state.linkedin}
+                onChange={(e) => setField('linkedin', e.target.value)}
+                placeholder="https://linkedin.com/in/usuario"
+                className={INPUT_CLASS}
+              />
+            </Field>
+            <Field label="GitHub">
+              <input
+                type="text"
+                value={state.github}
+                onChange={(e) => setField('github', e.target.value)}
+                placeholder="usuario"
+                className={INPUT_CLASS}
+              />
+            </Field>
+            <Field label="YouTube">
+              <input
+                type="url"
+                value={state.youtube}
+                onChange={(e) => setField('youtube', e.target.value)}
+                placeholder="https://youtube.com/@canal"
+                className={INPUT_CLASS}
+              />
+            </Field>
+            {state.entryType === 'community' && (
+              <>
+                <Field label="Discord">
+                  <input
+                    type="url"
+                    value={state.discord}
+                    onChange={(e) => setField('discord', e.target.value)}
+                    placeholder="https://discord.gg/..."
+                    className={INPUT_CLASS}
+                  />
+                </Field>
+                <Field label="Telegram">
+                  <input
+                    type="url"
+                    value={state.telegram}
+                    onChange={(e) => setField('telegram', e.target.value)}
+                    placeholder="https://t.me/..."
+                    className={INPUT_CLASS}
+                  />
+                </Field>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="border-t border-border" />
-
-      <div className="space-y-4">
-        <h3 className="text-lg font-sans font-bold text-primary">Etiquetas</h3>
-        <p className="text-sm text-secondary">
-          Agrega hasta 10 etiquetas que describan tu{' '}
-          {copy?.entityName ?? 'registro'}.
-        </p>
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={state.tagInput}
-            onChange={(e) => setField('tagInput', e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault()
-                addTag()
-              }
-            }}
-            placeholder="Escribe y presiona Enter"
-            className="flex-1 px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
-          />
-          <button
-            type="button"
-            onClick={addTag}
-            disabled={state.tags.length >= 10}
-            className={buttonVariants({ size: 'icon-lg' })}
-          >
-            <Plus className="w-3.5 h-3.5" />
-          </button>
-        </div>
-        {state.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {state.tags.map((tag: string) => (
-              <span
-                key={tag}
-                className="inline-flex items-center gap-1 text-xs font-mono px-2 py-1 rounded bg-accent/10 text-accent border border-accent/20"
-              >
-                {tag}
-                <button
-                  type="button"
-                  onClick={() => removeTag(tag)}
-                  className="cursor-pointer transition-colors hover:text-red-400"
-                >
-                  <X className="w-3 h-3" />
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
-        <p className="text-xs text-muted font-mono">
-          {state.tags.length}/10 etiquetas
-        </p>
+      <div className="border-t border-border pt-8">
+        <StepHeading
+          as="h3"
+          title="Etiquetas"
+          description={`Agrega hasta 10 etiquetas que describan tu ${copy?.entityName ?? 'registro'}.`}
+        />
+        <TagEditor
+          tags={state.tags}
+          input={state.tagInput}
+          onInputChange={(value) => setField('tagInput', value)}
+          onAdd={addTag}
+          onRemove={removeTag}
+        />
       </div>
     </div>
   )

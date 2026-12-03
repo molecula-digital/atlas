@@ -194,7 +194,7 @@ function CarouselPrevious({
       variant={variant}
       size={size}
       className={cn(
-        'rounded-full absolute touch-manipulation',
+        'absolute touch-manipulation rounded-full',
         orientation === 'horizontal'
           ? 'top-1/2 -left-12 -translate-y-1/2'
           : '-top-12 left-1/2 -translate-x-1/2 rotate-90',
@@ -204,8 +204,8 @@ function CarouselPrevious({
       onClick={scrollPrev}
       disabled={mounted ? !canScrollPrev : false}
     >
-      <ChevronLeftIcon className="w-3 h-3 cn-rtl-flip" />
-      <span className="sr-only">Previous slide</span>
+      <ChevronLeftIcon className="size-4 cn-rtl-flip" aria-hidden="true" />
+      <span className="sr-only">Anterior</span>
     </Button>
   )
 }
@@ -224,7 +224,7 @@ function CarouselNext({
       variant={variant}
       size={size}
       className={cn(
-        'rounded-full absolute touch-manipulation',
+        'absolute touch-manipulation rounded-full',
         orientation === 'horizontal'
           ? 'top-1/2 -right-12 -translate-y-1/2'
           : '-bottom-12 left-1/2 -translate-x-1/2 rotate-90',
@@ -234,8 +234,8 @@ function CarouselNext({
       onClick={scrollNext}
       disabled={mounted ? !canScrollNext : false}
     >
-      <ChevronRightIcon className="w-3 h-3 cn-rtl-flip" />
-      <span className="sr-only">Next slide</span>
+      <ChevronRightIcon className="size-4 cn-rtl-flip" aria-hidden="true" />
+      <span className="sr-only">Siguiente</span>
     </Button>
   )
 }

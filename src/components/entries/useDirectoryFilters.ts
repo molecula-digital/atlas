@@ -28,11 +28,28 @@ export const SORT_OPTIONS: { value: SortOption; label: string }[] = [
   { value: 'name-desc', label: 'Nombre Z–A' },
 ]
 
+/** Longest text query the directory sends; the API caps it the same way. */
+export const MAX_QUERY_LENGTH = 80
+
+/** Delay between the last keystroke and the search request. */
+const QUERY_DEBOUNCE_MS = 250
+
+/**
+ * Window event the top-bar search fires while the directory is already on
+ * screen, so the listing picks the query up without a page load.
+ */
+export const DIRECTORY_SEARCH_EVENT = 'atlas:directory-search'
+
 const VALID_SECTORS = new Set(SECTOR_OPTIONS.map((o) => o.value))
 
 export function typeToPath(type: string): string {
   const slug = CATEGORY_URL_MAP[type as AtlasEntryType]
   return slug ? `/${slug}` : '/directorio'
+}
+
+/** Trim, collapse inner whitespace and cap the length of a search query. */
+export function normalizeQuery(raw: string): string {
+  return raw.replace(/\s+/g, ' ').trim().slice(0, MAX_QUERY_LENGTH)
 }
 
 function getSortFromURL(): SortOption {
@@ -54,6 +71,13 @@ function getSectorsFromURL(): string[] {
     .filter((s) => VALID_SECTORS.has(s))
 }
 
+function getQueryFromURL(): string {
+  if (typeof window === 'undefined') return ''
+  return normalizeQuery(
+    new URLSearchParams(window.location.search).get('q') ?? '',
+  )
+}
+
 function writeSectorsToURL(sectors: string[]) {
   const url = new URL(window.location.href)
   url.searchParams.delete('page')
@@ -63,8 +87,26 @@ function writeSectorsToURL(sectors: string[]) {
 }
 
 /**
- * Filter selection and sort for the directory listing.
- * Category/city live in the path; sort + sector live in the query string.
+ * Typing replaces the history entry instead of stacking one per pause, so the
+ * back button leaves the search rather than stepping through each prefix.
+ */
+function writeQueryToURL(query: string) {
+  const url = new URL(window.location.href)
+  if ((url.searchParams.get('q') ?? '') === query) return
+  url.searchParams.delete('page')
+  if (query) url.searchParams.set('q', query)
+  else url.searchParams.delete('q')
+  window.history.replaceState(
+    window.history.state,
+    '',
+    url.pathname + url.search,
+  )
+}
+
+/**
+ * Filter selection, text search and sort for the directory listing.
+ * Category/city live in the path; sort, sector and `q` live in the query
+ * string.
  */
 export function useDirectoryFilters({
   cities,
@@ -77,21 +119,82 @@ export function useDirectoryFilters({
 }) {
   const [currentSort, setCurrentSort] = useState<SortOption>(DEFAULT_SORT)
   const [selectedSectors, setSelectedSectors] = useState<string[]>([])
-  const [mobileOpen, setMobileOpen] = useState(false)
+  /** What the search field shows, updated on every keystroke. */
+  const [query, setQueryState] = useState('')
+  /** The settled query the listing is fetched with. */
+  const [appliedQuery, setAppliedQuery] = useState('')
+  /** False until the URL state has been read; the listing waits for it. */
+  const [ready, setReady] = useState(false)
 
   // Read after mount: the server render has no window, and seeding from it
   // directly would make the first client render disagree with the HTML.
   useEffect(() => {
-    queueMicrotask(() => {
+    const syncFromURL = () => {
+      const q = getQueryFromURL()
       setCurrentSort(getSortFromURL())
       setSelectedSectors(getSectorsFromURL())
-    })
+      setQueryState(q)
+      setAppliedQuery(q)
+      setReady(true)
+    }
+    queueMicrotask(syncFromURL)
+    window.addEventListener('popstate', syncFromURL)
+    return () => window.removeEventListener('popstate', syncFromURL)
   }, [])
+
+  const applyQuery = useCallback((raw: string) => {
+    const next = normalizeQuery(raw)
+    setAppliedQuery(next)
+    writeQueryToURL(next)
+  }, [])
+
+  // Debounce typing into the applied query.
+  useEffect(() => {
+    if (!ready) return
+    if (normalizeQuery(query) === appliedQuery) return
+    const timer = setTimeout(() => applyQuery(query), QUERY_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [query, appliedQuery, ready, applyQuery])
+
+  // The top-bar search, submitted while the directory is open.
+  useEffect(() => {
+    const onSearch = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail
+      const next = normalizeQuery(typeof detail === 'string' ? detail : '')
+      setQueryState(next)
+      applyQuery(next)
+    }
+    window.addEventListener(DIRECTORY_SEARCH_EVENT, onSearch)
+    return () => window.removeEventListener(DIRECTORY_SEARCH_EVENT, onSearch)
+  }, [applyQuery])
+
+  const setQuery = useCallback((value: string) => {
+    setQueryState(value.slice(0, MAX_QUERY_LENGTH))
+  }, [])
+
+  /** Enter in the search field: skip the debounce. */
+  const submitQuery = useCallback(
+    (value: string) => {
+      setQueryState(value.slice(0, MAX_QUERY_LENGTH))
+      applyQuery(value)
+    },
+    [applyQuery],
+  )
+
+  const clearQuery = useCallback(() => {
+    setQueryState('')
+    applyQuery('')
+  }, [applyQuery])
 
   const showSectorFilter = !activeType || isStartupLike(activeType)
 
   const navigate = useCallback(
-    (type: string, city: string, sectors: string[] = selectedSectors) => {
+    (
+      type: string,
+      city: string,
+      sectors: string[] = selectedSectors,
+      { keepSearch = true }: { keepSearch?: boolean } = {},
+    ) => {
       const base = type
         ? typeToPath(type)
         : city
@@ -99,10 +202,15 @@ export function useDirectoryFilters({
           : '/directorio'
       const params = new URLSearchParams()
       if (sectors.length > 0) params.set('sector', sectors.join(','))
+      // Search and sort follow the visitor across categories and municipios.
+      if (keepSearch && appliedQuery) params.set('q', appliedQuery)
+      if (keepSearch && currentSort !== DEFAULT_SORT) {
+        params.set('sort', currentSort)
+      }
       const qs = params.toString()
       window.location.href = qs ? `${base}?${qs}` : base
     },
-    [selectedSectors],
+    [selectedSectors, appliedQuery, currentSort],
   )
 
   const selectType = useCallback(
@@ -129,7 +237,7 @@ export function useDirectoryFilters({
   }, [])
 
   const clearFilters = useCallback(() => {
-    navigate('', '', [])
+    navigate('', '', [], { keepSearch: false })
   }, [navigate])
 
   const setSort = useCallback((sort: SortOption) => {
@@ -150,16 +258,22 @@ export function useDirectoryFilters({
   if (showSectorFilter && selectedSectors.length > 0) {
     apiParams.sector = selectedSectors.join(',')
   }
+  if (appliedQuery) apiParams.q = appliedQuery
 
   const activeFilterCount =
     (activeType || activeCity ? 1 : 0) +
-    (showSectorFilter && selectedSectors.length > 0 ? 1 : 0)
+    (showSectorFilter && selectedSectors.length > 0 ? 1 : 0) +
+    (appliedQuery ? 1 : 0)
 
   return {
+    ready,
+    query,
+    appliedQuery,
+    setQuery,
+    submitQuery,
+    clearQuery,
     currentSort,
     setSort,
-    mobileOpen,
-    setMobileOpen,
     selectedSectors,
     setSectors,
     showSectorFilter,
@@ -170,7 +284,6 @@ export function useDirectoryFilters({
     apiParams,
     activeCityName,
     activeTypeName,
-    heading: activeCityName || activeTypeName || 'Ecosistema Sinaloa',
     selectType,
     selectCity,
     clearFilters,

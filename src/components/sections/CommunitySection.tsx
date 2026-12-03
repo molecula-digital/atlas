@@ -1,63 +1,100 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { Reveal } from '@/components/motion/Reveal'
-import { Mosaic } from '@/components/design/Mosaic'
-import { SectionTitle } from '@/components/ui/SectionTitle'
 import { CommunityPhotoMosaic } from '@/components/community/CommunityPhotoMosaic'
-import { WhatsAppCta } from '@/components/sections/WhatsAppCta'
+import { WhatsAppJoinLink } from '@/components/community/WhatsAppJoinLink'
+import { WhatsAppIcon } from '@/components/icons/SocialIcons'
+import { NewsletterSignup } from '@/components/newsletter/NewsletterSignup'
+import { ArrowChip } from '@/components/ui/ArrowChip'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { SECTION_LINK_CLASS } from '@/components/ui/SectionHeader'
+import { NEWSLETTER } from '@/config'
 import { getCommunityPhotos } from '@/lib/community-photos'
 import { WHATSAPP_SURFACE } from '@/lib/analytics-events'
+import { cn } from '@/lib/utils'
 
 /**
- * Community band in the footer's language: a dark sheet with large rounded
- * corners over a band of accent squares. It sits a little wider than the
- * content instead of full-bleed, so a classic scrollbar never clips its right
- * corners. Photo-first, with the "Únete a la conversación" WhatsApp block
- * under the photos.
+ * toolhub's "Join our community" card: photos from the meetups on one side;
+ * the WhatsApp group and the newsletter on the other.
  */
 export async function CommunitySection() {
   // A pool for the mosaic to pick from on each visit (see CommunityPhotoMosaic).
   const photos = await getCommunityPhotos(24)
   const isStub = photos[0]?.src.startsWith('/preview/') ?? true
+  const hasPhotos = photos.length > 0
 
   return (
     <section
       id="comunidad"
       aria-labelledby="comunidad-title"
-      className="my-12 -mx-2 sm:-mx-4 lg:-mx-8"
+      className="mt-14 md:mt-20"
     >
-      <Mosaic className="h-14 sm:h-20 lg:h-24" seed={23} />
-      <div className="sheet-dark dark relative -mt-5 rounded-[2rem] sm:-mt-6 sm:rounded-[2.5rem]">
-        <div className="px-5 py-12 sm:px-8 md:py-16 lg:px-12">
-          <Reveal className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-            <SectionTitle
-              eyebrow="comunidad"
-              description="Meetups, talleres y la gente del ecosistema. La conversación sigue todos los días en el grupo de WhatsApp."
-            >
-              <span id="comunidad-title">La comunidad</span>
-            </SectionTitle>
-            {!isStub && (
-              <Link
-                href="/comunidad"
-                className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-secondary transition-colors hover:text-accent"
-              >
-                Ver todas las fotos
-                <ArrowRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            )}
-          </Reveal>
-
-          {photos.length > 0 && (
-            <div className="mt-8">
-              <CommunityPhotoMosaic photos={photos} />
-            </div>
+      <Reveal>
+        <div
+          className={cn(
+            'grid gap-2 overflow-hidden rounded-2xl border border-border bg-card p-2',
+            hasPhotos && 'xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]',
+          )}
+        >
+          {hasPhotos && (
+            <CommunityPhotoMosaic
+              photos={photos}
+              className="aspect-[4/3] sm:aspect-[16/9] xl:aspect-auto xl:min-h-[26rem]"
+            />
           )}
 
-          <Reveal className="mt-6">
-            <WhatsAppCta surface={WHATSAPP_SURFACE.communitySection} />
-          </Reveal>
+          <div className="flex min-w-0 flex-col p-4 sm:p-6 xl:p-8">
+            <p className="font-mono text-xs lowercase text-muted">
+              03 / comunidad
+            </p>
+            <h2
+              id="comunidad-title"
+              className="mt-2 font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
+            >
+              Únete a la comunidad
+            </h2>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-secondary">
+              Meetups, talleres y la gente del ecosistema. La conversación sigue
+              todos los días en el grupo de WhatsApp: comparte ideas, encuentra
+              colaboradores y entérate de lo que pasa.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <WhatsAppJoinLink
+                surface={WHATSAPP_SURFACE.communitySection}
+                className={buttonVariants({ variant: 'accent', size: 'lg' })}
+              >
+                <WhatsAppIcon className="size-4" />
+                Grupo de WhatsApp
+                <ArrowChip external />
+              </WhatsAppJoinLink>
+              {!isStub && (
+                <Link href="/comunidad" className={SECTION_LINK_CLASS}>
+                  Ver todas las fotos
+                  <ArrowRight
+                    className="size-4 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              )}
+            </div>
+
+            <div className="mt-8 border-t border-border pt-6 xl:mt-auto">
+              <p className="font-mono text-xs lowercase text-muted">
+                {NEWSLETTER.title}
+              </p>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-secondary">
+                {NEWSLETTER.description}
+              </p>
+              <NewsletterSignup
+                source="homepage"
+                variant="section"
+                className="mt-4 max-w-md"
+              />
+            </div>
+          </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }

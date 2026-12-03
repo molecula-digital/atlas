@@ -15,36 +15,37 @@
 }
 
 @theme {
-  --font-display: var(--font-display), 'Space Mono', ui-monospace, monospace;
-  --font-mono:
-    var(--font-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  --font-sans:
-    var(--font-sans), 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  /* Geist carries body and headings; --font-display points at it too so the
+     legacy font-display utilities render the new face. Space Mono survives
+     only in the footer, through --font-footer. */
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-footer: var(--font-footer), 'Space Mono', ui-monospace, monospace;
   --breakpoint-xs: 30rem;
   --text-2xs: 0.625rem;
   --text-2xs--line-height: 1.2;
 
-  /* Corner radii: two sizes, used everywhere, plus one for tiny chips.
-     Tiny chips (square badges, calendar event chips, under ~20px tall) use
-     rounded-xs: 4px.
-     Controls (buttons, inputs, badges, small icon/logo/date tiles) use
-     rounded, rounded-sm or rounded-md: 8px.
-     Surfaces (cards, panels, images, dialogs) use rounded-lg, rounded-xl or
-     rounded-2xl: 14px. Pills keep rounded-full. */
+  /* Corner radii (see docs/design-system.md):
+     - rounded-xs (4px): tiny chips under ~20px tall.
+     - rounded-md (6px): badges.
+     - rounded, rounded-sm (8px): small legacy controls.
+     - rounded-lg / rounded-xl (14px): icon and logo tiles, inputs.
+     - rounded-2xl (18px): cards and panels.
+     Buttons and pills use rounded-full. */
   --radius: 0.5rem;
   --radius-xs: 0.25rem;
   --radius-sm: 0.5rem;
-  --radius-md: 0.5rem;
+  --radius-md: 6px;
   --radius-lg: 0.875rem;
   --radius-xl: 0.875rem;
-  --radius-2xl: 0.875rem;
+  --radius-2xl: 18px;
 }
 
-/* Three typefaces, one role each:
-   - font-display (Space Mono): page and section titles (h1, h2), big numbers.
-   - font-sans (Space Grotesk): body, subtitles and small titles (h3, h4,
-     card and list names, FAQ questions).
-   - font-mono (JetBrains Mono): UI details: labels, buttons, badges, data. */
+/* Two typefaces in the app (see docs/design-system.md):
+   - font-sans (Geist): body and every heading, set tight.
+   - font-mono (Geist Mono): metadata, labels, counts and dates, lowercase.
+   The footer keeps Space Mono through font-footer. */
 @layer base {
   h1,
   h2 {
@@ -55,57 +56,56 @@
 html {
   font-size: 15px;
   scroll-behavior: smooth;
-  scroll-padding-top: 4rem;
+  scroll-padding-top: 4.5rem;
 }
 
-/* Theme CSS Custom Properties */
+/* Theme tokens. Dark is the default theme (ThemeProvider); `:root` holds the
+   light values and `:root.dark` overrides them. Small text clears WCAG AA
+   (4.5:1) on background and card in both themes. */
 :root {
-  /* Light theme (default): warm paper background, cards defined by their
-     border. Accent and muted text clear WCAG AA (4.5:1) on page and cards. */
+  --color-background: #f6f6f3;
+  --color-card: #ffffff;
+  --color-elevated: #efefeb;
+  --color-border: #e4e3de;
+  --color-primary: #121212;
+  --color-secondary: #4b4b47;
+  --color-muted: #6d6d68;
   --color-accent: #2a7238;
-  --color-background: #ede8de;
-  --color-primary: #161615;
-  --color-secondary: #3d3934;
-  --color-muted: #6b665f;
-  --color-border: #d1cec6;
-  --color-card: #efeee7;
-  --color-elevated: #e6e1d6;
   --color-accent-foreground: #ffffff;
+  color-scheme: light;
 }
 
 :root.dark {
-  /* Dark theme */
+  --color-background: #111111;
+  --color-card: #1a1a1a;
+  --color-elevated: #222222;
+  --color-border: #2a2a2a;
+  --color-primary: #f5f5f2;
+  --color-secondary: #a9a9a4;
+  --color-muted: #8a8a85;
   --color-accent: #7dd181;
-  --color-background: #080808;
-  --color-primary: #ffffff;
-  --color-secondary: #a1a1a1;
-  /* #8a8a8a keeps small mono labels above 4.5:1 on the near-black page. */
-  --color-muted: #8a8a8a;
-  --color-border: #2f2f2f;
-  --color-card: #0a0a0a;
-  --color-elevated: #141414;
-  /* Dark text on the light accent fill (buttons, selection, calendar chips). */
   --color-accent-foreground: #0a120c;
+  color-scheme: dark;
 }
 
-/* Header logo wink animation */
-@keyframes wink {
-  0% {
-    transform: rotate(0deg) scale(1) translateY(0);
+/* Mobile navigation drawer (AppShell) slides in from the left. */
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
   }
-  30% {
-    transform: rotate(-20deg) scale(1.2) translateY(-2px);
-  }
-  70% {
-    transform: rotate(8deg) scale(0.95) translateY(1px);
-  }
-  100% {
-    transform: rotate(0deg) scale(1) translateY(0);
+  to {
+    transform: translateX(0);
   }
 }
 
-.animate-wink {
-  animation: wink 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+.drawer-content[data-state='open'] {
+  animation: drawer-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-content[data-state='open'] {
+    animation: none;
+  }
 }
 
 /* Theme toggle — the icon spins in whenever the active theme changes. */
@@ -153,130 +153,6 @@ html {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.08),
     inset 0 0 0 1px rgb(255 255 255 / 0.04);
-}
-
-/* Hero backdrop (index only) — full-bleed ambient layer behind the hero:
-   matrix dots, marching-invaders canvas, or floating tech icons (see
-   HERO_BACKDROP). Mounts on the layout wrapper so it can reach the true
-   viewport edges. */
-.hero-backdrop {
-  /* Matrix dots use the muted gray so the field stays neutral. Per-theme
-     alpha is tuned to sit between the old invader fills. */
-  --hero-matrix-color: var(--color-muted);
-  --hero-matrix-alpha: 0.16;
-  /* Icon-field depth tiers — per-theme because the light accent (#2A7238)
-     carries far more contrast on white than the dark accent (#7DD181) does
-     on near-black. Target: roughly the visual weight of the grid lines. */
-  --hero-icon-near: 0.18;
-  --hero-icon-mid: 0.13;
-  --hero-icon-far: 0.09;
-  /* Fade out at the bottom so the layer never clips with a hard edge over the
-     matrix grid. */
-  -webkit-mask-image: linear-gradient(to bottom, black 58%, transparent);
-  mask-image: linear-gradient(to bottom, black 58%, transparent);
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
-
-:root.dark .hero-backdrop {
-  --hero-matrix-alpha: 0.12;
-  --hero-icon-near: 0.13;
-  --hero-icon-mid: 0.09;
-  --hero-icon-far: 0.06;
-}
-
-/* Floating icons of the 'icons' hero variant (see IconField). Same alternate
-   technique as the wash drift — it loops seamlessly with no pop at the wrap
-   point, where a scrolling loop would need one. steps() instead of an easing
-   curve: a smooth glide read as generic parallax, while discrete jumps rhyme
-   with the invader variant's staccato march and the terminal typography. The
-   whole transform steps at once, so rotation ticks in sync with translation
-   instead of gliding against it. */
-.hero-icon {
-  position: absolute;
-  color: var(--color-accent);
-  /* Center the glyph on its authored point (the independent translate
-     property composes with the animated transform, so the drift keyframes
-     don't overwrite it). Edge placements then stay symmetric instead of
-     hanging off their coordinate to the bottom-right. */
-  translate: -50% -50%;
-  animation: hero-icon-drift steps(var(--drift-steps, 8)) infinite alternate;
-}
-
-/* Size (set in IconField), opacity, and drift distance move together per
-   tier: big + bold + far-drifting reads as near, small + faint + slow reads
-   as deep. Decoupling any one of the three kills the parallax. The mid tier
-   drifts against the others so the field never sways as one sheet.
-   Step counts are tuned per tier against the drift distance so every jump
-   lands in the visible-but-small range (~2-6px): the near tier takes the
-   fewest, coarsest jumps — the most mechanical read — and the far tier can't
-   afford many steps or its short path would dissolve into sub-pixel moves. */
-.hero-icon-near {
-  opacity: var(--hero-icon-near);
-  --drift-x: 2.5rem;
-  --drift-y: -1.25rem;
-  --drift-rotate: 5deg;
-  --drift-steps: 6;
-}
-
-.hero-icon-mid {
-  opacity: var(--hero-icon-mid);
-  --drift-x: -1.75rem;
-  --drift-y: 1rem;
-  --drift-rotate: -3deg;
-  --drift-steps: 8;
-}
-
-.hero-icon-far {
-  opacity: var(--hero-icon-far);
-  --drift-x: 1rem;
-  --drift-y: -0.5rem;
-  --drift-rotate: 2deg;
-  --drift-steps: 6;
-}
-
-@keyframes hero-icon-drift {
-  from {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  to {
-    transform: translate3d(var(--drift-x), var(--drift-y), 0)
-      rotate(var(--drift-rotate));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-icon {
-    animation: none;
-  }
-}
-
-/* Community / newsletter CTA — neon grid panel */
-.tron-panel {
-  isolation: isolate;
-}
-
-.tron-grid {
-  background-color: #050806;
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-accent) 28%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-accent) 22%, transparent) 1px,
-      transparent 1px
-    );
-  background-size:
-    28px 28px,
-    28px 28px;
-  mask-image: radial-gradient(
-    ellipse 85% 80% at 50% 45%,
-    black 20%,
-    transparent 78%
-  );
 }
 
 /* Radix tooltip entrance (no animation plugin in this project) */
@@ -339,203 +215,4 @@ html {
 
 .entry-item.animate-in {
   animation: entry-fade-in 250ms ease-out both;
-}
-
-/* Collapsible panel animation (grid-row trick) */
-.collapse-grid {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 250ms ease-out;
-}
-.collapse-grid.open {
-  grid-template-rows: 1fr;
-}
-.collapse-grid > .collapse-content {
-  overflow: hidden;
-}
-
-/* ── Registrarse CTA (event pages) ───────────────────────────────────────────
-   A compact admission ticket with printed texture, dimensional paper edges,
-   a perforated tear line, and a detachable barcode stub.
-   Punch notches are cut with a mask (not painted circles) so they stay
-   transparent over any page/card surface. */
-.event-cta {
-  --event-cta-fill: #0f766e;
-  --event-cta-ink: #f2fffd;
-  --event-cta-notch-r: 0.45rem;
-  --event-cta-stub-w: 6rem;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: 0;
-  background-color: var(--event-cta-fill);
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, #fff 13%, transparent),
-    transparent 35%,
-    color-mix(in srgb, #000 10%, transparent)
-  );
-  color: var(--event-cta-ink);
-  box-shadow:
-    inset 0 -2px 0 color-mix(in srgb, #000 18%, transparent),
-    0 10px 22px color-mix(in srgb, var(--event-cta-fill) 20%, transparent);
-  text-shadow: 0 1px 0 color-mix(in srgb, #000 20%, transparent);
-  /* Half-height masks place a transparent circle at each tear-line edge. */
-  -webkit-mask-image:
-    radial-gradient(
-      circle var(--event-cta-notch-r) at calc(100% - var(--event-cta-stub-w)) 0,
-      transparent 98%,
-      #000 100%
-    ),
-    radial-gradient(
-      circle var(--event-cta-notch-r) at calc(100% - var(--event-cta-stub-w))
-        100%,
-      transparent 98%,
-      #000 100%
-    );
-  -webkit-mask-size:
-    100% 51%,
-    100% 51%;
-  -webkit-mask-position: top, bottom;
-  -webkit-mask-repeat: no-repeat;
-  mask-image:
-    radial-gradient(
-      circle var(--event-cta-notch-r) at calc(100% - var(--event-cta-stub-w)) 0,
-      transparent 98%,
-      #000 100%
-    ),
-    radial-gradient(
-      circle var(--event-cta-notch-r) at calc(100% - var(--event-cta-stub-w))
-        100%,
-      transparent 98%,
-      #000 100%
-    );
-  mask-size:
-    100% 51%,
-    100% 51%;
-  mask-position: top, bottom;
-  mask-repeat: no-repeat;
-}
-
-:root.dark .event-cta {
-  --event-cta-fill: #2dd4bf;
-  --event-cta-ink: #04211f;
-}
-
-.event-cta--closed {
-  --event-cta-fill: #e2e8f0;
-  --event-cta-ink: #475569;
-  border: 1px solid var(--color-border);
-  box-shadow:
-    inset 0 -1px 0 color-mix(in srgb, #000 8%, transparent),
-    0 6px 16px color-mix(in srgb, #475569 10%, transparent);
-  text-shadow: none;
-}
-
-:root.dark .event-cta--closed {
-  --event-cta-fill: #1e293b;
-  --event-cta-ink: #cbd5e1;
-}
-
-.event-cta--closed::after {
-  display: none;
-}
-
-.event-cta:focus-visible {
-  outline: 2px solid var(--event-cta-fill);
-  outline-offset: 2px;
-}
-
-/* Fibrous dot-and-line texture gives the flat color a printed-paper surface. */
-.event-cta::before {
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  pointer-events: none;
-  content: '';
-  background-image:
-    radial-gradient(
-      circle,
-      color-mix(in srgb, #fff 45%, transparent) 0.5px,
-      transparent 0.7px
-    ),
-    repeating-linear-gradient(
-      7deg,
-      transparent 0 4px,
-      color-mix(in srgb, #000 8%, transparent) 4px 5px
-    );
-  background-size:
-    5px 5px,
-    13px 13px;
-  opacity: 0.22;
-  mix-blend-mode: soft-light;
-}
-
-/* The sheen rides above the print like glare crossing coated card stock. */
-.event-cta::after {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  pointer-events: none;
-  content: '';
-  background-image: linear-gradient(
-    100deg,
-    transparent 30%,
-    color-mix(in srgb, #fff 32%, transparent) 50%,
-    transparent 70%
-  );
-  transform: translateX(-130%);
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.event-cta:hover::after,
-.event-cta:focus-visible::after {
-  transform: translateX(130%);
-}
-
-/* Tear line between the label and the arrow end. */
-.event-cta__tear {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--event-cta-ink) 60%, transparent) 0 3px,
-    transparent 3px 8px
-  );
-}
-
-/* The detachable stub is subtly darker, like a separately printed coupon. */
-.event-cta__stub {
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in srgb, #000 8%, transparent),
-    transparent 30%
-  );
-}
-
-.event-cta__barcode {
-  display: block;
-  width: 2.75rem;
-  height: 0.8rem;
-  background-image: repeating-linear-gradient(
-    to right,
-    currentColor 0 1px,
-    transparent 1px 3px,
-    currentColor 3px 5px,
-    transparent 5px 7px
-  );
-  opacity: 0.72;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .event-cta::after {
-    transition: none;
-  }
-}
-
-/* Hide scrollbar but keep scroll functionality */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
 }

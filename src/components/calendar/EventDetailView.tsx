@@ -1,36 +1,31 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { EVENT_SURFACE, captureEventViewed } from '@/lib/analytics'
-import { MapPin, Users, Clock, CalendarDays, FileText } from 'lucide-react'
+import {
+  CalendarDays,
+  Clock,
+  FileText,
+  Link2,
+  MapPin,
+  Users,
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { TechEvent } from '@/lib/events'
-import { isLumaImportedEvent } from '@/lib/events'
+import {
+  formatEventDateLong,
+  formatEventTimeRange,
+  isLumaImportedEvent,
+} from '@/lib/events'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
 import EventTypeBadge from './EventTypeBadge'
+import { EventTimingBadge } from './EventTimingBadge'
+import { EventMapDialog } from './EventMapDialog'
 import { LumaSourceDetail } from './LumaSourceBadge'
 import { EventRichDescription } from './EventRichDescription'
 
-/** Titled section card — the entry detail pages use the same chrome. */
-function EventDetailCard({
-  title,
-  children,
-  className,
-}: {
-  title: string
-  children: React.ReactNode
-  className?: string
-}) {
-  return (
-    <Card as="section" className={className}>
-      <h2 className="mb-4 font-mono text-xs lowercase text-muted">{title}</h2>
-      {children}
-    </Card>
-  )
-}
-
-/** Label-above-value row, matching the entry sidebar's Detalles card. */
+/** Hairline row: mono label on the left, value on the right. */
 function DetailRow({
   label,
   Icon,
@@ -41,14 +36,14 @@ function DetailRow({
   children: React.ReactNode
 }) {
   return (
-    <div className="space-y-1.5">
-      <span className="text-sm text-muted flex items-center gap-1.5">
-        <Icon className="w-3.5 h-3.5 text-muted shrink-0" />
+    <div className="grid grid-cols-[5.75rem_minmax(0,1fr)] items-start gap-3 px-4 py-3.5">
+      <dt className="flex items-center gap-2 pt-px font-mono text-xs lowercase text-muted">
+        <Icon className="size-3.5 shrink-0" aria-hidden />
         {label}
-      </span>
-      <span className="block text-sm font-mono text-primary break-words">
+      </dt>
+      <dd className="min-w-0 text-sm leading-5 text-primary break-words">
         {children}
-      </span>
+      </dd>
     </div>
   )
 }
@@ -59,23 +54,70 @@ export function buildEventSchedule(event: TechEvent): string {
     : event.startTime || event.endTime
 }
 
+/** Location value; opens the map dialog when the event has a Maps link. */
+function LocationValue({
+  event,
+  mapEmbedUrl,
+}: {
+  event: TechEvent
+  mapEmbedUrl: string | null
+}) {
+  const [mapOpen, setMapOpen] = useState(false)
+  const canOpenMap = Boolean(event.mapsUrl)
+
+  return (
+    <>
+      <span className="flex flex-col items-start gap-1.5">
+        {canOpenMap ? (
+          <button
+            type="button"
+            onClick={() => setMapOpen(true)}
+            className="cursor-pointer text-left underline decoration-border decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+          >
+            {event.location}
+          </button>
+        ) : (
+          <span>{event.location}</span>
+        )}
+        <EventTypeBadge isInPerson={event.isInPerson} />
+      </span>
+
+      <EventMapDialog
+        event={event}
+        mapEmbedUrl={mapEmbedUrl}
+        open={mapOpen}
+        onOpenChange={setMapOpen}
+      />
+    </>
+  )
+}
+
 interface EventDetailsCardProps {
   event: TechEvent
+  /** Embed for the location dialog; null falls back to the Maps link only. */
+  mapEmbedUrl?: string | null
+  showDate?: boolean
   showLocation?: boolean
   showOrganizer?: boolean
   className?: string
 }
 
-/** Shared details card for the event detail sidebar. */
+/**
+ * Details card for the event page: fecha, horario, lugar (with the map
+ * dialog), organiza and fuente as hairline rows.
+ */
 export function EventDetailsCard({
   event,
+  mapEmbedUrl = null,
+  showDate = true,
   showLocation = true,
   showOrganizer = true,
   className,
 }: EventDetailsCardProps) {
-  const schedule = buildEventSchedule(event)
+  const schedule = formatEventTimeRange(event.startTime, event.endTime)
   const fromLuma = isLumaImportedEvent(event)
   const hasDetails =
+    (showDate && !!event.date) ||
     (showOrganizer && !!event.organizer) ||
     !!schedule ||
     (showLocation && !!event.location) ||
@@ -84,35 +126,45 @@ export function EventDetailsCard({
   if (!hasDetails) return null
 
   return (
-    <EventDetailCard title="Detalles" className={className}>
-      <div className="space-y-4">
-        {showOrganizer && event.organizer && (
-          <DetailRow label="Organiza" Icon={Users}>
-            {event.organizer}
+    <Card as="section" className={className ?? 'p-0'}>
+      <h2 className="border-b border-border px-4 py-3 font-mono text-xs lowercase text-muted">
+        detalles
+      </h2>
+      <dl className="divide-y divide-border">
+        {showDate && event.date && (
+          <DetailRow label="fecha" Icon={CalendarDays}>
+            <span className="inline-flex flex-wrap items-center gap-2">
+              {formatEventDateLong(event.date)}
+              <EventTimingBadge event={event} />
+            </span>
           </DetailRow>
         )}
         {schedule && (
-          <DetailRow label="Horario" Icon={Clock}>
-            {schedule}
+          <DetailRow label="horario" Icon={Clock}>
+            <span>{schedule}</span>
           </DetailRow>
         )}
         {showLocation && event.location && (
-          <DetailRow label="Ubicación" Icon={MapPin}>
-            {event.location}
-            {event.isInPerson && <EventTypeBadge isInPerson className="ml-2" />}
+          <DetailRow label="lugar" Icon={MapPin}>
+            <LocationValue event={event} mapEmbedUrl={mapEmbedUrl} />
+          </DetailRow>
+        )}
+        {showOrganizer && event.organizer && (
+          <DetailRow label="organiza" Icon={Users}>
+            {event.organizer}
           </DetailRow>
         )}
         {fromLuma && (
-          <DetailRow label="Fuente" Icon={CalendarDays}>
+          <DetailRow label="fuente" Icon={Link2}>
             <LumaSourceDetail event={event} />
           </DetailRow>
         )}
-      </div>
-    </EventDetailCard>
+      </dl>
+    </Card>
   )
 }
 
-/** About card + view analytics for the event detail page. */
+/** Acerca del evento + view analytics for the event detail page. */
 export function EventDetailView({ event }: { event: TechEvent }) {
   const viewedSlug = useRef<string | null>(null)
   useEffect(() => {
@@ -124,12 +176,21 @@ export function EventDetailView({ event }: { event: TechEvent }) {
   const hasDescription = !!(event.descriptionRich || event.description)
 
   return (
-    <EventDetailCard title="Acerca de">
+    <section
+      aria-labelledby="acerca-del-evento"
+      className="rounded-2xl border border-border bg-card p-6 md:p-8"
+    >
+      <h2
+        id="acerca-del-evento"
+        className="mb-5 font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
+      >
+        Acerca del evento
+      </h2>
       {hasDescription ? (
         event.descriptionRich ? (
           <EventRichDescription data={event.descriptionRich} />
         ) : (
-          <p className="text-secondary whitespace-pre-line text-sm leading-relaxed">
+          <p className="whitespace-pre-line text-[15px] leading-relaxed text-secondary">
             {event.description}
           </p>
         )
@@ -138,9 +199,9 @@ export function EventDetailView({ event }: { event: TechEvent }) {
           icon={FileText}
           title="Sin descripción"
           subtitle="Este evento todavía no tiene más detalles publicados."
-          className="py-10"
+          className="rounded-2xl border border-border bg-elevated py-12"
         />
       )}
-    </EventDetailCard>
+    </section>
   )
 }

@@ -4,7 +4,10 @@ type CardProps = React.HTMLAttributes<HTMLElement> & {
   as?: 'div' | 'section' | 'article' | 'aside'
 }
 
-/** Content surface chrome. Callers override padding via className. */
+/**
+ * Content surface: `bg-card`, hairline border, `rounded-2xl`, no shadow.
+ * Callers override padding via className.
+ */
 export function Card({
   as: Component = 'div',
   className,
@@ -12,10 +15,7 @@ export function Card({
 }: CardProps) {
   return (
     <Component
-      className={cn(
-        'bg-card/90 backdrop-blur-sm border border-border rounded-lg p-6',
-        className,
-      )}
+      className={cn('rounded-2xl border border-border bg-card p-6', className)}
       {...props}
     />
   )

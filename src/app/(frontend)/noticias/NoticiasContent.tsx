@@ -6,7 +6,10 @@ import { usePaginatedData } from '@/hooks/usePaginatedData'
 import { Pagination } from '@/components/ui/Pagination'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { NewsCard } from '@/components/news/NewsCard'
-import { newsCategoryIcon } from '@/components/news/NewsCategoryBadge'
+import {
+  newsCategoryIcon,
+  newsCategoryIconClass,
+} from '@/components/news/NewsCategoryBadge'
 import { Stagger, StaggerItem } from '@/components/motion/Reveal'
 import { NEWS_CATEGORIES, isNewsCategory } from '@/lib/news-categories'
 import type { NewsCardData } from '@/lib/news'
@@ -20,27 +23,32 @@ function readCategoryFromUrl() {
 }
 
 function CardSkeleton({ featured = false }: { featured?: boolean }) {
-  return (
-    <div
-      className={cn(
-        'flex animate-pulse overflow-hidden rounded-lg border border-border bg-card',
-        featured ? 'flex-col md:flex-row' : 'flex-col',
-      )}
-    >
-      <div
-        className={cn(
-          'bg-elevated',
-          featured
-            ? 'aspect-[16/9] md:aspect-auto md:w-[46%]'
-            : 'aspect-[16/9]',
-        )}
-      />
-      <div className="flex-1 space-y-3 p-4">
-        <div className="h-4 w-32 rounded bg-elevated" />
-        <div className="h-5 w-4/5 rounded bg-elevated" />
-        <div className="h-3 w-full rounded bg-elevated" />
-        <div className="h-3 w-2/3 rounded bg-elevated" />
+  if (featured) {
+    return (
+      <div className="animate-pulse rounded-2xl border border-border bg-card p-5 md:p-10">
+        <div className="flex items-center gap-3">
+          <div className="size-10 rounded-xl bg-elevated" />
+          <div className="h-4 w-40 rounded-md bg-elevated" />
+        </div>
+        <div className="mt-8 h-9 w-11/12 max-w-3xl rounded-md bg-elevated" />
+        <div className="mt-3 h-9 w-2/3 max-w-2xl rounded-md bg-elevated" />
+        <div className="mt-5 h-4 w-full max-w-2xl rounded-md bg-elevated" />
+        <div className="mt-2 h-4 w-1/2 max-w-xl rounded-md bg-elevated" />
+        <div className="mt-8 h-px bg-border" />
+        <div className="mt-5 h-3 w-40 rounded-md bg-elevated" />
       </div>
+    )
+  }
+  return (
+    <div className="animate-pulse rounded-2xl border border-border bg-card p-5">
+      <div className="flex items-start justify-between">
+        <div className="size-10 rounded-xl bg-elevated" />
+        <div className="h-4 w-20 rounded-md bg-elevated" />
+      </div>
+      <div className="mt-4 h-5 w-11/12 rounded-md bg-elevated" />
+      <div className="mt-2 h-5 w-2/3 rounded-md bg-elevated" />
+      <div className="mt-3 h-3.5 w-full rounded-md bg-elevated" />
+      <div className="mt-6 h-3 w-1/2 rounded-md bg-elevated" />
     </div>
   )
 }
@@ -80,12 +88,19 @@ export default function NoticiasContent({
   }
 
   const chips = [
-    { value: '', label: 'Todas', count: total, Icon: Newspaper },
+    {
+      value: '',
+      label: 'Todas',
+      count: total,
+      Icon: Newspaper,
+      iconClass: 'text-muted',
+    },
     ...NEWS_CATEGORIES.filter((c) => counts[c.value]).map((c) => ({
       value: c.value as string,
       label: c.label as string,
       count: counts[c.value] ?? 0,
       Icon: newsCategoryIcon(c.value),
+      iconClass: newsCategoryIconClass(c.value),
     })),
   ]
 
@@ -100,7 +115,7 @@ export default function NoticiasContent({
         aria-label="Filtrar por categoría"
         className="flex flex-wrap gap-2"
       >
-        {chips.map(({ value, label, count, Icon }) => {
+        {chips.map(({ value, label, count, Icon, iconClass }) => {
           const active = category === value
           return (
             <button
@@ -109,38 +124,48 @@ export default function NoticiasContent({
               aria-pressed={active}
               onClick={() => selectCategory(value)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-xs transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+                'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
                 active
-                  ? 'border-accent bg-accent text-accent-foreground'
-                  : 'border-border bg-card text-secondary hover:border-accent/50 hover:text-primary',
+                  ? 'border-transparent bg-primary text-background'
+                  : 'border-border bg-card text-secondary hover:bg-elevated hover:text-primary',
               )}
             >
-              <Icon className="size-3.5" aria-hidden="true" />
+              <Icon
+                className={cn('size-3.5', !active && iconClass)}
+                aria-hidden="true"
+              />
               {label}
-              <span className="tabular-nums opacity-70">{count}</span>
+              <span
+                className={cn(
+                  'font-mono text-[11px] tabular-nums',
+                  active ? 'opacity-70' : 'text-muted',
+                )}
+              >
+                {count}
+              </span>
             </button>
           )
         })}
       </div>
 
       {loading ? (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <CardSkeleton featured />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }, (_, i) => (
               <CardSkeleton key={i} />
             ))}
           </div>
         </div>
       ) : docs.length === 0 ? (
-        <EmptyState icon={SearchX} title="No hay noticias en esta categoría." />
+        <EmptyState icon={SearchX} title="No hay noticias en esta categoría" />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {lead && <NewsCard article={lead} featured />}
           {rest.length > 0 && (
             <Stagger
               key={`${category}-${data?.page ?? 1}`}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
             >
               {rest.map((article) => (
                 <StaggerItem key={article.id} className="min-w-0">

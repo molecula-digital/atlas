@@ -13,7 +13,6 @@ import { WHATSAPP_SURFACE } from '@/lib/analytics-events'
 import { NewsletterSignup } from '@/components/newsletter/NewsletterSignup'
 import { SiteFrame } from '@/components/layout/SiteFrame'
 import { Eyebrow } from '@/components/design/Eyebrow'
-import { Mosaic } from '@/components/design/Mosaic'
 import { StatusPill } from '@/components/design/StatusPill'
 import { Watermark } from '@/components/design/Watermark'
 
@@ -46,9 +45,7 @@ function Column({
 export function Footer() {
   return (
     <footer className="relative z-10 mt-16">
-      <Mosaic className="h-20 sm:h-28 lg:h-36" />
-
-      <div className="sheet-dark dark relative -mt-6 overflow-hidden rounded-t-[2rem] sm:-mt-8 sm:rounded-t-[2.5rem]">
+      <div className="sheet-dark dark relative overflow-hidden rounded-t-[2rem] sm:rounded-t-[2.5rem]">
         <SiteFrame className="pt-14 pb-8 md:pt-20">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
             <div className="min-w-0">
@@ -65,7 +62,7 @@ export function Footer() {
                   className="h-9 w-auto"
                 />
               </Link>
-              <p className="mt-8 max-w-md font-display text-3xl font-bold leading-[1.05] tracking-tight text-primary md:text-4xl">
+              <p className="mt-8 max-w-md font-footer text-3xl font-bold leading-[1.05] tracking-tight text-primary md:text-4xl">
                 El ecosistema tech de Sinaloa, hecho por su comunidad.
               </p>
               <StatusPill className="mt-6">

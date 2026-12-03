@@ -12,6 +12,7 @@ function GoogleLogo({ className }: { className?: string }) {
   return (
     <svg
       className={className}
+      aria-hidden="true"
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"
     >
@@ -49,10 +50,11 @@ export function SignInButton({
   if (compact) {
     return (
       <button
+        type="button"
         onClick={handleSignIn}
         className={buttonVariants({ variant: 'ghost', size: 'sm' })}
       >
-        <GoogleLogo className="w-3.5 h-3.5" />
+        <GoogleLogo className="size-3.5" />
         Iniciar sesión
       </button>
     )
@@ -60,10 +62,15 @@ export function SignInButton({
 
   return (
     <button
+      type="button"
       onClick={handleSignIn}
-      className={buttonVariants({ size: 'md', className: 'w-full' })}
+      className={buttonVariants({
+        variant: 'primary',
+        size: 'lg',
+        className: 'w-full',
+      })}
     >
-      <GoogleLogo className="w-5 h-5" />
+      <GoogleLogo className="size-[18px]" />
       Continuar con Google
     </button>
   )

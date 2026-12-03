@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/Badge'
 import { cn } from '@/lib/utils'
 
+/** Presencial / Virtual chip for event rows, cards and detail pages. */
 export default function EventTypeBadge({
   isInPerson,
   className,
@@ -11,8 +12,7 @@ export default function EventTypeBadge({
   return (
     <Badge
       tone={isInPerson ? 'success' : 'info'}
-      shape="square"
-      className={cn('font-semibold lowercase', className)}
+      className={cn('lowercase', className)}
     >
       {isInPerson ? 'Presencial' : 'Virtual'}
     </Badge>

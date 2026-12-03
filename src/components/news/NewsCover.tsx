@@ -1,13 +1,12 @@
 import Image from 'next/image'
 import { cn } from '@/lib/utils'
 import { newsCategoryLabel } from '@/lib/news-categories'
-import { NEWS_CATEGORY_ICONS } from './NewsCategoryBadge'
-import { Newspaper, type LucideIcon } from 'lucide-react'
-import styles from '@/components/entries/logo-tile.module.css'
+import { NewsCategoryIconTile } from './NewsCategoryBadge'
 
 /**
- * Article cover. Without an uploaded image it shows the category's icon on the
- * same dotted banner the directory uses behind logos, so lists stay even.
+ * Article cover. Without an uploaded image it shows the category's icon tile
+ * on a calm elevated panel, so a lead story still has a visual anchor.
+ * Callers set the shape (aspect ratio, radius) through `className`.
  */
 export function NewsCover({
   coverUrl,
@@ -41,23 +40,21 @@ export function NewsCover({
     )
   }
 
-  const icons: Record<string, LucideIcon> = NEWS_CATEGORY_ICONS
-  const Icon = icons[category ?? ''] ?? Newspaper
   const label = newsCategoryLabel(category)
   return (
     <div
       aria-hidden="true"
       className={cn(
-        styles.banner,
-        'flex flex-col items-center justify-center gap-3 overflow-hidden',
+        'flex flex-col items-center justify-center gap-3 overflow-hidden bg-elevated',
         className,
       )}
     >
-      <span className="flex size-14 items-center justify-center rounded-lg border border-border bg-card text-accent shadow-sm">
-        <Icon className="size-6" strokeWidth={1.75} />
-      </span>
+      <NewsCategoryIconTile
+        category={category}
+        className="size-14 rounded-2xl bg-card"
+      />
       {showLabel && label && (
-        <span className="font-mono text-2xs lowercase text-muted">{label}</span>
+        <span className="font-mono text-xs lowercase text-muted">{label}</span>
       )}
     </div>
   )

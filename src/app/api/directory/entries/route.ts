@@ -24,6 +24,33 @@ const SORT_MAP: Record<string, string> = {
 
 const VALID_SECTORS = new Set(SECTOR_OPTIONS.map((o) => o.value))
 
+/** Longest `q` honored; longer input is cut, not rejected. */
+const MAX_QUERY_LENGTH = 80
+
+/** Trimmed, whitespace-collapsed and capped `q`, or '' when absent. */
+function parseQuery(raw: string | null): string {
+  if (!raw) return ''
+  return raw.replace(/\s+/g, ' ').trim().slice(0, MAX_QUERY_LENGTH)
+}
+
+/** Escape LIKE wildcards so `q` matches literally. */
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
+}
+
+/**
+ * Case-insensitive "name or tagline contains every word of q" for merged user
+ * profiles — the same rule Payload's `like` applies to entries.
+ */
+function matchesQuery(doc: DirectoryDoc, q: string): boolean {
+  const words = q.toLocaleLowerCase('es').split(' ')
+  return [doc.name, doc.tagline].some((field) => {
+    if (typeof field !== 'string') return false
+    const haystack = field.toLocaleLowerCase('es')
+    return words.every((word) => haystack.includes(word))
+  })
+}
+
 function parseSectors(raw: string | null): string[] {
   if (!raw) return []
   return raw
@@ -35,6 +62,7 @@ function parseSectors(raw: string | null): string[] {
 type DirectoryDoc = Record<string, unknown> & {
   id: string | number
   name?: string
+  tagline?: string | null
   featured?: boolean | null
   entryType?: string | null
   publishDate?: string | null
@@ -124,6 +152,7 @@ export async function GET(request: NextRequest) {
     const entryType = searchParams.get('entryType')
     const city = searchParams.get('city')
     const sectors = parseSectors(searchParams.get('sector'))
+    const q = parseQuery(searchParams.get('q'))
 
     const where: Where = {
       _status: { equals: 'published' },
@@ -132,6 +161,15 @@ export async function GET(request: NextRequest) {
     if (city) where.city = { equals: city }
     if (sectors.length === 1) where.sector = { equals: sectors[0] }
     else if (sectors.length > 1) where.sector = { in: sectors }
+    // Text search: name or tagline contains every word of `q` (Payload `like`
+    // is a per-word, case-insensitive contains on Postgres). Payload does not
+    // escape LIKE wildcards, so a bare `%` or `_` would match everything.
+    if (q) {
+      const term = escapeLike(q)
+      where.and = [
+        { or: [{ name: { like: term } }, { tagline: { like: term } }] },
+      ]
+    }
 
     const payload = await getPayloadClient()
 
@@ -149,6 +187,17 @@ export async function GET(request: NextRequest) {
             sql`, `,
           )})`,
         )
+      }
+
+      if (q) {
+        // Same rule as the Payload path: every word, in name or in tagline.
+        const patterns = q.split(' ').map((word) => `%${escapeLike(word)}%`)
+        const allIn = (column: 'name' | 'tagline') =>
+          sql.join(
+            patterns.map((p) => sql`${sql.identifier(column)} ILIKE ${p}`),
+            sql` AND `,
+          )
+        conditions.push(sql`((${allIn('name')}) OR (${allIn('tagline')}))`)
       }
 
       const whereClause = sql.join(conditions, sql` AND `)
@@ -219,17 +268,19 @@ export async function GET(request: NextRequest) {
       if (shouldMergeProfiles) {
         try {
           const publicProfiles = await listPublicProfiles(profileSort)
-          profileDocs = publicProfiles.map((p) => {
-            const item = publicProfileToDirectoryItem(p)
-            return {
-              ...item,
-              id: item.id,
-              name: item.name,
-              featured: false,
-              entryType: item.entryType,
-              publishDate: item.publishDate,
-            }
-          })
+          profileDocs = publicProfiles
+            .map((p) => {
+              const item = publicProfileToDirectoryItem(p)
+              return {
+                ...item,
+                id: item.id,
+                name: item.name,
+                featured: false,
+                entryType: item.entryType,
+                publishDate: item.publishDate,
+              }
+            })
+            .filter((doc) => !q || matchesQuery(doc, q))
         } catch (err) {
           console.error(
             'Public user profiles unavailable; serving Payload entries only:',

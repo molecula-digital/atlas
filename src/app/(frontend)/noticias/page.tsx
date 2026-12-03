@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { PageHero } from '@/components/ui/PageHero'
+import { Newspaper } from 'lucide-react'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { getPayloadClient } from '@/lib/payload'
 import { SITE_URL } from '@/config'
 import NoticiasContent from './NoticiasContent'
@@ -40,17 +41,11 @@ export default async function NoticiasPage() {
 
   return (
     <section>
-      <PageHero
-        eyebrow="noticias"
-        title={
-          <>
-            Noticias del
-            <br />
-            ecosistema tech
-          </>
-        }
-        description="Lanzamientos, convocatorias y movimientos del ecosistema tecnológico de Sinaloa, en un solo lugar."
+      <PageHeader
         breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Noticias' }]}
+        icon={Newspaper}
+        title="Noticias del ecosistema tech"
+        description="Lanzamientos, convocatorias y movimientos del ecosistema tecnológico de Sinaloa, en un solo lugar."
       />
       <NoticiasContent counts={counts} total={total} />
     </section>

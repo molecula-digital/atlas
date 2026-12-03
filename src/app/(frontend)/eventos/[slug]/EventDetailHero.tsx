@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { MapPin, Users, type LucideIcon } from 'lucide-react'
 import type { TechEvent } from '@/lib/events'
 import { EVENT_SURFACE } from '@/lib/analytics-events'
 import { Lightbox } from '@/components/ui/Lightbox'
@@ -9,33 +8,10 @@ import { EventCoverImage } from '@/components/calendar/EventCoverImage'
 import { RegisterEventButton } from '@/components/calendar/RegisterEventButton'
 import { EventDateDisplay } from '@/components/calendar/EventDateDisplay'
 import { EventTimingBadge } from '@/components/calendar/EventTimingBadge'
-import { EventMapDialog } from '@/components/calendar/EventMapDialog'
+import { LumaSourceBadge } from '@/components/calendar/LumaSourceBadge'
 import EventTypeBadge from '@/components/calendar/EventTypeBadge'
 
-/** Label + value row with a squircle icon — Organiza / Ubicación. */
-function EventMetaRow({
-  icon: Icon,
-  label,
-  children,
-}: {
-  icon: LucideIcon
-  label: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-elevated text-muted">
-        <Icon size={16} />
-      </span>
-      <div className="min-w-0">
-        <p className="text-2xs font-mono lowercase text-muted">{label}</p>
-        <div className="text-sm font-medium text-primary">{children}</div>
-      </div>
-    </div>
-  )
-}
-
-/** Square cover + lightbox for the event detail left column. */
+/** Square cover + lightbox for the event page aside. */
 export function EventDetailCover({ event }: { event: TechEvent }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   if (!event.image) return null
@@ -57,7 +33,7 @@ export function EventDetailCover({ event }: { event: TechEvent }) {
   )
 }
 
-/** Register CTA under the cover in the left column. */
+/** Register ticket under the cover. */
 export function EventDetailOrganizer({ event }: { event: TechEvent }) {
   if (!event.registerUrl) return null
 
@@ -66,81 +42,28 @@ export function EventDetailOrganizer({ event }: { event: TechEvent }) {
   )
 }
 
-/** Same chrome as Organiza; opens the map dialog when Maps data exists. */
-function EventLocationMeta({
-  event,
-  mapEmbedUrl,
-}: {
-  event: TechEvent
-  mapEmbedUrl: string | null
-}) {
-  const [mapOpen, setMapOpen] = useState(false)
-  if (!event.location) return null
-
-  const canOpenMap = Boolean(event.mapsUrl)
+/** Big date block, the title, and the event's badges. */
+export function EventDetailIntro({ event }: { event: TechEvent }) {
+  const meta = [event.organizer, event.location].filter(Boolean)
 
   return (
-    <>
-      <EventMetaRow icon={MapPin} label="Ubicación">
-        {canOpenMap ? (
-          <button
-            type="button"
-            onClick={() => setMapOpen(true)}
-            className="cursor-pointer text-left transition-colors hover:text-accent"
-          >
-            {event.location}
-            <EventTypeBadge
-              isInPerson={event.isInPerson}
-              className="ml-2 align-middle"
-            />
-          </button>
-        ) : (
-          <>
-            {event.location}
-            <EventTypeBadge
-              isInPerson={event.isInPerson}
-              className="ml-2 align-middle"
-            />
-          </>
-        )}
-      </EventMetaRow>
-
-      <EventMapDialog
+    <header className="rounded-2xl border border-border bg-card p-6 md:p-8">
+      <EventDateDisplay
         event={event}
-        mapEmbedUrl={mapEmbedUrl}
-        open={mapOpen}
-        onOpenChange={setMapOpen}
+        badge={<EventTimingBadge event={event} />}
       />
-    </>
-  )
-}
 
-/** Title, date, ubicación, and organizer for the right column. */
-export function EventDetailIntro({
-  event,
-  mapEmbedUrl,
-}: {
-  event: TechEvent
-  mapEmbedUrl: string | null
-}) {
-  return (
-    <header className="flex flex-col gap-5">
-      <h1 className="max-w-xl text-3xl font-bold leading-tight text-primary md:max-w-2xl md:text-4xl">
+      <h1 className="mt-8 max-w-3xl font-sans text-4xl font-semibold leading-[1.05] tracking-[-0.035em] break-words text-balance text-primary md:text-5xl">
         {event.title}
       </h1>
 
-      <div className="flex flex-col gap-3">
-        <EventDateDisplay
-          event={event}
-          badge={<EventTimingBadge event={event} />}
-        />
-
-        <EventLocationMeta event={event} mapEmbedUrl={mapEmbedUrl} />
-
-        {event.organizer && (
-          <EventMetaRow icon={Users} label="Organiza">
-            {event.organizer}
-          </EventMetaRow>
+      <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <EventTypeBadge isInPerson={event.isInPerson} />
+        <LumaSourceBadge event={event} />
+        {meta.length > 0 && (
+          <p className="min-w-0 font-mono text-xs lowercase text-muted">
+            {meta.join(' / ')}
+          </p>
         )}
       </div>
     </header>

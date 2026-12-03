@@ -142,42 +142,40 @@ export default async function EventDetailPage({
           { label: 'Eventos', href: '/eventos' },
           { label: event.title },
         ]}
+        className="mb-8"
       />
 
       {/*
-        Mobile order: cover → organizer/register → intro → about → actions/details.
-        Desktop: left = cover + organizer + register + actions + details;
-                 right = intro (title/date/ubicación) + about.
+        Mobile order: intro → cover + register → details → about → actions.
+        Desktop: main = intro (date block + title) + about;
+                 aside = cover + register + details + actions.
         `contents` flattens wrappers so flex `order-*` can reshuffle on small screens.
       */}
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
-        <aside className="contents lg:sticky lg:top-14 lg:block lg:space-y-4">
-          <Reveal className="order-1 space-y-4">
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] lg:items-start lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+        <div className="contents lg:block lg:space-y-14">
+          <Reveal className="order-1">
+            <EventDetailIntro event={event} />
+          </Reveal>
+
+          <Reveal delay={0.06} className="order-4">
+            <EventDetailPageClient event={event} />
+          </Reveal>
+        </div>
+
+        <aside className="contents lg:sticky lg:top-20 lg:block lg:space-y-4">
+          <Reveal delay={0.04} className="order-2 space-y-4">
             <EventDetailCover event={event} />
             <EventDetailOrganizer event={event} />
           </Reveal>
 
-          <Reveal delay={0.1} className="order-5 space-y-4">
-            <EventDetailsCard
-              event={event}
-              showLocation={false}
-              showOrganizer={false}
-              className="p-4"
-            />
+          <Reveal delay={0.08} className="order-3">
+            <EventDetailsCard event={event} mapEmbedUrl={mapEmbedUrl} />
+          </Reveal>
 
+          <Reveal delay={0.1} className="order-5">
             <EventSidebarActions event={event} showMapsLink={!mapEmbedUrl} />
           </Reveal>
         </aside>
-
-        <div className="contents lg:block lg:space-y-6">
-          <Reveal delay={0.04} className="order-2">
-            <EventDetailIntro event={event} mapEmbedUrl={mapEmbedUrl} />
-          </Reveal>
-
-          <Reveal delay={0.06} className="order-3">
-            <EventDetailPageClient event={event} />
-          </Reveal>
-        </div>
       </div>
 
       <Reveal>

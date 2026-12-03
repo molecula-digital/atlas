@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { PageHero } from '@/components/ui/PageHero'
+import { Briefcase } from 'lucide-react'
+import { PageHeader } from '@/components/ui/PageHeader'
 import EmpleosContent from './EmpleosContent'
 import { SITE_URL } from '@/config'
 
@@ -22,17 +23,11 @@ export const metadata: Metadata = {
 export default function EmpleosPage() {
   return (
     <section>
-      <PageHero
-        eyebrow="empleos"
-        title={
-          <>
-            Bolsa
-            <br />
-            de trabajo
-          </>
-        }
-        description="Vacantes, prácticas y proyectos freelance en el ecosistema tech de Sinaloa. Encuentra tu siguiente oportunidad."
+      <PageHeader
         breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Empleos' }]}
+        icon={Briefcase}
+        title="Bolsa de trabajo"
+        description="Vacantes, prácticas y proyectos freelance en el ecosistema tech de Sinaloa. Encuentra tu siguiente oportunidad."
       />
       <EmpleosContent />
     </section>
