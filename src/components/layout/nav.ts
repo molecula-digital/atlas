@@ -9,7 +9,6 @@ import {
 } from 'lucide-react'
 import { ENTRY_TYPE_CONFIG, ENTRY_TYPES, type AtlasEntryType } from '@/config'
 import { ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
-import { ENTRY_TYPE_ICON_CLASS } from '@/lib/entry-type-style'
 
 export interface NavItem {
   href: string
@@ -29,7 +28,6 @@ export const EXPLORE_NAV: NavItem[] = [
 
 export interface CategoryNavItem extends NavItem {
   type: AtlasEntryType
-  iconClassName: string
 }
 
 /** Sidebar "Categorías" group: one row per entry type. */
@@ -40,7 +38,6 @@ export const CATEGORY_NAV: CategoryNavItem[] = ENTRY_TYPES.map((type) => {
     href: `/${config.slug}`,
     label: config.labelPlural,
     icon: ENTRY_TYPE_ICON_MAP[config.icon] ?? FolderOpen,
-    iconClassName: ENTRY_TYPE_ICON_CLASS[type],
   }
 })
 

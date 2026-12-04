@@ -34,7 +34,7 @@ export default async function MapPage() {
   const total = counts.total.toLocaleString('es-MX')
 
   return (
-    <section className="mx-auto max-w-4xl">
+    <section>
       <PageHeader
         breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Mapa' }]}
         icon={MapIcon}

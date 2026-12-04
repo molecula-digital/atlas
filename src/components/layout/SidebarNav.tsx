@@ -27,8 +27,6 @@ function NavRow({
   active,
   exact,
   count,
-  iconClassName,
-  accentActive = false,
   onNavigate,
 }: {
   item: NavItem
@@ -36,9 +34,6 @@ function NavRow({
   /** The row is the current page itself, not just a parent section. */
   exact: boolean
   count?: number | null
-  iconClassName?: string
-  /** Paint the active row green (sections, not categories). */
-  accentActive?: boolean
   onNavigate?: () => void
 }) {
   const Icon = item.icon
@@ -51,20 +46,14 @@ function NavRow({
         className={cn(
           ROW,
           active
-            ? accentActive
-              ? 'bg-accent/12 font-medium text-accent'
-              : 'bg-elevated font-medium text-primary'
+            ? 'bg-elevated font-medium text-primary'
             : 'text-secondary hover:bg-elevated/60 hover:text-primary',
         )}
       >
         <Icon
           className={cn(
             'size-4 shrink-0',
-            active
-              ? accentActive
-                ? 'text-accent'
-                : 'text-primary'
-              : (iconClassName ?? 'text-muted'),
+            active ? 'text-accent' : 'text-muted',
           )}
           aria-hidden="true"
         />
@@ -152,7 +141,6 @@ export function SidebarNav({
               item={item}
               active={isNavActive(item.href, pathname)}
               exact={isNavExact(item.href, pathname)}
-              accentActive
               onNavigate={onNavigate}
             />
           ))}
@@ -167,7 +155,6 @@ export function SidebarNav({
                 item={item}
                 active={isNavActive(item.href, pathname)}
                 exact={isNavExact(item.href, pathname)}
-                iconClassName={item.iconClassName}
                 count={typeCounts ? (typeCounts[item.type] ?? 0) : null}
                 onNavigate={onNavigate}
               />

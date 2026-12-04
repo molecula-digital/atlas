@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { Briefcase, Building } from 'lucide-react'
+import { socialProfileUrl, toExternalHref } from '@/lib/external-url'
 import type { PublicProfile } from '@/lib/public-profile'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { ArrowChip } from '@/components/ui/ArrowChip'
@@ -16,25 +17,6 @@ import {
   type DetailRow,
 } from '@/app/(frontend)/[category]/[slug]/_components/DetailParts'
 
-function normalizeHref(
-  value: string,
-  kind: 'url' | 'linkedin' | 'x' | 'github',
-): string {
-  if (/^https?:\/\//i.test(value)) return value
-  switch (kind) {
-    case 'linkedin':
-      return value.includes('linkedin.com')
-        ? `https://${value}`
-        : `https://linkedin.com/in/${value.replace(/^\/+/, '')}`
-    case 'x':
-      return `https://x.com/${value.replace(/^@/, '')}`
-    case 'github':
-      return `https://github.com/${value.replace(/^@/, '')}`
-    default:
-      return `https://${value}`
-  }
-}
-
 /**
  * Detail view for a public user profile. Lives under `/personas/[slug]`, sharing
  * that URL space with Payload `person` entries — the entry wins on a slug tie.
@@ -44,31 +26,17 @@ function normalizeHref(
 export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
   const photo = profile.photo?.trim() || null
   const subtitle = [profile.title, profile.company].filter(Boolean).join(' · ')
-  const websiteHref = profile.website
-    ? normalizeHref(profile.website, 'url')
-    : null
-  const links: DetailLink[] = [
-    websiteHref
-      ? { url: websiteHref, label: 'Sitio web', icon: 'globe' }
-      : null,
-    profile.linkedin
-      ? {
-          url: normalizeHref(profile.linkedin, 'linkedin'),
-          label: 'LinkedIn',
-          icon: 'linkedin',
-        }
-      : null,
-    profile.x
-      ? { url: normalizeHref(profile.x, 'x'), label: 'X', icon: 'x' }
-      : null,
-    profile.github
-      ? {
-          url: normalizeHref(profile.github, 'github'),
-          label: 'GitHub',
-          icon: 'github',
-        }
-      : null,
-  ].filter((link): link is DetailLink => link !== null)
+  const websiteHref = toExternalHref(profile.website)
+  const links = (
+    [
+      [websiteHref, 'Sitio web', 'globe'],
+      [socialProfileUrl('linkedin', profile.linkedin), 'LinkedIn', 'linkedin'],
+      [socialProfileUrl('x', profile.x), 'X', 'x'],
+      [socialProfileUrl('github', profile.github), 'GitHub', 'github'],
+    ] as const
+  ).flatMap(([url, label, icon]): DetailLink[] =>
+    url ? [{ url, label, icon }] : [],
+  )
   const socialLinks = links.filter((l) => l.label !== 'Sitio web')
 
   const detailRows: DetailRow[] = []
@@ -130,7 +98,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
                   href={websiteHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={buttonVariants({ variant: 'primary', size: 'lg' })}
+                  className={buttonVariants({ variant: 'accent', size: 'lg' })}
                 >
                   Visitar sitio
                   <ArrowChip external />

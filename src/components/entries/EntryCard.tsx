@@ -50,7 +50,7 @@ export function EntryCard({
       href={href}
       className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <div className="relative h-36 overflow-hidden bg-elevated">
+      <div className="relative h-24 overflow-hidden bg-elevated">
         {coverUrl ? (
           <Image
             src={coverUrl}

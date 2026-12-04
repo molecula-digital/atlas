@@ -101,7 +101,7 @@ export function NewsCard({
           category={article.category}
           priority
           sizes="(max-width: 768px) 100vw, 600px"
-          className="aspect-[16/9] rounded-xl md:aspect-auto md:min-h-80"
+          className="h-28 rounded-xl md:h-52"
         />
         <div className="flex min-w-0 flex-col gap-4 p-3 md:p-8 lg:p-10">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -138,7 +138,7 @@ export function NewsCard({
           title={article.title}
           category={article.category}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
-          className="aspect-[16/9] rounded-xl"
+          className="h-28 rounded-xl"
         />
       )}
       <div className="flex min-w-0 flex-1 flex-col p-2 pt-3">

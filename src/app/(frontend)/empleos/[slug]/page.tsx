@@ -20,6 +20,7 @@ import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { JobApplyLink } from '@/components/entries/JobApplyLink'
 import { MapPin, Clock, Briefcase, AlertTriangle, Wallet } from 'lucide-react'
 import { LogoTile } from '@/components/entries/LogoTile'
+import { contactHref } from '@/lib/external-url'
 import { jobCompany } from '../job-style'
 import { LivePreviewRefresh } from '@/components/payload/LivePreviewRefresh'
 import { safeStaticParams } from '@/lib/static-params'
@@ -114,6 +115,7 @@ export default async function JobDetailPage({
   const typeLabel = JOB_TYPE_LABELS[job.type as string] || job.type
   const modalityLabel = MODALITY_LABELS[job.modality as string] || job.modality
   const cityName = job.city ? getCityName(job.city as string) : null
+  const applyHref = contactHref(job.contactUrl as string)
 
   // Extract plain text from Lexical rich text for structured data
   function extractPlainText(richText: unknown): string {
@@ -244,10 +246,10 @@ export default async function JobDetailPage({
             )}
           </ul>
 
-          {!expired && (
+          {!expired && applyHref && (
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <JobApplyLink
-                href={job.contactUrl as string}
+                href={applyHref}
                 slug={job.slug as string}
                 title={job.title as string}
                 company={entryName}
@@ -325,7 +327,7 @@ export default async function JobDetailPage({
             </dl>
           </section>
 
-          {!expired && (
+          {!expired && applyHref && (
             <div className="rounded-2xl border border-border bg-card p-5">
               <p className="text-base font-semibold tracking-[-0.01em] text-primary">
                 ¿Te interesa esta oportunidad?
@@ -335,7 +337,7 @@ export default async function JobDetailPage({
                 {entryName ?? 'quien publicó la vacante'}.
               </p>
               <JobApplyLink
-                href={job.contactUrl as string}
+                href={applyHref}
                 slug={job.slug as string}
                 title={job.title as string}
                 company={entryName}

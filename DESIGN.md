@@ -25,7 +25,7 @@ References, and what to take from each:
 
 ## Colors
 
-One accent: Atlas green. Everything else is a warm neutral. Entry types, news categories and job labels stay neutral. Green is for actions, the active nav row, title icons and status.
+One accent: Atlas green. Everything else is a warm neutral. Entry types, news categories and job labels stay neutral. Green is for actions, the active nav icon, title icons and status. The selected sidebar row uses the elevated surface; only its icon turns green. Explore and category rows share that treatment.
 
 Small text must clear 4.5:1 on `background` and `card` in both themes. Tokens live in `src/styles/globals.css` and map to Tailwind utilities (`bg-background`, `bg-card`, `text-primary`, `text-accent`).
 

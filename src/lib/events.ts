@@ -1,5 +1,6 @@
 import type { Event, Media } from '@/payload-types'
 import { EVENT_TIMEZONE } from '@/config'
+import { toExternalHref } from '@/lib/external-url'
 import { toPublicMediaUrl } from '@/lib/media-url'
 
 export interface TechEvent {
@@ -137,14 +138,14 @@ export function eventDocToTechEvent(doc: Event): TechEvent {
     endTime: payloadTimeAsStored(doc.endTime),
     description,
     descriptionRich: description ? (doc.description ?? undefined) : undefined,
-    url: doc.url || '',
+    url: toExternalHref(doc.url) || '',
     location: doc.location || '',
-    mapsUrl: doc.mapsUrl || '',
+    mapsUrl: toExternalHref(doc.mapsUrl) || '',
     modality: doc.modality || 'in-person',
     isInPerson: doc.modality === 'in-person',
-    meetLink: doc.meetLink || '',
+    meetLink: toExternalHref(doc.meetLink) || '',
     image: getImageUrl(doc),
-    registerUrl: doc.registerUrl || '',
+    registerUrl: toExternalHref(doc.registerUrl) || '',
     externalSource: doc.externalSource ?? null,
     externalCalendarId: doc.externalCalendarId ?? null,
     externalCalendarName: doc.externalCalendarName ?? null,

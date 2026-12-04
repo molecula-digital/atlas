@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import Markdown from 'react-markdown'
+import { toExternalHref } from '@/lib/external-url'
 import { cn } from '@/lib/utils'
 
 type MarkdownContentProps = {
@@ -48,11 +49,23 @@ export function MarkdownContent({ children, className }: MarkdownContentProps) {
           h3: shifted('h4'),
           h4: shifted('h5'),
           h5: shifted('h6'),
-          a: ({ href, children: linkChildren }) => (
-            <a href={href} target="_blank" rel="noopener noreferrer">
-              {linkChildren}
-            </a>
-          ),
+          a: ({ href, children: linkChildren }) => {
+            const external = toExternalHref(href)
+            const safe =
+              external ?? (href && /^(\/|#)/.test(href) ? href : undefined)
+            if (!safe) return <span>{linkChildren}</span>
+            const leavesSite = /^https?:/i.test(safe)
+            return (
+              <a
+                href={safe}
+                {...(leavesSite
+                  ? { target: '_blank', rel: 'noopener noreferrer' }
+                  : {})}
+              >
+                {linkChildren}
+              </a>
+            )
+          },
         }}
       >
         {children}

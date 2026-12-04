@@ -1,6 +1,7 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 import { SITE_URL } from '@/config'
+import { toExternalHref } from '@/lib/external-url'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -10,16 +11,14 @@ export function buildTrackedUrl(
   url: string,
   slug: string,
   medium = 'directorio',
-): string {
-  try {
-    const u = new URL(url)
-    u.searchParams.set('utm_source', new URL(SITE_URL).hostname)
-    u.searchParams.set('utm_medium', medium)
-    u.searchParams.set('utm_content', slug)
-    return u.toString()
-  } catch {
-    return url
-  }
+): string | undefined {
+  const absolute = toExternalHref(url)
+  if (!absolute?.startsWith('http')) return undefined
+  const u = new URL(absolute)
+  u.searchParams.set('utm_source', new URL(SITE_URL).hostname)
+  u.searchParams.set('utm_medium', medium)
+  u.searchParams.set('utm_content', slug)
+  return u.toString()
 }
 
 /** Flatten Payload array fields: [{tag: "x"}, {tag: "y"}] → ["x", "y"] */

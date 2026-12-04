@@ -1,4 +1,5 @@
 import type { News } from '@/payload-types'
+import { toExternalHref } from '@/lib/external-url'
 import { extractImageUrl } from '@/lib/format'
 
 export interface NewsSource {
@@ -50,7 +51,7 @@ export function getNewsSource(article: Pick<News, 'source' | 'body'>): {
   source: NewsSource | null
   body: NewsBody
 } {
-  const url = article.source?.url?.trim()
+  const url = toExternalHref(article.source?.url)
   if (url) {
     return {
       source: { name: article.source?.name?.trim() || hostname(url), url },
@@ -66,7 +67,7 @@ export function getNewsSource(article: Pick<News, 'source' | 'body'>): {
   const node = i >= 0 ? children[i] : null
   if (node && /^\s*fuente\s*:/i.test(textOf(node))) {
     const link = firstLink(node)
-    const linkUrl = link?.fields?.url ?? link?.url
+    const linkUrl = toExternalHref(link?.fields?.url ?? link?.url)
     if (!link || !linkUrl) return { source: null, body: article.body }
     const name = textOf(link).trim() || hostname(linkUrl)
     const remaining = children.filter((_, index) => index !== i)

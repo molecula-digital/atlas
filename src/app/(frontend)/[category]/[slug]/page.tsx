@@ -10,7 +10,8 @@ import {
 import { getPublicProfileBySlug } from '@/lib/public-profile'
 import { stripMarkdown } from '@/lib/profile-fields'
 import { PublicProfileDetail } from '@/components/entries/PublicProfileDetail'
-import { buildTrackedUrl, flattenArray, safeJsonLd } from '@/lib/utils'
+import { socialProfileUrl, toExternalHref } from '@/lib/external-url'
+import { buildTrackedUrl, cn, flattenArray, safeJsonLd } from '@/lib/utils'
 import {
   ENTRY_TYPE_CONFIG,
   ENTRY_TYPE_LABELS,
@@ -241,83 +242,72 @@ export default async function EntryDetailPage({
   }[]
 
   /* ---------- Links for sidebar ---------- */
-  const track = (url: string | undefined) =>
-    url ? buildTrackedUrl(url, entry.slug as string) : undefined
+  const entrySlug = entry.slug as string
+  const track = (url: string | null | undefined) =>
+    url ? buildTrackedUrl(url, entrySlug) : undefined
+  const websiteHref = toExternalHref(entry.website as string | null)
+  const sameAs = [
+    socialProfileUrl('x', entry.x as string | null),
+    socialProfileUrl('linkedin', entry.linkedin as string | null),
+    socialProfileUrl('github', entry.github as string | null),
+    socialProfileUrl('instagram', entry.instagram as string | null),
+    socialProfileUrl('youtube', entry.youtube as string | null),
+  ].filter((url): url is string => Boolean(url))
 
   const links: DetailLink[] = [
-    {
-      label: 'Sitio web',
-      url: track(entry.website as string | undefined),
-      icon: 'globe',
-    },
+    { label: 'Sitio web', url: track(websiteHref), icon: 'globe' },
     {
       label: 'X',
-      url: track(entry.x ? `https://x.com/${entry.x}` : undefined),
+      url: track(socialProfileUrl('x', entry.x as string | null)),
       icon: 'x',
     },
     {
       label: 'LinkedIn',
-      url: track(
-        entry.linkedin
-          ? String(entry.linkedin).startsWith('http')
-            ? String(entry.linkedin)
-            : `https://linkedin.com/in/${entry.linkedin}`
-          : undefined,
-      ),
+      url: track(socialProfileUrl('linkedin', entry.linkedin as string | null)),
       icon: 'linkedin',
     },
     {
       label: 'GitHub',
-      url: track(
-        entry.github ? `https://github.com/${entry.github}` : undefined,
-      ),
+      url: track(socialProfileUrl('github', entry.github as string | null)),
       icon: 'github',
     },
     {
       label: 'Instagram',
       url: track(
-        entry.instagram
-          ? `https://instagram.com/${entry.instagram}`
-          : undefined,
+        socialProfileUrl('instagram', entry.instagram as string | null),
       ),
       icon: 'instagram',
     },
     {
       label: 'YouTube',
-      url: track(
-        entry.youtube
-          ? String(entry.youtube).startsWith('http')
-            ? String(entry.youtube)
-            : `https://youtube.com/@${entry.youtube}`
-          : undefined,
-      ),
+      url: track(socialProfileUrl('youtube', entry.youtube as string | null)),
       icon: 'youtube',
     },
     {
       label: 'Discord',
-      url: track(entry.discord as string | undefined),
+      url: track(entry.discord as string | null),
       icon: 'discord',
     },
     {
       label: 'Telegram',
-      url: track(entry.telegram as string | undefined),
+      url: track(entry.telegram as string | null),
       icon: 'telegram',
     },
     {
       label: 'Portafolio',
-      url: track(entry.portfolio as string | undefined),
+      url: track(entry.portfolio as string | null),
       icon: 'globe',
     },
     {
       label: 'Email',
-      url: entry.email ? `mailto:${entry.email}` : undefined,
+      url: entry.email
+        ? String(entry.email).startsWith('mailto:')
+          ? String(entry.email)
+          : `mailto:${entry.email}`
+        : undefined,
       icon: 'mail',
     },
-  ].filter((l) => l.url !== undefined) as {
-    label: string
-    url: string
-    icon: string
-  }[]
+  ].filter((link): link is DetailLink => Boolean(link.url))
 
   const pageUrl = `${SITE_URL}/${config.slug}/${entry.slug}`
   const entryName = entry.name as string
@@ -325,8 +315,9 @@ export default async function EntryDetailPage({
     entry.city === 'global'
       ? 'Global'
       : `${getCityName(entry.city as string)}${entry.state ? `, ${entry.state as string}` : ''}`
-  const websiteUrl = track(entry.website as string | undefined)
-  // The website gets the primary pill; email stays in the links card.
+  const websiteUrl = track(websiteHref)
+  const hiringUrl = track(entry.hiringUrl as string | null)
+  // The website gets the accent pill; email stays in the links card.
   const socialLinks = links.filter(
     (l) => l.label !== 'Sitio web' && l.label !== 'Email',
   )
@@ -388,26 +379,15 @@ export default async function EntryDetailPage({
                   '@context': 'https://schema.org',
                   '@type': 'Person',
                   name: entry.name,
-                  url: entry.website || undefined,
+                  url: websiteHref,
                   jobTitle: (entry.role as string) || undefined,
-                  sameAs: [
-                    entry.x ? `https://x.com/${entry.x}` : null,
-                    entry.linkedin
-                      ? String(entry.linkedin).startsWith('http')
-                        ? String(entry.linkedin)
-                        : `https://linkedin.com/in/${entry.linkedin}`
-                      : null,
-                    entry.github ? `https://github.com/${entry.github}` : null,
-                    entry.instagram
-                      ? `https://instagram.com/${entry.instagram}`
-                      : null,
-                  ].filter(Boolean),
+                  sameAs,
                 }
               : {
                   '@context': 'https://schema.org',
                   '@type': 'Organization',
                   name: entry.name,
-                  url: entry.website || undefined,
+                  url: websiteHref,
                   description: (entry.tagline as string) || undefined,
                   logo: logoUrl || undefined,
                   address:
@@ -418,18 +398,7 @@ export default async function EntryDetailPage({
                           addressRegion: 'Sinaloa',
                         }
                       : undefined,
-                  sameAs: [
-                    entry.x ? `https://x.com/${entry.x}` : null,
-                    entry.linkedin
-                      ? String(entry.linkedin).startsWith('http')
-                        ? String(entry.linkedin)
-                        : `https://linkedin.com/in/${entry.linkedin}`
-                      : null,
-                    entry.github ? `https://github.com/${entry.github}` : null,
-                    entry.instagram
-                      ? `https://instagram.com/${entry.instagram}`
-                      : null,
-                  ].filter(Boolean),
+                  sameAs,
                 },
           ),
         }}
@@ -444,10 +413,28 @@ export default async function EntryDetailPage({
         ]}
       />
 
-      {/* Header: app-icon logo, name, tagline, type and primary actions */}
+      {/* Header and cover are one card: the image is the top, the logo sits on the seam, the identity follows. */}
       <Reveal>
-        <header className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 md:p-8 sm:flex-row sm:items-start sm:gap-7">
-          {logoUrl ? (
+        <header
+          className={cn(
+            'rounded-2xl border border-border bg-card',
+            coverUrl
+              ? 'overflow-hidden'
+              : 'flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:gap-7 md:p-8',
+          )}
+        >
+          {coverUrl ? (
+            <div className="relative h-44 overflow-hidden bg-elevated md:h-56">
+              <Image
+                src={coverUrl}
+                alt={`Portada de ${entryName}`}
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 100vw, (max-width: 1280px) calc(100vw - 20rem), 1200px"
+                priority
+              />
+            </div>
+          ) : logoUrl ? (
             <EntryLogoLightbox src={logoUrl} alt={`Logo de ${entryName}`} />
           ) : (
             <LogoTile
@@ -458,7 +445,30 @@ export default async function EntryDetailPage({
             />
           )}
 
-          <div className="min-w-0 flex-1">
+          <div
+            className={cn(
+              'min-w-0 flex-1',
+              coverUrl && 'px-5 pb-5 md:px-8 md:pb-8',
+            )}
+          >
+            {coverUrl && (
+              <div className="relative z-10 -mt-10 mb-4 w-fit md:-mt-12">
+                {logoUrl ? (
+                  <EntryLogoLightbox
+                    src={logoUrl}
+                    alt={`Logo de ${entryName}`}
+                    className="ring-4 ring-card"
+                  />
+                ) : (
+                  <LogoTile
+                    logoUrl={null}
+                    name={entryName}
+                    className="size-20 rounded-2xl ring-4 ring-card md:size-24"
+                    initialClassName="text-3xl"
+                  />
+                )}
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-2">
               <EntryBadge entryType={entry.entryType as AtlasEntryType} />
               {entry.verified && (
@@ -508,15 +518,15 @@ export default async function EntryDetailPage({
               {websiteUrl && (
                 <ExternalLink
                   href={websiteUrl}
-                  className={buttonVariants({ variant: 'primary', size: 'lg' })}
+                  className={buttonVariants({ variant: 'accent', size: 'lg' })}
                 >
                   Visitar sitio
                   <ArrowChip external />
                 </ExternalLink>
               )}
-              {startupLike && entry.hiringUrl && (
+              {startupLike && hiringUrl && (
                 <ExternalLink
-                  href={entry.hiringUrl as string}
+                  href={hiringUrl}
                   className={buttonVariants({
                     variant: 'secondary',
                     size: 'lg',
@@ -542,22 +552,6 @@ export default async function EntryDetailPage({
           </div>
         </header>
       </Reveal>
-
-      {/* Cover image as a rounded banner */}
-      {coverUrl && (
-        <Reveal delay={0.04} className="mt-10">
-          <div className="relative aspect-video overflow-hidden rounded-2xl border border-border bg-elevated md:aspect-[21/9]">
-            <Image
-              src={coverUrl}
-              alt={`Portada de ${entryName}`}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, (max-width: 1280px) calc(100vw - 20rem), 1200px"
-              priority
-            />
-          </div>
-        </Reveal>
-      )}
 
       {/* Body + sticky details aside */}
       <div className="mt-10 grid gap-10 md:mt-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-12">

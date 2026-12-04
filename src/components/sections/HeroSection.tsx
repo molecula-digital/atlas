@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { AtlasLogo } from '@/components/layout/AtlasLogo'
-import { ArrowRight, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { HeroMap } from '@/components/maps/HeroMap'
 import { Stagger, StaggerItem } from '@/components/motion/Reveal'
 import { buildCityStats } from '@/lib/city-stats'
@@ -62,6 +62,13 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
                 Agrega tu perfil
                 <ArrowChip />
               </Link>
+              <DirectoryCtaLink
+                cta={DIRECTORY_CTA.hero}
+                className={buttonVariants({ variant: 'accent', size: 'lg' })}
+              >
+                Ver directorio
+                <ArrowChip />
+              </DirectoryCtaLink>
               <WhatsAppJoinLink
                 surface={WHATSAPP_SURFACE.hero}
                 className={buttonVariants({ variant: 'secondary', size: 'lg' })}
@@ -76,16 +83,6 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
                 label="Buscar en el directorio"
                 placeholder="Busca startups, consultoras, comunidades o personas…"
               />
-              <DirectoryCtaLink
-                cta={DIRECTORY_CTA.hero}
-                className="group mt-3 inline-flex items-center gap-1.5 font-mono text-xs lowercase text-muted transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                o explora el directorio completo
-                <ArrowRight
-                  className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </DirectoryCtaLink>
             </StaggerItem>
           </Stagger>
         </div>

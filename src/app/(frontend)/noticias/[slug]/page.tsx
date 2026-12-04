@@ -231,7 +231,7 @@ export default async function NewsDetailPage({
                 target="_blank"
                 rel="noopener noreferrer"
                 className={buttonVariants({
-                  variant: hasContent ? 'secondary' : 'primary',
+                  variant: hasContent ? 'secondary' : 'accent',
                   size: 'lg',
                   className: 'max-w-full',
                 })}
@@ -254,7 +254,7 @@ export default async function NewsDetailPage({
             category={article.category}
             priority
             sizes="(max-width: 1280px) 100vw, 1200px"
-            className="aspect-[16/9] rounded-2xl border border-border md:aspect-[2/1]"
+            className="h-40 rounded-2xl border border-border md:h-52"
           />
         </Reveal>
       )}
