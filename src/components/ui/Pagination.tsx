@@ -41,21 +41,23 @@ export function Pagination({
 }: PaginationProps) {
   if (totalPages <= 1) return null
 
-  const surface = 'min-w-7 bg-card/90 backdrop-blur-sm'
+  // Round mono pills: the current page is the light `primary` pill, the
+  // others sit on the card surface.
+  const cellBase = 'min-w-9 px-2.5 font-mono text-xs tabular-nums'
   const active = buttonVariants({
-    variant: 'accent',
+    variant: 'primary',
     size: 'md',
-    className: surface,
+    className: cellBase,
   })
   const inactive = buttonVariants({
     variant: 'neutral',
     size: 'md',
-    className: surface,
+    className: cellBase,
   })
   const disabled = buttonVariants({
     variant: 'neutral',
     size: 'md',
-    className: `${surface} text-muted/40 pointer-events-none`,
+    className: `${cellBase} text-muted/50 pointer-events-none`,
   })
 
   const isFirst = currentPage <= 1
@@ -122,16 +124,19 @@ export function Pagination({
   return (
     <nav
       aria-label="Paginación"
-      className="flex items-center justify-center gap-1 mt-8"
+      className="mt-10 flex items-center justify-center gap-1.5"
     >
-      {cell('prev', currentPage - 1, <ChevronLeft className="w-3.5 h-3.5" />, {
+      {cell('prev', currentPage - 1, <ChevronLeft className="size-4" />, {
         isDisabled: isFirst,
         label: 'Página anterior',
       })}
 
       {pageList(currentPage, totalPages).map((p, i) =>
         p === '...' ? (
-          <span key={`ellipsis-${i}`} className="px-1 text-muted text-sm">
+          <span
+            key={`ellipsis-${i}`}
+            className="px-1 font-mono text-xs text-muted"
+          >
             ...
           </span>
         ) : (
@@ -139,7 +144,7 @@ export function Pagination({
         ),
       )}
 
-      {cell('next', currentPage + 1, <ChevronRight className="w-3.5 h-3.5" />, {
+      {cell('next', currentPage + 1, <ChevronRight className="size-4" />, {
         isDisabled: isLast,
         label: 'Página siguiente',
       })}

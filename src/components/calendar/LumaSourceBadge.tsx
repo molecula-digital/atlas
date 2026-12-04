@@ -26,12 +26,7 @@ export function LumaSourceBadge({
     : 'Importado de Luma'
 
   return (
-    <Badge
-      tone="neutral"
-      shape="square"
-      title={title}
-      className={cn('font-semibold lowercase', className)}
-    >
+    <Badge tone="neutral" title={title} className={cn('lowercase', className)}>
       Luma
     </Badge>
   )
@@ -63,12 +58,12 @@ export function LumaSourceDetail({
             href={calendarHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-xs text-accent underline-offset-2 hover:underline"
+            className="font-mono text-xs lowercase text-secondary underline-offset-4 transition-colors hover:text-primary hover:underline"
           >
             {calendarName}
           </a>
         ) : (
-          <span className="font-mono text-xs text-secondary">
+          <span className="font-mono text-xs lowercase text-secondary">
             {calendarName}
           </span>
         ))}

@@ -1,7 +1,10 @@
 'use client'
 
-import { ExternalLink as LinkIcon } from 'lucide-react'
-import { buttonVariants } from '@/components/ui/button-variants'
+import { ArrowChip } from '@/components/ui/ArrowChip'
+import {
+  buttonVariants,
+  type ButtonSize,
+} from '@/components/ui/button-variants'
 import { captureJobApplicationStarted } from '@/lib/analytics'
 
 /**
@@ -15,12 +18,16 @@ export function JobApplyLink({
   title,
   company,
   modality,
+  size = 'md',
+  className,
 }: {
   href: string
   slug: string
   title: string
   company?: string | null
   modality?: string | null
+  size?: Extract<ButtonSize, 'sm' | 'md' | 'lg'>
+  className?: string
 }) {
   return (
     <a
@@ -30,9 +37,10 @@ export function JobApplyLink({
       onClick={() =>
         captureJobApplicationStarted({ slug, title, company, modality })
       }
-      className={buttonVariants({ variant: 'accent-filled', size: 'md' })}
+      className={buttonVariants({ variant: 'accent', size, className })}
     >
-      <LinkIcon className="w-4 h-4" /> Aplicar
+      Aplicar
+      <ArrowChip external />
     </a>
   )
 }

@@ -1,4 +1,4 @@
-# Local dev: run Postgres + MinIO, app runs via `pnpm dev`
+# Local dev: Postgres + Garage. The app runs via `pnpm dev`.
 # Usage: docker compose up -d
 services:
   postgres:
@@ -17,36 +17,46 @@ services:
       timeout: 5s
       retries: 5
 
-  minio:
-    image: minio/minio
+  garage:
+    image: dxflrs/garage:v2.6.0
+    command: ['/garage', 'server', '--single-node', '--default-bucket']
+    ports:
+      - '3900:3900'
+      - '3902:3902'
+      - '3903:3903'
+    environment:
+      GARAGE_DEFAULT_BUCKET: atlas-media
+      GARAGE_DEFAULT_ACCESS_KEY: garageadmin
+      # Garage rejects secrets shorter than 16 characters.
+      GARAGE_DEFAULT_SECRET_KEY: garage-local-secret
+    volumes:
+      - ./docker/garage.toml:/etc/garage.toml:ro
+      - garage-data:/data
+      - garage-metadata:/metadata
+
+  # Garage's image has no shell, so a curl one-shot turns on public reads.
+  garage-init:
+    image: curlimages/curl:8.17.0
+    depends_on:
+      - garage
+    environment:
+      GARAGE_ADMIN_TOKEN: atlas-local-admin
+    volumes:
+      - ./docker/garage-init.sh:/garage-init.sh:ro
+    entrypoint: ['/bin/sh', '/garage-init.sh']
+    restart: 'no'
+
+  # Browser-facing URLs stay http://localhost:9000/atlas-media/<key>.
+  media:
+    image: caddy:2-alpine
+    depends_on:
+      - garage
     ports:
       - '9000:9000'
-      - '9001:9001'
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
     volumes:
-      - minio-data:/data
-    command: server /data --console-address ":9001"
-    healthcheck:
-      test: ['CMD', 'mc', 'ready', 'local']
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  minio-init:
-    image: minio/mc
-    depends_on:
-      minio:
-        condition: service_healthy
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 minioadmin minioadmin;
-      mc mb local/atlas-media --ignore-existing;
-      mc anonymous set download local/atlas-media;
-      exit 0;
-      "
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
 
 volumes:
   postgres-data:
-  minio-data:
+  garage-data:
+  garage-metadata:

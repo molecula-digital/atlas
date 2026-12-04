@@ -3,7 +3,13 @@
 import { useEffect, useState, type FormEvent, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Loader2, CheckCircle, AlertCircle } from 'lucide-react'
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle,
+  Loader2,
+  MailX,
+} from 'lucide-react'
 import { NEWSLETTER } from '@/config'
 import { buttonVariants } from '@/components/ui/button-variants'
 
@@ -70,76 +76,102 @@ function UnsubscribeForm() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-display font-bold text-primary mb-2">
+    <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+      <span className="mb-5 flex size-12 items-center justify-center rounded-xl border border-border bg-elevated">
+        <MailX className="size-5 text-accent" aria-hidden="true" />
+      </span>
+      <h1 className="text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary">
         {NEWSLETTER.unsubscribeTitle}
       </h1>
-      <p className="text-sm text-secondary mb-8">
+      <p className="mt-3 text-[15px] leading-relaxed text-secondary">
         {NEWSLETTER.unsubscribeDescription}
       </p>
 
-      {status === 'success' ? (
-        <div className="flex items-start gap-2 text-sm text-accent font-mono">
-          <CheckCircle className="w-4 h-4 mt-0.5 shrink-0" />
+      <div className="mt-8">
+        {status === 'success' ? (
           <div>
-            <p>{message}</p>
+            <p
+              className="flex items-start gap-2 text-sm text-accent"
+              role="status"
+            >
+              <CheckCircle
+                className="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+              {message}
+            </p>
             <Link
               href="/"
-              className="inline-block mt-4 text-xs text-muted hover:text-accent transition-colors"
+              className={buttonVariants({
+                variant: 'secondary',
+                size: 'md',
+                className: 'mt-6',
+              })}
             >
+              <ArrowLeft className="size-4" aria-hidden="true" />
               Volver al inicio
             </Link>
           </div>
-        </div>
-      ) : (
-        <>
-          {token && status === 'loading' && (
-            <p className="flex items-center gap-2 text-sm text-muted font-mono mb-6">
-              <Loader2 className="w-4 h-4 animate-spin" />
-              Cancelando suscripción…
-            </p>
-          )}
+        ) : (
+          <>
+            {token && status === 'loading' && (
+              <p className="mb-6 flex items-center gap-2 font-mono text-xs lowercase text-muted">
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                Cancelando suscripción…
+              </p>
+            )}
 
-          {(!token || status === 'error') && (
-            <form onSubmit={handleSubmit} className="space-y-3">
-              <label
-                className="text-xs font-mono text-muted lowercase"
-                htmlFor="unsub-email"
-              >
-                Email
-              </label>
-              <input
-                id="unsub-email"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={NEWSLETTER.unsubscribeEmailPlaceholder}
-                className="w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
-                disabled={status === 'loading'}
-              />
-              <button
-                type="submit"
-                disabled={status === 'loading'}
-                className={buttonVariants({ variant: 'neutral', size: 'md' })}
-              >
-                {status === 'loading' ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : null}
-                {NEWSLETTER.unsubscribeCta}
-              </button>
-            </form>
-          )}
+            {(!token || status === 'error') && (
+              <form onSubmit={handleSubmit}>
+                <label
+                  className="mb-2 block font-mono text-xs lowercase text-muted"
+                  htmlFor="unsub-email"
+                >
+                  Email
+                </label>
+                <input
+                  id="unsub-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={NEWSLETTER.unsubscribeEmailPlaceholder}
+                  className="h-11 w-full rounded-xl border border-border bg-elevated px-4 text-[15px] text-primary transition-colors placeholder:text-muted focus:border-accent focus:outline-hidden disabled:opacity-60"
+                  disabled={status === 'loading'}
+                />
+                <button
+                  type="submit"
+                  disabled={status === 'loading'}
+                  className={buttonVariants({
+                    variant: 'primary',
+                    size: 'lg',
+                    className: 'mt-4 w-full',
+                  })}
+                >
+                  {status === 'loading' ? (
+                    <Loader2
+                      className="size-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  {NEWSLETTER.unsubscribeCta}
+                </button>
+              </form>
+            )}
 
-          {message && status === 'error' && (
-            <p className="mt-4 flex items-center gap-1.5 text-xs text-red-400 font-mono">
-              <AlertCircle className="w-3.5 h-3.5" />
-              {message}
-            </p>
-          )}
-        </>
-      )}
+            {message && status === 'error' && (
+              <p
+                className="mt-4 flex items-center gap-1.5 font-mono text-xs text-red-600 dark:text-red-400"
+                role="status"
+              >
+                <AlertCircle className="size-3.5" aria-hidden="true" />
+                {message}
+              </p>
+            )}
+          </>
+        )}
+      </div>
     </div>
   )
 }
@@ -149,10 +181,12 @@ export default function UnsubscribePage() {
   // top-aligning it under the header leaves it stranded. The wrapper sits
   // outside Suspense so the fallback occupies the same box and nothing jumps.
   return (
-    <section className="flex min-h-[calc(100vh-12rem)] items-center justify-center">
+    <section className="flex min-h-[calc(100vh-12rem)] items-center justify-center py-6">
       <div className="w-full max-w-md">
         <Suspense
-          fallback={<p className="text-sm text-muted font-mono">Cargando…</p>}
+          fallback={
+            <p className="font-mono text-xs lowercase text-muted">Cargando…</p>
+          }
         >
           <UnsubscribeForm />
         </Suspense>

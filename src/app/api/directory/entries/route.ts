@@ -11,6 +11,7 @@ import {
   type PublicProfileSort,
 } from '@/lib/public-profile'
 import { compareByRelevance, utcDayKey } from '@/lib/directory-sort'
+import { foldText, matchesFuzzyQuery } from '@/lib/fuzzy-query'
 import { SECTOR_OPTIONS } from '@/config'
 
 const SORT_MAP: Record<string, string> = {
@@ -24,6 +25,58 @@ const SORT_MAP: Record<string, string> = {
 
 const VALID_SECTORS = new Set(SECTOR_OPTIONS.map((o) => o.value))
 
+/** Longest `q` honored; longer input is cut, not rejected. */
+const MAX_QUERY_LENGTH = 80
+
+/**
+ * Trimmed, whitespace-collapsed and capped `q`, or '' when absent. Control
+ * characters (NUL included — Postgres rejects it in text) become spaces.
+ */
+function parseQuery(raw: string | null): string {
+  if (!raw) return ''
+  return raw
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_QUERY_LENGTH)
+}
+
+/** Folded words of `q`. */
+function queryWords(q: string): string[] {
+  return foldText(q).split(' ').filter(Boolean)
+}
+
+/**
+ * Ids of published entries matching `q` (other filters apply afterwards).
+ * Matching is accent-insensitive and tolerates a typo per word.
+ */
+async function searchEntryIds(q: string): Promise<number[]> {
+  const result = await db.execute<{
+    id: number
+    name: string | null
+    tagline: string | null
+  }>(
+    sql`SELECT id, name, tagline FROM payload.entries WHERE _status = 'published'`,
+  )
+  return result.rows
+    .filter((row) => matchesFuzzyQuery(q, row.name, row.tagline))
+    .map((row) => row.id)
+}
+
+/** Same fuzzy rule as `searchEntryIds`, for merged user profiles. */
+function matchesQuery(doc: DirectoryDoc, q: string): boolean {
+  return matchesFuzzyQuery(q, doc.name, doc.tagline)
+}
+
+/** 0 exact name, 1 name prefix, 2 name contains, 3 anything else (tagline, scattered words). */
+function matchTier(doc: DirectoryDoc, folded: string): number {
+  const name = typeof doc.name === 'string' ? foldText(doc.name) : ''
+  if (name === folded) return 0
+  if (name.startsWith(folded)) return 1
+  if (name.includes(folded)) return 2
+  return 3
+}
+
 function parseSectors(raw: string | null): string[] {
   if (!raw) return []
   return raw
@@ -35,17 +88,32 @@ function parseSectors(raw: string | null): string[] {
 type DirectoryDoc = Record<string, unknown> & {
   id: string | number
   name?: string
+  tagline?: string | null
   featured?: boolean | null
   entryType?: string | null
   publishDate?: string | null
   kind?: string
 }
 
-function sortMerged(docs: DirectoryDoc[], sortKey: string): DirectoryDoc[] {
+function sortMerged(
+  docs: DirectoryDoc[],
+  sortKey: string,
+  q: string,
+): DirectoryDoc[] {
   const copy = [...docs]
   if (sortKey === 'relevance') {
     const dayKey = utcDayKey()
-    copy.sort((a, b) => compareByRelevance(a, b, dayKey))
+    if (q) {
+      // Best textual match first, then the usual relevance within each tier.
+      const folded = queryWords(q).join(' ')
+      copy.sort(
+        (a, b) =>
+          matchTier(a, folded) - matchTier(b, folded) ||
+          compareByRelevance(a, b, dayKey),
+      )
+    } else {
+      copy.sort((a, b) => compareByRelevance(a, b, dayKey))
+    }
     return copy
   }
   copy.sort((a, b) => {
@@ -93,6 +161,20 @@ function toDirectoryEntryDoc(doc: {
   }
 }
 
+/** Fields the directory needs; everything else (owner, notes…) stays private. */
+const PUBLIC_ENTRY_SELECT = {
+  slug: true,
+  name: true,
+  tagline: true,
+  entryType: true,
+  logo: true,
+  coverImage: true,
+  city: true,
+  tags: true,
+  featured: true,
+  publishDate: true,
+} as const
+
 function paginateDocs(docs: DirectoryDoc[], page: number, limit: number) {
   const totalDocs = docs.length
   const totalPages = Math.max(1, Math.ceil(totalDocs / limit) || 1)
@@ -124,6 +206,7 @@ export async function GET(request: NextRequest) {
     const entryType = searchParams.get('entryType')
     const city = searchParams.get('city')
     const sectors = parseSectors(searchParams.get('sector'))
+    const q = parseQuery(searchParams.get('q'))
 
     const where: Where = {
       _status: { equals: 'published' },
@@ -134,6 +217,15 @@ export async function GET(request: NextRequest) {
     else if (sectors.length > 1) where.sector = { in: sectors }
 
     const payload = await getPayloadClient()
+
+    // Text search is accent-insensitive and tolerates a typo per word. It
+    // constrains the Payload query to the matching ids. The random path uses
+    // the same id list.
+    let searchIds: number[] | null = null
+    if (q && sortKey !== 'random') {
+      searchIds = await searchEntryIds(q)
+      if (searchIds.length > 0) where.id = { in: searchIds }
+    }
 
     // Random sort: use SQL ORDER BY RANDOM() for efficiency
     if (sortKey === 'random') {
@@ -146,6 +238,26 @@ export async function GET(request: NextRequest) {
         conditions.push(
           sql`sector IN (${sql.join(
             sectors.map((s) => sql`${s}`),
+            sql`, `,
+          )})`,
+        )
+      }
+
+      if (q) {
+        const ids = await searchEntryIds(q)
+        if (ids.length === 0) {
+          return NextResponse.json({
+            docs: [],
+            totalDocs: 0,
+            totalPages: 1,
+            page: 1,
+            hasNextPage: false,
+            hasPrevPage: false,
+          })
+        }
+        conditions.push(
+          sql`id IN (${sql.join(
+            ids.map((id) => sql`${id}`),
             sql`, `,
           )})`,
         )
@@ -175,10 +287,11 @@ export async function GET(request: NextRequest) {
         where: { id: { in: ids } },
         limit: ids.length,
         pagination: false,
+        select: PUBLIC_ENTRY_SELECT,
       })
 
       return NextResponse.json({
-        docs: fullResult.docs,
+        docs: fullResult.docs.map((doc) => toDirectoryEntryDoc(doc)),
         totalDocs: fullResult.docs.length,
         totalPages: 1,
         page: 1,
@@ -203,13 +316,17 @@ export async function GET(request: NextRequest) {
       // limit: 0 is what actually disables the cap — `pagination: false` alone
       // still applies a non-zero limit, which would silently drop entries
       // past the cap from the merged result and its pagination.
-      const entriesResult = await payload.find({
-        collection: 'entries',
-        where,
-        limit: 0,
-        pagination: false,
-        sort,
-      })
+      const noEntryMatches = searchIds !== null && searchIds.length === 0
+      const entriesResult = noEntryMatches
+        ? { docs: [] }
+        : await payload.find({
+            collection: 'entries',
+            where,
+            limit: 0,
+            pagination: false,
+            sort,
+            select: PUBLIC_ENTRY_SELECT,
+          })
 
       const entryDocs: DirectoryDoc[] = entriesResult.docs.map((doc) =>
         toDirectoryEntryDoc(doc),
@@ -219,17 +336,19 @@ export async function GET(request: NextRequest) {
       if (shouldMergeProfiles) {
         try {
           const publicProfiles = await listPublicProfiles(profileSort)
-          profileDocs = publicProfiles.map((p) => {
-            const item = publicProfileToDirectoryItem(p)
-            return {
-              ...item,
-              id: item.id,
-              name: item.name,
-              featured: false,
-              entryType: item.entryType,
-              publishDate: item.publishDate,
-            }
-          })
+          profileDocs = publicProfiles
+            .map((p) => {
+              const item = publicProfileToDirectoryItem(p)
+              return {
+                ...item,
+                id: item.id,
+                name: item.name,
+                featured: false,
+                entryType: item.entryType,
+                publishDate: item.publishDate,
+              }
+            })
+            .filter((doc) => !q || matchesQuery(doc, q))
         } catch (err) {
           console.error(
             'Public user profiles unavailable; serving Payload entries only:',
@@ -238,19 +357,37 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      const merged = sortMerged([...entryDocs, ...profileDocs], sortKey)
+      const merged = sortMerged([...entryDocs, ...profileDocs], sortKey, q)
       return NextResponse.json(paginateDocs(merged, page, limit))
     }
 
-    const result = await payload.find({
-      collection: 'entries',
-      where,
-      page,
-      limit,
-      sort,
-    })
+    if (searchIds !== null && searchIds.length === 0) {
+      return NextResponse.json(paginateDocs([], page, limit))
+    }
 
-    return NextResponse.json(toPaginatedResponse(result))
+    const findPage = (target: number) =>
+      payload.find({
+        collection: 'entries',
+        where,
+        page: target,
+        limit,
+        sort,
+        select: PUBLIC_ENTRY_SELECT,
+      })
+
+    let result = await findPage(page)
+    // A page past the end would return no docs next to a non-zero total and
+    // no pagination to go back with; serve the last page instead.
+    if (result.totalDocs > 0 && page > result.totalPages) {
+      result = await findPage(result.totalPages)
+    }
+
+    return NextResponse.json(
+      toPaginatedResponse({
+        ...result,
+        docs: result.docs.map((doc) => toDirectoryEntryDoc(doc)),
+      }),
+    )
   } catch (error) {
     console.error('Entries API failed:', error)
     return NextResponse.json(

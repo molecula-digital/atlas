@@ -47,8 +47,6 @@
     "clsx": "2.1.1",
     "date-fns": "4.4.0",
     "drizzle-orm": "0.45.2",
-    "embla-carousel-auto-scroll": "8.6.0",
-    "embla-carousel-react": "8.6.0",
     "graphql": "16.14.2",
     "lucide-react": "1.28.0",
     "motion": "12.43.0",

@@ -1,55 +1,73 @@
-import { MessageCircle } from 'lucide-react'
 import { WhatsAppJoinLink } from '@/components/community/WhatsAppJoinLink'
 import { WhatsAppIcon } from '@/components/icons/SocialIcons'
+import { ArrowChip } from '@/components/ui/ArrowChip'
 import { buttonVariants } from '@/components/ui/button-variants'
 import type { WhatsAppSurface } from '@/lib/analytics-events'
+import { cn } from '@/lib/utils'
 
 /**
- * A content block, not a section — spacing belongs to whoever places it, so it
- * can sit inside an already-padded section without doubling up.
+ * Calm "join our community" card: icon tile, a tight title with a muted line,
+ * and one green pill. Color lives in the icon and the button only.
  *
- * `surface` is required because this block renders on multiple different page
- * types, and without it every one of them reported the same thing.
+ * Spacing above it belongs to whoever places it. `surface` is required because
+ * the card renders on several page types and each one reports itself.
+ *
+ * With `titleId` the card is its own `<section>` labelled by an `<h2>` (e.g.
+ * the closing block of /comunidad); without it, it is a plain block with an
+ * `<h3>` that sits inside another section.
  */
 export function WhatsAppCta({
   className,
   surface,
+  titleId,
 }: {
   className?: string
   surface: WhatsAppSurface
+  titleId?: string
 }) {
+  const Wrapper = titleId ? 'section' : 'div'
+  const Heading = titleId ? 'h2' : 'h3'
+
   return (
-    <div className={className}>
-      <div className="bg-card border border-border rounded-lg p-6 md:p-8 flex flex-col lg:flex-row items-center gap-4 lg:gap-8">
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="w-10 h-10 rounded-full bg-accent/10 border border-accent/20 flex items-center justify-center">
-            <MessageCircle className="w-5 h-5 text-accent" />
-          </div>
-          <div>
-            <h3 className="text-sm font-sans font-bold text-primary">
-              Únete a la conversación
-            </h3>
-            <p className="text-xs font-mono text-muted">
-              Comunidad tech de Sinaloa en WhatsApp
-            </p>
-          </div>
-        </div>
-        <p className="text-sm text-secondary text-center lg:text-left flex-1">
-          Comparte ideas, encuentra colaboradores y entérate de todo lo que pasa
-          en el ecosistema.
-        </p>
-        <WhatsAppJoinLink
-          surface={surface}
-          className={buttonVariants({
-            variant: 'accent-filled',
-            size: 'md',
-            className: 'shrink-0',
-          })}
+    <Wrapper
+      aria-labelledby={titleId}
+      className={cn(
+        'flex flex-col gap-6 rounded-2xl border border-border bg-card p-6 md:flex-row md:items-center md:justify-between md:gap-10 md:p-8',
+        className,
+      )}
+    >
+      <div className="flex min-w-0 items-start gap-4">
+        <span
+          aria-hidden="true"
+          className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-elevated"
         >
-          <WhatsAppIcon className="size-4" />
-          Grupo de WhatsApp
-        </WhatsAppJoinLink>
+          <WhatsAppIcon className="size-5 text-accent" />
+        </span>
+        <div className="min-w-0">
+          <Heading
+            id={titleId}
+            className="font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
+          >
+            Únete a la conversación
+          </Heading>
+          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-secondary">
+            Comparte ideas, encuentra colaboradores y entérate de todo lo que
+            pasa en el ecosistema tech de Sinaloa.
+          </p>
+        </div>
       </div>
-    </div>
+      <WhatsAppJoinLink
+        surface={surface}
+        className={buttonVariants({
+          variant: 'accent',
+          size: 'lg',
+          className: 'w-full shrink-0 sm:w-auto sm:self-start md:self-center',
+        })}
+      >
+        <WhatsAppIcon className="size-4" />
+        Grupo de WhatsApp
+        <ArrowChip external />
+      </WhatsAppJoinLink>
+    </Wrapper>
   )
 }

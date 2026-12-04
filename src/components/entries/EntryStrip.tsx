@@ -1,12 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { MapPin } from 'lucide-react'
 import { EntryBadge } from '@/components/entries/EntryBadge'
 import { ClampedText } from '@/components/ui/ClampedText'
+import { ListCard } from '@/components/ui/ListCard'
 import { getEntryUrl, getCityName, type AtlasEntryType } from '@/config'
 import { toPublicMediaUrl } from '@/lib/media-url'
-import { cn } from '@/lib/utils'
 import { captureEntryCardClicked, type EntrySurface } from '@/lib/analytics'
 import { LogoTile } from './LogoTile'
 
@@ -23,6 +22,7 @@ export interface EntryStripProps {
   surface: EntrySurface
 }
 
+/** The compact (`sm`) ListCard for dense lists: 40px tile, one-line tagline. */
 export function EntryStrip({
   slug,
   name,
@@ -39,54 +39,37 @@ export function EntryStrip({
     typeof logo === 'object' && logo?.url ? toPublicMediaUrl(logo.url) : null
 
   return (
-    <Link
+    <ListCard
+      size="sm"
       href={href}
       onClick={() =>
         captureEntryCardClicked({ slug, name, entryType, city }, surface)
       }
-      className={cn(
-        'group flex w-full min-w-0 items-center gap-2.5 rounded-lg border border-border bg-card p-2.5 text-left transition-all duration-200 hover:border-accent/40 hover:shadow-sm',
-        className,
-      )}
-    >
-      <LogoTile
-        logoUrl={logoUrl}
-        name={name}
-        alt={logo?.alt}
-        className="size-10 shrink-0 rounded-md p-1"
-      />
-
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-          <span className="min-w-0 truncate text-sm font-sans font-semibold text-primary transition-colors group-hover:text-accent">
-            {name}
-          </span>
-          <span className="w-fit shrink-0 sm:ml-auto">
-            <EntryBadge entryType={entryType} />
-          </span>
-        </div>
-        {(tagline || city) && (
-          <div className="mt-0.5 flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
-            {tagline && (
-              <ClampedText
-                text={tagline}
-                className="min-w-0 truncate text-xs font-mono text-muted"
-              />
-            )}
-            {tagline && city && (
-              <span className="hidden shrink-0 text-xs text-muted sm:inline">
-                ·
-              </span>
-            )}
-            {city && (
-              <span className="inline-flex shrink-0 items-center gap-1 text-2xs font-mono text-muted">
-                <MapPin className="h-2.5 w-2.5" />
-                {getCityName(city)}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-    </Link>
+      className={className}
+      titleAs="span"
+      title={name}
+      description={
+        tagline ? (
+          <ClampedText text={tagline} className="truncate" />
+        ) : undefined
+      }
+      media={
+        <LogoTile
+          logoUrl={logoUrl}
+          name={name}
+          alt=""
+          className="size-10 rounded-[10px] p-1.5"
+        />
+      }
+      badge={<EntryBadge entryType={entryType} showIcon={false} />}
+      meta={
+        city ? (
+          <>
+            <MapPin className="size-3 shrink-0" aria-hidden="true" />
+            <span className="truncate">{getCityName(city)}</span>
+          </>
+        ) : undefined
+      }
+    />
   )
 }

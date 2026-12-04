@@ -1,6 +1,7 @@
 'use client'
 
-import { ArrowUpRight, X } from 'lucide-react'
+import { X } from 'lucide-react'
+import { ArrowChip } from '@/components/ui/ArrowChip'
 import type { TechEvent } from '@/lib/events'
 import { EVENT_SURFACE } from '@/lib/analytics-events'
 import { buttonVariants } from '@/components/ui/button-variants'
@@ -38,7 +39,9 @@ export function EventMapDialog({
       >
         <DialogHeader className="flex-row items-start justify-between gap-3 space-y-0 px-5 pt-5 pb-3 text-left">
           <div className="min-w-0">
-            <DialogTitle className="text-base">Ubicación</DialogTitle>
+            <DialogTitle className="text-lg font-semibold tracking-[-0.02em]">
+              Ubicación
+            </DialogTitle>
             <DialogDescription className="mt-1 text-sm text-secondary">
               {event.location}
             </DialogDescription>
@@ -74,12 +77,13 @@ export function EventMapDialog({
             linkType="maps"
             surface={EVENT_SURFACE.detailPage}
             className={buttonVariants({
-              size: 'md',
+              variant: 'primary',
+              size: 'lg',
               className: 'w-full justify-center',
             })}
           >
             Abrir en Google Maps
-            <ArrowUpRight size={13} />
+            <ArrowChip external />
           </EventExternalLink>
         </div>
       </DialogContent>

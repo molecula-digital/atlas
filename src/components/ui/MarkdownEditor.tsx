@@ -149,27 +149,28 @@ export function MarkdownEditor({
   return (
     <div
       className={cn(
-        'rounded-lg border border-border bg-card overflow-hidden',
+        'overflow-hidden rounded-xl border border-input-border bg-background transition-colors focus-within:border-accent',
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border bg-elevated/50 px-2 py-1.5">
-        <div className="flex items-center gap-0.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-2 py-1.5">
+        <div className="flex items-center gap-0.5 rounded-full bg-elevated p-0.5">
           {MODE_TABS.map((tab) => {
             const Icon = tab.icon
             return (
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={mode === tab.id}
                 onClick={() => setMode(tab.id)}
                 className={cn(
-                  'inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 py-1 text-2xs font-mono transition-colors',
+                  'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent',
                   mode === tab.id
-                    ? 'bg-card text-primary border border-border shadow-sm'
-                    : 'text-muted hover:text-secondary border border-transparent',
+                    ? 'bg-card text-primary'
+                    : 'text-muted hover:text-primary',
                 )}
               >
-                <Icon className="w-3 h-3" />
+                <Icon className="size-3" aria-hidden="true" />
                 {tab.label}
               </button>
             )
@@ -187,9 +188,9 @@ export function MarkdownEditor({
                   title={tool.label}
                   aria-label={tool.label}
                   onClick={() => wrapSelection(tool.options)}
-                  className="inline-flex cursor-pointer items-center justify-center rounded-md p-1.5 text-muted transition-colors hover:bg-card hover:text-primary"
+                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent"
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="size-3.5" aria-hidden="true" />
                 </button>
               )
             })}
@@ -206,27 +207,28 @@ export function MarkdownEditor({
           placeholder={placeholder}
           maxLength={maxLength}
           rows={rows}
-          className="w-full min-h-36 resize-y border-0 bg-transparent px-3 py-2.5 text-primary font-mono text-base sm:text-sm leading-relaxed placeholder:text-muted/50 focus:outline-hidden"
+          className="block min-h-36 w-full resize-y border-0 bg-transparent px-3.5 py-3 text-base leading-relaxed text-primary placeholder:text-muted focus:outline-hidden sm:text-sm"
           {...textareaProps}
         />
       ) : (
-        <div className="min-h-36 px-3 py-2.5">
+        <div className="min-h-36 px-3.5 py-3">
           {value.trim() ? (
             <MarkdownContent>{value}</MarkdownContent>
           ) : (
-            <p className="text-sm text-muted font-mono">
-              Nada que previsualizar aún.
-            </p>
+            <p className="text-sm text-muted">Nada que previsualizar aún.</p>
           )}
         </div>
       )}
 
       {(hint != null || maxLength != null) && (
-        <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-1.5 text-2xs text-muted font-mono">
+        <div className="flex items-center justify-between gap-2 border-t border-border px-3.5 py-2 font-mono text-xs lowercase text-muted">
           <span>{hint}</span>
           {maxLength != null && (
             <span
-              className={value.length >= maxLength ? 'text-accent' : undefined}
+              className={cn(
+                'tabular-nums',
+                value.length >= maxLength && 'text-accent',
+              )}
             >
               {value.length}/{maxLength}
             </span>

@@ -4,6 +4,7 @@ import { Check, Share2, X } from 'lucide-react'
 import {
   buttonVariants,
   type ButtonSize,
+  type ButtonVariant,
 } from '@/components/ui/button-variants'
 import { useShare } from '@/hooks/useShare'
 import { cn } from '@/lib/utils'
@@ -19,6 +20,7 @@ export default function ShareButton({
   url,
   text,
   size = 'md',
+  variant = 'neutral',
   className,
   iconOnly = false,
   contentType,
@@ -28,6 +30,8 @@ export default function ShareButton({
   url: string
   text?: string
   size?: ButtonSize
+  /** Pill style; defaults to the hairline `neutral` pill. */
+  variant?: ButtonVariant
   className?: string
   iconOnly?: boolean
   /** What is being shared, so shares can be attributed to a content type. */
@@ -46,6 +50,8 @@ export default function ShareButton({
           ? 'No se pudo copiar'
           : 'Compartir'
 
+  const iconClass = size === 'lg' || size === 'icon-lg' ? 'size-4' : 'size-3.5'
+
   const handleShare = async () => {
     const result = await share()
     if (result === 'shared' || result === 'copied') {
@@ -57,12 +63,12 @@ export default function ShareButton({
     <button
       type="button"
       onClick={() => void handleShare()}
-      className={cn(buttonVariants({ size }), className)}
+      className={cn(buttonVariants({ variant, size }), className)}
       aria-label={feedbackLabel}
     >
       {completed ? (
         <>
-          <Check className="w-3.5 h-3.5 text-accent" />
+          <Check className={cn(iconClass, 'text-accent')} />
           {!iconOnly && (
             <span className="text-accent" aria-live="polite">
               {feedbackLabel}
@@ -71,7 +77,7 @@ export default function ShareButton({
         </>
       ) : status === 'error' ? (
         <>
-          <X className="w-3.5 h-3.5 text-red-500" />
+          <X className={cn(iconClass, 'text-red-500')} />
           {!iconOnly && (
             <span className="text-red-500" aria-live="polite">
               {feedbackLabel}
@@ -80,7 +86,7 @@ export default function ShareButton({
         </>
       ) : (
         <>
-          <Share2 className="w-3.5 h-3.5" />
+          <Share2 className={iconClass} />
           {!iconOnly && <span>Compartir</span>}
         </>
       )}

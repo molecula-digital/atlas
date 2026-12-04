@@ -1,6 +1,6 @@
 'use client'
 
-import { Ticket, ArrowRight, CircleCheck } from 'lucide-react'
+import { ArrowUpRight, CircleCheck, Ticket } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { TechEvent } from '@/lib/events'
 import { isPastEventDate } from '@/lib/events'
@@ -10,8 +10,8 @@ import {
 } from '@/lib/analytics'
 
 /**
- * Primary Registrarse CTA on event pages: a compact, perforated admission
- * ticket with a tear-off stub and printed-paper details.
+ * Primary Registrarse CTA on event pages: a big accent pill shaped like an
+ * admission ticket, with a dashed tear line before a round arrow stub.
  *
  * Takes the whole event rather than a URL, and reports the click itself. An
  * earlier version left reporting to the caller through an optional callback,
@@ -38,44 +38,51 @@ export function RegisterEventButton({
 
   const content = (
     <>
-      <span className="relative z-2 flex min-w-0 flex-1 flex-col justify-center px-5 sm:px-6">
-        <span className="mb-1 text-[10px] font-semibold lowercase opacity-70">
-          {disabled ? 'Estado del evento' : 'Entrada al evento'}
-        </span>
-        <span className="flex items-center gap-2.5 text-base tracking-tight sm:text-lg">
-          {disabled ? (
-            <CircleCheck size={20} className="shrink-0" />
-          ) : (
-            <Ticket size={20} className="shrink-0" />
-          )}
-          {disabled ? 'Evento finalizado' : 'Registrarse'}
-        </span>
-        <span className="mt-1 text-[10px] font-medium lowercase opacity-60">
-          {disabled ? 'Registro cerrado' : 'Reserva tu lugar'}
-        </span>
-      </span>
-
       <span
         aria-hidden
-        className="event-cta__tear relative z-2 my-3.5 w-px shrink-0"
-      />
-
-      <span className="event-cta__stub relative z-2 flex w-24 shrink-0 flex-col items-center justify-center gap-2 px-3">
-        {disabled ? (
-          <CircleCheck size={22} aria-hidden className="opacity-70" />
-        ) : (
-          <span aria-hidden className="event-cta__barcode" />
+        className={cn(
+          'flex size-10 shrink-0 items-center justify-center rounded-full',
+          disabled ? 'bg-border/60' : 'bg-accent-foreground/10',
         )}
-        <span className="flex items-center gap-1 text-[10px] lowercase">
-          {disabled ? 'Finalizado' : 'Acceder'}
-          {!disabled && <ArrowRight size={13} />}
+      >
+        {disabled ? (
+          <CircleCheck className="size-5" />
+        ) : (
+          <Ticket className="size-5" />
+        )}
+      </span>
+
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-base font-semibold leading-tight tracking-[-0.01em]">
+          {disabled ? 'Evento finalizado' : 'Registrarse'}
+        </span>
+        <span className="mt-0.5 truncate font-mono text-[11px] lowercase leading-tight opacity-70">
+          {disabled ? 'registro cerrado' : 'reserva tu lugar'}
         </span>
       </span>
+
+      {!disabled && (
+        <>
+          <span
+            aria-hidden
+            className="h-9 w-0 shrink-0 border-l border-dashed border-current opacity-25"
+          />
+          <span
+            aria-hidden
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-foreground/10 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          >
+            <ArrowUpRight className="size-5" />
+          </span>
+        </>
+      )}
     </>
   )
+
   const classes = cn(
-    'event-cta flex h-20 w-full cursor-pointer items-stretch overflow-hidden rounded-lg font-mono font-semibold whitespace-nowrap select-none outline-hidden sm:h-24',
-    disabled && 'event-cta--closed cursor-default',
+    'group flex h-16 w-full items-center gap-3 rounded-full border pr-2.5 pl-3 text-left select-none transition-colors outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+    disabled
+      ? 'cursor-default border-border bg-elevated text-muted'
+      : 'cursor-pointer border-transparent bg-accent text-accent-foreground hover:bg-accent-hover',
     className,
   )
 

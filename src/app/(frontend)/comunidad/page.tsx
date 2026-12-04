@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { ImageOff } from 'lucide-react'
-import { PageHero } from '@/components/ui/PageHero'
+import { Camera, ImageOff } from 'lucide-react'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Pagination } from '@/components/ui/Pagination'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { CommunityPhotoGrid } from '@/components/community/CommunityPhotoGrid'
@@ -86,23 +86,25 @@ export default async function ComunidadPage({ searchParams }: PageProps) {
           }),
         }}
       />
-      <PageHero
-        eyebrow="comunidad"
-        title={
-          <>
-            La comunidad
-            <br />
-            en fotos
-          </>
-        }
-        description={DESCRIPTION}
+      <PageHeader
         breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Comunidad' }]}
+        icon={Camera}
+        title={TITLE}
+        description={DESCRIPTION}
       />
 
       {pagePhotos.length === 0 ? (
-        <EmptyState icon={ImageOff} title="Todavía no hay fotos por aquí." />
+        <EmptyState icon={ImageOff} title="Todavía no hay fotos por aquí" />
       ) : (
         <>
+          <p className="mb-4 font-mono text-xs lowercase text-muted">
+            {photos.length} {photos.length === 1 ? 'foto' : 'fotos'}
+            {totalPages > 1 && (
+              <>
+                {' · '}página {currentPage} de {totalPages}
+              </>
+            )}
+          </p>
           <CommunityPhotoGrid photos={pagePhotos} />
           <Pagination
             currentPage={currentPage}
@@ -113,8 +115,9 @@ export default async function ComunidadPage({ searchParams }: PageProps) {
       )}
 
       <WhatsAppCta
-        className="mx-auto mt-8 w-full max-w-6xl px-4 md:px-6"
+        className="mt-14 md:mt-20"
         surface={WHATSAPP_SURFACE.communityPage}
+        titleId="whatsapp-cta-title"
       />
     </section>
   )

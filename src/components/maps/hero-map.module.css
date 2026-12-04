@@ -1,7 +1,8 @@
 /*
  * Hero choropleth of Sinaloa. Land is a faint tint of the card colour; the
- * municipalities with entries are tinted with the accent by volume (--heat).
- * All colours come from the theme tokens, so both themes follow the brand.
+ * municipalities with entries are tinted with the accent by volume (--heat),
+ * the one place the accent shows at scale. The plate is a quiet neutral dot
+ * grid. All colours come from the theme tokens, so both themes follow.
  */
 .plate {
   --land: color-mix(in srgb, var(--color-primary) 6%, var(--color-card));
@@ -10,24 +11,19 @@
     var(--color-accent) 35%,
     var(--color-border)
   );
-  position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(
-      circle,
-      color-mix(in srgb, var(--color-accent) 18%, transparent) 0.7px,
-      transparent 0.9px
-    ),
-    color-mix(in srgb, var(--color-card) 75%, transparent);
-  background-size:
-    6px 6px,
-    auto;
+  background-color: var(--color-background);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-primary) 10%, transparent) 0.7px,
+    transparent 0.9px
+  );
+  background-size: 8px 8px;
 }
 
 .svg {
   display: block;
   overflow: visible;
-  filter: drop-shadow(0 12px 18px rgb(0 0 0 / 0.18));
 }
 
 .muni path {
@@ -54,7 +50,7 @@
 
 .muniLive:hover path,
 .muniLive.muniOn path {
-  fill: color-mix(in srgb, var(--color-accent) 70%, var(--land));
+  fill: color-mix(in srgb, var(--color-accent) 55%, var(--land));
 }
 
 .muni:focus {
@@ -73,7 +69,13 @@
 
 .label {
   pointer-events: none;
-  transform: translate(10px, -50%);
+  transform: translate(8px, -50%);
+}
+
+/* East-side municipalities put their label on the left of the pin, so it
+   stays inside the card. */
+.labelWest {
+  transform: translate(calc(-100% - 8px), -50%);
 }
 
 .bar {

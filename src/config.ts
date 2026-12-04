@@ -7,21 +7,8 @@ export const EVENT_TIMEZONE = 'America/Mazatlan'
 
 export const DEFAULT_PAGINATION = 18
 
-/**
- * Cell size (px) of the site-wide background grid lattice. The hero's invader
- * sprites are sized as an exact fraction of this cell and march in whole
- * cells, so both layers must derive their size from this constant — if they
- * drift apart the sprites fall out of phase with the lines and the effect
- * breaks.
- */
+/** Cell size (px) of the site-wide background grid lattice. */
 export const MATRIX_BOX_SIZE = 26
-
-/**
- * Which animated layer the landing hero renders behind the headline. Both
- * variants share the full-bleed wrapper (see HeroBackdrop); flipping this
- * string is the whole switch — no env var, no UI.
- */
-export const HERO_BACKDROP: 'icons' | 'invaders' | 'matrix' = 'matrix'
 
 export const SITE_DESCRIPTION =
   'Directorio del ecosistema tecnológico de Sinaloa. Encuentra startups, consultoras, comunidades y talento tech construyendo desde nuestro estado.'
@@ -356,16 +343,6 @@ export const ENTRY_TYPE_LABELS: Record<string, string> = Object.fromEntries(
 export const ENTRY_TYPE_ICONS: Record<string, string> = Object.fromEntries(
   Object.entries(ENTRY_TYPE_CONFIG).map(([k, v]) => [k, v.icon]),
 )
-
-/** Subtle per-type icon tint for directory category filters. */
-export const ENTRY_TYPE_COLORS: Record<AtlasEntryType, string> = {
-  startup: 'text-sky-600/65 dark:text-sky-400/55',
-  community: 'text-teal-600/65 dark:text-teal-400/55',
-  business: 'text-amber-600/65 dark:text-amber-400/55',
-  consultory: 'text-cyan-600/65 dark:text-cyan-400/55',
-  'research-center': 'text-emerald-600/65 dark:text-emerald-400/55',
-  person: 'text-orange-600/65 dark:text-orange-400/55',
-}
 
 /** Check whether an entry type is a startup-like organization (startup, business, consultory, research-center) */
 export function isStartupLike(type: string): boolean {

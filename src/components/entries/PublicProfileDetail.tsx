@@ -1,13 +1,20 @@
 import Image from 'next/image'
-import { Globe } from 'lucide-react'
+import { Briefcase, Building } from 'lucide-react'
 import type { PublicProfile } from '@/lib/public-profile'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
-import { Card } from '@/components/ui/Card'
+import { ArrowChip } from '@/components/ui/ArrowChip'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { GitHubIcon, LinkedInIcon, XIcon } from '@/components/icons/SocialIcons'
 import { Reveal } from '@/components/motion/Reveal'
+import { EntryBadge } from './EntryBadge'
 import { ProfileEditButton } from './ProfileEditButton'
+import {
+  DetailsCard,
+  LinksCard,
+  SocialIconLinks,
+  type DetailLink,
+  type DetailRow,
+} from '@/app/(frontend)/[category]/[slug]/_components/DetailParts'
 
 function normalizeHref(
   value: string,
@@ -31,44 +38,57 @@ function normalizeHref(
 /**
  * Detail view for a public user profile. Lives under `/personas/[slug]`, sharing
  * that URL space with Payload `person` entries — the entry wins on a slug tie.
+ * Same layout as an entry page: header with the photo, name and actions, then
+ * the bio next to a details aside.
  */
 export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
   const photo = profile.photo?.trim() || null
   const subtitle = [profile.title, profile.company].filter(Boolean).join(' · ')
-  const links = [
-    profile.website
-      ? {
-          href: normalizeHref(profile.website, 'url'),
-          label: 'Sitio web',
-          icon: 'globe' as const,
-        }
+  const websiteHref = profile.website
+    ? normalizeHref(profile.website, 'url')
+    : null
+  const links: DetailLink[] = [
+    websiteHref
+      ? { url: websiteHref, label: 'Sitio web', icon: 'globe' }
       : null,
     profile.linkedin
       ? {
-          href: normalizeHref(profile.linkedin, 'linkedin'),
+          url: normalizeHref(profile.linkedin, 'linkedin'),
           label: 'LinkedIn',
-          icon: 'linkedin' as const,
+          icon: 'linkedin',
         }
       : null,
     profile.x
-      ? { href: normalizeHref(profile.x, 'x'), label: 'X', icon: 'x' as const }
+      ? { url: normalizeHref(profile.x, 'x'), label: 'X', icon: 'x' }
       : null,
     profile.github
       ? {
-          href: normalizeHref(profile.github, 'github'),
+          url: normalizeHref(profile.github, 'github'),
           label: 'GitHub',
-          icon: 'github' as const,
+          icon: 'github',
         }
       : null,
-  ].filter(Boolean) as Array<{
-    href: string
-    label: string
-    icon: 'globe' | 'linkedin' | 'x' | 'github'
-  }>
+  ].filter((link): link is DetailLink => link !== null)
+  const socialLinks = links.filter((l) => l.label !== 'Sitio web')
+
+  const detailRows: DetailRow[] = []
+  if (profile.title) {
+    detailRows.push({ label: 'Rol', value: profile.title, icon: Briefcase })
+  }
+  if (profile.company) {
+    detailRows.push({
+      label: 'Empresa',
+      value: profile.company,
+      icon: Building,
+    })
+  }
+
+  const hasAside = detailRows.length > 0 || links.length > 0
 
   return (
-    <div>
+    <article>
       <Breadcrumb
+        className="mb-8"
         items={[
           { label: 'Inicio', href: '/' },
           { label: 'Personas', href: '/personas' },
@@ -76,78 +96,93 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
         ]}
       />
 
-      <Reveal className="mx-auto mt-8 max-w-2xl">
-        <Card className="shadow-sm sm:p-8">
-          <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
-            <div className="w-20 h-20 rounded-full overflow-hidden border border-border bg-elevated shrink-0 flex items-center justify-center text-2xl font-mono font-bold text-accent">
-              {photo ? (
-                <Image
-                  src={photo}
-                  alt={profile.name}
-                  width={80}
-                  height={80}
-                  className="w-full h-full object-cover"
-                  priority
-                />
-              ) : (
-                profile.name.charAt(0).toUpperCase()
+      <Reveal>
+        <header className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 md:p-8 sm:flex-row sm:items-start sm:gap-7">
+          <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-elevated text-3xl font-semibold uppercase text-secondary md:size-24">
+            {photo ? (
+              <Image
+                src={photo}
+                alt={profile.name}
+                width={96}
+                height={96}
+                className="size-full object-cover"
+                priority
+              />
+            ) : (
+              <span aria-hidden="true">{profile.name.charAt(0)}</span>
+            )}
+          </span>
+
+          <div className="min-w-0 flex-1">
+            <EntryBadge entryType="person" />
+            <h1 className="mt-3 font-sans text-4xl font-semibold leading-[1.05] tracking-[-0.035em] break-words text-primary md:text-5xl">
+              {profile.name}
+            </h1>
+            {subtitle && (
+              <p className="mt-3 max-w-2xl text-base leading-relaxed text-secondary md:text-lg">
+                {subtitle}
+              </p>
+            )}
+
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              {websiteHref && (
+                <a
+                  href={websiteHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants({ variant: 'primary', size: 'lg' })}
+                >
+                  Visitar sitio
+                  <ArrowChip external />
+                </a>
               )}
+              <SocialIconLinks links={socialLinks} />
+              <ProfileEditButton userId={profile.userId} />
             </div>
-
-            <div className="min-w-0 flex-1">
-              <h1 className="text-2xl md:text-3xl font-display font-bold text-primary">
-                {profile.name}
-              </h1>
-              {subtitle && (
-                <p className="mt-1 text-sm text-secondary font-mono">
-                  {subtitle}
-                </p>
-              )}
-
-              {links.length > 0 && (
-                <ul className="mt-5 flex flex-wrap justify-center sm:justify-start gap-2">
-                  {links.map((link) => (
-                    <li key={link.href}>
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={buttonVariants({
-                          variant: 'neutral',
-                          size: 'sm',
-                        })}
-                      >
-                        {link.icon === 'globe' && (
-                          <Globe className="w-3.5 h-3.5" />
-                        )}
-                        {link.icon === 'linkedin' && (
-                          <LinkedInIcon className="w-3.5 h-3.5" />
-                        )}
-                        {link.icon === 'x' && <XIcon className="w-3.5 h-3.5" />}
-                        {link.icon === 'github' && (
-                          <GitHubIcon className="w-3.5 h-3.5" />
-                        )}
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <ProfileEditButton userId={profile.userId} />
           </div>
-
-          {profile.bio && (
-            <div className="mt-6 border-t border-border pt-6">
-              <h2 className="mb-3 font-mono text-xs lowercase text-muted">
-                Sobre mí
-              </h2>
-              <MarkdownContent>{profile.bio}</MarkdownContent>
-            </div>
-          )}
-        </Card>
+        </header>
       </Reveal>
-    </div>
+
+      <div
+        className={
+          hasAside
+            ? 'mt-10 grid gap-10 md:mt-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-12'
+            : 'mt-10 md:mt-12'
+        }
+      >
+        <Reveal className="min-w-0">
+          <section
+            aria-labelledby="sobre-mi"
+            className="rounded-2xl border border-border bg-card p-5 md:p-8"
+          >
+            <h2
+              id="sobre-mi"
+              className="mb-4 font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
+            >
+              Sobre mí
+            </h2>
+            {profile.bio ? (
+              <MarkdownContent>{profile.bio}</MarkdownContent>
+            ) : (
+              <p className="text-[15px] text-muted">
+                Este perfil todavía no tiene una descripción.
+              </p>
+            )}
+          </section>
+        </Reveal>
+
+        {hasAside && (
+          <aside
+            aria-label="Detalles"
+            className="min-w-0 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto"
+          >
+            <Reveal delay={0.06} className="space-y-4">
+              <DetailsCard rows={detailRows} />
+              <LinksCard links={links} />
+            </Reveal>
+          </aside>
+        )}
+      </div>
+    </article>
   )
 }

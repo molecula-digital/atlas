@@ -20,13 +20,13 @@ export function CommunityPhotoGrid({ photos }: CommunityPhotoGridProps) {
 
   return (
     <>
-      <div className="columns-2 gap-3 sm:columns-3 lg:columns-4">
+      <div className="columns-2 gap-3 sm:columns-3 md:gap-4 lg:columns-4">
         {photos.map((photo, index) => (
           <button
             key={photo.src}
             type="button"
             onClick={() => setLightboxIndex(index)}
-            className="group mb-3 block w-full cursor-pointer break-inside-avoid overflow-hidden rounded-lg border border-border bg-elevated text-left focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
+            className="group mb-3 block w-full cursor-zoom-in break-inside-avoid overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-secondary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:mb-4"
             aria-label={`Ver ${photo.alt}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- masonry needs
@@ -38,7 +38,7 @@ export function CommunityPhotoGrid({ photos }: CommunityPhotoGridProps) {
               alt=""
               loading="lazy"
               decoding="async"
-              className="pointer-events-none h-auto w-full transition-transform duration-300 group-hover:scale-[1.03]"
+              className="pointer-events-none h-auto w-full transition-[transform,opacity] duration-500 group-hover:scale-[1.02] group-hover:opacity-90 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
           </button>
         ))}

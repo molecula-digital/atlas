@@ -26,7 +26,11 @@ export function AuthGuard({ children, fallback }: AuthGuardProps) {
     return (
       fallback || (
         <div className="flex items-center justify-center py-20">
-          <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+          <div
+            role="status"
+            aria-label="Cargando"
+            className="size-5 animate-spin rounded-full border-2 border-border border-t-accent"
+          />
         </div>
       )
     )

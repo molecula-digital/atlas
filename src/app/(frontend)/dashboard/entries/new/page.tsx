@@ -1,11 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 import { AuthGuard } from '@/components/auth/AuthGuard'
 import { SINALOA_CITIES } from '@/config'
-import { Breadcrumb } from '@/components/ui/Breadcrumb'
-import { Card } from '@/components/ui/Card'
-import { buttonVariants } from '@/components/ui/button-variants'
+import { PageHeader } from '@/components/ui/PageHeader'
 import SubmitWizard from '@/components/forms/submit-wizard'
 
 export const metadata: Metadata = {
@@ -21,38 +17,19 @@ export default function NewEntryPage() {
 
   return (
     <AuthGuard>
-      <section>
-        <div className="max-w-2xl mx-auto">
-          <Breadcrumb
-            items={[
-              { label: 'Dashboard', href: '/dashboard' },
-              { label: 'Mis Registros', href: '/dashboard' },
-              { label: 'Agregar registro' },
-            ]}
-          />
-
-          <div className="flex items-center gap-3 mb-6">
-            <Link
-              href="/dashboard"
-              className={buttonVariants({ variant: 'ghost', size: 'icon-md' })}
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <div>
-              <h1 className="text-xl font-bold text-primary mb-0.5">
-                Agregar registro
-              </h1>
-              <p className="text-xs text-muted font-mono">
-                Startup, consultora, comunidad o perfil
-              </p>
-            </div>
-          </div>
-
-          <Card className="md:p-8">
-            <SubmitWizard cities={cities} />
-          </Card>
-        </div>
-      </section>
+      <div className="mx-auto max-w-2xl pb-16">
+        <PageHeader
+          breadcrumb={[
+            { label: 'Tu panel', href: '/dashboard' },
+            { label: 'Mis registros', href: '/dashboard' },
+            { label: 'Agregar registro' },
+          ]}
+          title="Agregar registro"
+          description="Startup, empresa, consultora, comunidad, centro de investigación o perfil. Lo revisamos antes de publicarlo."
+          className="pb-8 md:pb-10"
+        />
+        <SubmitWizard cities={cities} />
+      </div>
     </AuthGuard>
   )
 }

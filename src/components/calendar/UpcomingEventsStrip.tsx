@@ -1,18 +1,8 @@
 'use client'
 
-import { useMemo } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
-import { MapPin, ArrowRight } from 'lucide-react'
-import AutoScroll from 'embla-carousel-auto-scroll'
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselPrevious,
-  CarouselNext,
-} from '@/components/ui/Carousel'
-import { SectionTitle } from '@/components/ui/SectionTitle'
+import { CalendarDays, MapPin } from 'lucide-react'
+import { SectionHeader } from '@/components/ui/SectionHeader'
 import { useEventsData } from '@/hooks/useEventsData'
 import type { TechEvent } from '@/hooks/useEventsData'
 import {
@@ -20,19 +10,30 @@ import {
   getEventDateToday,
   selectUpcomingEvents,
   formatEventDateBadge,
-  formatEventMonthShort,
   formatEventTimeRange,
 } from '@/lib/events'
 import { EVENT_SURFACE, captureEventCardClicked } from '@/lib/analytics'
 import { isPreviewStubEnabled, STUB_UPCOMING_EVENTS } from '@/lib/preview-stubs'
+import { cn } from '@/lib/utils'
 import EventTypeBadge from './EventTypeBadge'
 import { EventTimingBadge } from './EventTimingBadge'
 
-const UPCOMING_LIMIT = 6
+const UPCOMING_LIMIT = 4
 
-function EventThumbnailCard({ ev }: { ev: TechEvent }) {
-  const { day } = formatEventDateBadge(ev.date)
-  const month = formatEventMonthShort(ev.date)
+/** Short weekday from a `YYYY-MM-DD` date, without locale data. */
+const WEEKDAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']
+
+function weekdayOf(dateStr: string) {
+  const [y, m, d] = dateStr.split('-').map(Number)
+  return WEEKDAYS[new Date(y, m - 1, d).getDay()] ?? ''
+}
+
+/** Row grid: mono date column, title, place and type on the right. */
+const ROW_GRID =
+  'grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 px-4 py-5 sm:grid-cols-[6rem_minmax(0,1fr)] md:grid-cols-[8.5rem_minmax(0,1fr)_minmax(0,14rem)] md:items-center md:gap-x-6 md:px-5'
+
+function EventRow({ ev }: { ev: TechEvent }) {
+  const { day, month } = formatEventDateBadge(ev.date)
   const timeRange = formatEventTimeRange(ev.startTime, ev.endTime)
 
   return (
@@ -41,92 +42,76 @@ function EventThumbnailCard({ ev }: { ev: TechEvent }) {
       onClick={() =>
         captureEventCardClicked(ev, EVENT_SURFACE.homeStrip, 'page')
       }
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-accent/40"
+      className={cn(
+        ROW_GRID,
+        'group transition-colors hover:bg-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
+      )}
     >
-      <div className="relative h-28 shrink-0 overflow-hidden bg-elevated">
-        {ev.image ? (
-          <Image
-            src={ev.image}
-            alt={ev.title}
-            fill
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-            sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, 33vw"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center bg-gradient-to-br from-accent/20 via-elevated to-card">
-            <span className="text-3xl font-mono font-bold text-accent/70">
-              {ev.title.charAt(0).toUpperCase()}
-            </span>
-          </div>
+      <span className="font-mono text-xs leading-5 lowercase text-muted md:row-span-1">
+        <span className="block text-sm text-primary">
+          {day.padStart(2, '0')} {month}
+        </span>
+        {weekdayOf(ev.date)}
+        {ev.startTime && (
+          <span className="block md:hidden">{ev.startTime.toLowerCase()}</span>
         )}
-        <div className="absolute top-2 left-2 z-10">
-          <EventTimingBadge event={ev} />
-        </div>
-      </div>
+        {timeRange && (
+          <span className="hidden md:block">{timeRange.toLowerCase()}</span>
+        )}
+      </span>
 
-      <div className="grid flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3">
-        <div
-          className="flex size-12 shrink-0 flex-col items-center justify-center rounded-md border border-border bg-elevated/60"
-          aria-hidden
-        >
-          <span className="text-2xs font-mono font-semibold uppercase leading-none text-muted">
-            {month}
+      <span className="min-w-0">
+        <h3 className="line-clamp-2 text-lg font-semibold leading-tight tracking-[-0.02em] text-primary md:text-xl">
+          {ev.title}
+        </h3>
+        {ev.organizer && (
+          <span className="mt-1 block truncate text-sm text-secondary">
+            {ev.organizer}
           </span>
-          <span className="text-base font-bold leading-none text-accent">
-            {day}
-          </span>
-        </div>
+        )}
+      </span>
 
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <h3 className="line-clamp-2 text-sm font-semibold text-primary transition-colors group-hover:text-accent">
-            {ev.title}
-          </h3>
-          {timeRange && (
-            <p className="text-xs font-mono text-muted">{timeRange}</p>
-          )}
-          {ev.location && (
-            <p className="flex min-w-0 items-center gap-1 text-2xs font-mono text-muted">
-              <MapPin className="h-3 w-3 shrink-0" />
-              <span className="truncate">{ev.location}</span>
-            </p>
-          )}
-          <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-            <EventTypeBadge isInPerson={ev.isInPerson} />
-          </div>
-        </div>
-      </div>
+      <span className="col-start-2 flex min-w-0 flex-wrap items-center gap-2 md:col-start-3 md:justify-end">
+        {ev.location && (
+          <span className="flex min-w-0 max-w-full items-center gap-1 font-mono text-xs lowercase text-muted md:w-full md:justify-end">
+            <MapPin className="size-3 shrink-0" aria-hidden="true" />
+            <span className="truncate">{ev.location}</span>
+          </span>
+        )}
+        <EventTimingBadge event={ev} />
+        <EventTypeBadge isInPerson={ev.isInPerson} />
+      </span>
     </Link>
   )
 }
 
-function SkeletonCard() {
+function SkeletonRow() {
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card">
-      <div className="h-28 bg-elevated animate-pulse" />
-      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 p-3">
-        <div className="size-12 rounded-md bg-elevated animate-pulse" />
-        <div className="space-y-2">
-          <div className="h-4 w-3/4 rounded bg-elevated animate-pulse" />
-          <div className="h-3 w-1/2 rounded bg-elevated animate-pulse" />
-        </div>
+    <div className={ROW_GRID} aria-hidden="true">
+      <div className="space-y-1.5">
+        <div className="h-4 w-12 animate-pulse rounded bg-elevated" />
+        <div className="h-3 w-8 animate-pulse rounded bg-elevated" />
       </div>
+      <div className="space-y-2">
+        <div className="h-5 w-3/4 animate-pulse rounded bg-elevated" />
+        <div className="h-3.5 w-1/3 animate-pulse rounded bg-elevated" />
+      </div>
+      <div className="col-start-2 h-4 w-24 animate-pulse rounded bg-elevated md:col-start-3 md:justify-self-end" />
     </div>
   )
 }
 
-export default function UpcomingEventsStrip() {
+/**
+ * Home "Próximos eventos": schedule rows (uplink lineup style) separated by
+ * hairlines. Renders its own section so it disappears whole when there is
+ * nothing coming up.
+ */
+export default function UpcomingEventsStrip({
+  className,
+}: {
+  className?: string
+}) {
   const { events, status } = useEventsData()
-
-  const plugins = useMemo(
-    () => [
-      AutoScroll({
-        speed: 0.3,
-        stopOnInteraction: true,
-        stopOnMouseEnter: false,
-      }),
-    ],
-    [],
-  )
 
   const todayStr = getEventDateToday()
   const liveUpcoming = selectUpcomingEvents(events, todayStr).slice(
@@ -137,95 +122,38 @@ export default function UpcomingEventsStrip() {
     (status === 'loading' || status === 'idle') && events.length === 0
   const upcoming =
     !isLoading && liveUpcoming.length === 0 && isPreviewStubEnabled()
-      ? STUB_UPCOMING_EVENTS
+      ? STUB_UPCOMING_EVENTS.slice(0, UPCOMING_LIMIT)
       : liveUpcoming
 
   if (!isLoading && upcoming.length === 0) return null
 
-  const items = isLoading
-    ? Array.from({ length: 3 }).map((_, i) => ({
-        key: `skeleton-${i}`,
-        skeleton: true as const,
-      }))
-    : upcoming.map((ev) => ({
-        key: ev.id,
-        skeleton: false as const,
-        ev,
-      }))
-
   return (
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <SectionTitle
-          eyebrow="agenda"
-          description="Meetups, talleres y conferencias en el ecosistema tech de Sinaloa."
-        >
-          Próximos eventos
-        </SectionTitle>
-        <Link
-          href="/eventos"
-          className="hidden shrink-0 items-center gap-1 pt-1 text-sm font-mono text-accent hover:underline sm:inline-flex"
-        >
-          Ver calendario
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
+    <section id="eventos" aria-labelledby="eventos-title" className={className}>
+      <SectionHeader
+        id="eventos-title"
+        icon={CalendarDays}
+        title="Próximos eventos"
+        description="Meetups, talleres y conferencias en el ecosistema tech de Sinaloa."
+        href="/eventos"
+        linkLabel="Ver calendario"
+      />
 
-      {/* Mobile carousel */}
-      <div className="sm:hidden">
-        <Carousel
-          opts={{ align: 'start', loop: items.length > 1 }}
-          plugins={items.length > 1 ? plugins : undefined}
-          className="w-full"
-        >
-          <CarouselContent className="-ml-3">
-            {items.map((item) => (
-              <CarouselItem
-                key={item.key}
-                className={`pl-3 ${items.length === 1 ? 'basis-full' : 'basis-[85%]'}`}
-              >
-                {item.skeleton ? (
-                  <SkeletonCard />
-                ) : (
-                  <EventThumbnailCard ev={item.ev} />
-                )}
-              </CarouselItem>
+      <ul
+        className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card"
+        aria-busy={isLoading || undefined}
+      >
+        {isLoading
+          ? Array.from({ length: 3 }).map((_, i) => (
+              <li key={`skeleton-${i}`}>
+                <SkeletonRow />
+              </li>
+            ))
+          : upcoming.map((ev) => (
+              <li key={ev.id}>
+                <EventRow ev={ev} />
+              </li>
             ))}
-          </CarouselContent>
-          {items.length > 1 && (
-            <div className="mt-4 flex items-center justify-center gap-2">
-              <CarouselPrevious
-                className="static min-h-11 min-w-11 translate-y-0"
-                size="icon-sm"
-              />
-              <CarouselNext
-                className="static min-h-11 min-w-11 translate-y-0"
-                size="icon-sm"
-              />
-            </div>
-          )}
-        </Carousel>
-        <p className="mt-4 text-center sm:hidden">
-          <Link
-            href="/eventos"
-            className="inline-flex items-center gap-1 text-xs font-mono text-accent hover:underline"
-          >
-            Ver calendario
-            <ArrowRight className="h-3 w-3" />
-          </Link>
-        </p>
-      </div>
-
-      {/* Desktop grid */}
-      <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) =>
-          item.skeleton ? (
-            <SkeletonCard key={item.key} />
-          ) : (
-            <EventThumbnailCard key={item.key} ev={item.ev} />
-          ),
-        )}
-      </div>
-    </div>
+      </ul>
+    </section>
   )
 }

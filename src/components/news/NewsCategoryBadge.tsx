@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { newsCategoryLabel, type NewsCategory } from '@/lib/news-categories'
+import { cn } from '@/lib/utils'
 
 export const NEWS_CATEGORY_ICONS: Record<NewsCategory, LucideIcon> = {
   producto: Boxes,
@@ -20,12 +21,12 @@ export const NEWS_CATEGORY_ICONS: Record<NewsCategory, LucideIcon> = {
   gobierno: Landmark,
 }
 
-export function newsCategoryIcon(category: string | null | undefined) {
-  return NEWS_CATEGORY_ICONS[category as NewsCategory] ?? Newspaper
-}
-
-/** Icon map with the generic fallback, indexed directly at render. */
+/** Lookups with a generic fallback, indexed directly at render. */
 const ICONS: Record<string, LucideIcon> = NEWS_CATEGORY_ICONS
+
+export function newsCategoryIcon(category: string | null | undefined) {
+  return ICONS[category ?? ''] ?? Newspaper
+}
 
 export function NewsCategoryBadge({
   category,
@@ -38,9 +39,31 @@ export function NewsCategoryBadge({
   if (!label) return null
   const Icon = ICONS[category as string] ?? Newspaper
   return (
-    <Badge className={className}>
-      <Icon className="h-3 w-3" aria-hidden="true" />
+    <Badge tone="neutral" className={className}>
+      <Icon className="size-3" aria-hidden="true" />
       {label}
     </Badge>
+  )
+}
+
+/** Square icon tile in the category's color, for cards without a cover. */
+export function NewsCategoryIconTile({
+  category,
+  className,
+}: {
+  category: string | null | undefined
+  className?: string
+}) {
+  const Icon = ICONS[category ?? ''] ?? Newspaper
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-elevated',
+        className,
+      )}
+    >
+      <Icon className="size-[45%] text-muted" strokeWidth={1.75} />
+    </span>
   )
 }

@@ -1,0 +1,11 @@
+# Public media keeps the old MinIO path so MEDIA_URL does not change.
+# Garage only serves a bucket anonymously on its web endpoint, selected by Host.
+:9000 {
+	handle_path /atlas-media/* {
+		reverse_proxy garage:3902 {
+			header_up Host atlas-media
+		}
+	}
+
+	respond "not found" 404
+}

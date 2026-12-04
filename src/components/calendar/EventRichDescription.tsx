@@ -3,6 +3,7 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Event } from '@/payload-types'
 import { cn } from '@/lib/utils'
+import { shiftedHeadings } from '@/lib/rich-text'
 
 type EventRichDescriptionProps = {
   data: NonNullable<Event['description']>
@@ -17,16 +18,19 @@ export function EventRichDescription({
   return (
     <div
       className={cn(
-        'prose prose-sm dark:prose-invert max-w-none',
-        'prose-p:text-secondary prose-li:text-secondary prose-strong:text-primary',
-        'prose-headings:text-primary prose-a:text-accent prose-a:no-underline hover:prose-a:underline',
-        'prose-p:leading-relaxed prose-p:my-2 prose-ul:my-2 prose-ol:my-2',
-        'prose-headings:font-semibold prose-h1:font-display prose-h2:font-display prose-h3:font-sans prose-h4:font-sans',
-        'prose-h1:text-lg prose-h2:text-base prose-h3:text-sm',
+        'prose dark:prose-invert max-w-none text-[15px] leading-relaxed [overflow-wrap:anywhere]',
+        'prose-p:text-secondary prose-li:text-secondary prose-strong:text-primary marker:text-muted',
+        'prose-headings:text-primary prose-headings:font-sans prose-headings:font-semibold prose-headings:tracking-[-0.02em]',
+        'prose-a:text-accent prose-a:underline prose-a:decoration-accent/40 prose-a:underline-offset-2 hover:prose-a:decoration-accent',
+        'prose-p:my-3 prose-ul:my-3 prose-ol:my-3',
+        // Content headings render two levels down (the card owns the h2).
+        'prose-h3:text-xl prose-h4:text-lg prose-h5:text-base prose-h6:text-[15px]',
+        'prose-hr:border-border prose-blockquote:border-border prose-code:text-primary',
+        'prose-pre:rounded-xl prose-pre:border prose-pre:border-border prose-pre:bg-elevated prose-pre:text-primary [&_pre_code]:bg-transparent [&_pre_code]:p-0',
         className,
       )}
     >
-      <RichText data={data} />
+      <RichText data={data} converters={shiftedHeadings(2)} />
     </div>
   )
 }

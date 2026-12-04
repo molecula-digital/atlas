@@ -2,29 +2,30 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 /**
- * Small mono label used for entry types, tags, and event modality.
+ * Small chip for entry types, tags, and event modality: `rounded-md`,
+ * 11px, tinted background. The site keeps two tones: Atlas green for the
+ * active/accent state and a neutral chip for metadata (types, tags, labels).
  * Tones set their own border color — Tailwind v4's bare `border` would
- * otherwise fall back to currentColor and outline the tinted badges.
+ * otherwise fall back to currentColor.
  */
 const badgeVariants = cva(
-  'inline-flex items-center gap-1 font-mono text-2xs whitespace-nowrap border',
+  'inline-flex items-center gap-1 border text-[11px] leading-4 font-medium whitespace-nowrap',
   {
     variants: {
       tone: {
-        accent: 'bg-accent/10 text-accent border-accent/25',
-        success:
-          'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-transparent',
-        info: 'bg-blue-500/15 text-blue-600 dark:text-blue-400 border-transparent',
-        neutral: 'bg-elevated text-muted border-border',
+        accent: 'border-transparent bg-accent/12 text-accent',
+        neutral: 'border-border bg-elevated text-secondary',
       },
       shape: {
+        /** The default chip. */
+        chip: 'rounded-md px-1.5 py-0.5',
         pill: 'rounded-full px-2 py-0.5',
         square: 'rounded-xs px-1.5 py-0.5',
       },
     },
     defaultVariants: {
       tone: 'accent',
-      shape: 'pill',
+      shape: 'chip',
     },
   },
 )

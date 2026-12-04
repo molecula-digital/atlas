@@ -1,6 +1,6 @@
 'use client'
 
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, RotateCcw } from 'lucide-react'
 import Link from 'next/link'
 import { buttonVariants } from '@/components/ui/button-variants'
 
@@ -18,38 +18,46 @@ export function ErrorFallback({
   message = 'Ocurrió un error inesperado. Por favor intenta de nuevo.',
 }: ErrorFallbackProps) {
   return (
-    <div className="flex flex-1 items-center justify-center px-4 py-24">
-      <div className="flex max-w-md flex-col items-center text-center">
-        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-accent/10">
-          <AlertTriangle className="h-8 w-8 text-accent" />
-        </div>
+    <div className="flex flex-1 items-center justify-center py-16 md:py-24">
+      <div className="flex w-full max-w-md flex-col items-center text-center">
+        <span className="mb-6 flex size-14 items-center justify-center rounded-xl border border-border bg-card">
+          <AlertTriangle className="size-6 text-accent" aria-hidden="true" />
+        </span>
 
-        <h1 className="mb-2 font-mono text-2xl font-bold text-primary">
+        <h1 className="text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-4xl">
           {title}
         </h1>
 
-        <p className="mb-6 text-sm text-secondary">{message}</p>
+        <p className="mt-3 text-[15px] leading-relaxed text-secondary">
+          {message}
+        </p>
 
         {process.env.NODE_ENV === 'development' && error.message && (
-          <pre className="mb-6 w-full overflow-x-auto rounded-lg border border-border bg-card p-4 text-left font-mono text-xs text-muted">
+          <pre className="mt-6 w-full overflow-x-auto rounded-xl border border-border bg-card p-4 text-left font-mono text-xs text-muted">
             {error.message}
           </pre>
         )}
 
         {error.digest && (
-          <p className="mb-6 font-mono text-2xs text-muted">
-            Referencia: {error.digest}
+          <p className="mt-6 font-mono text-xs lowercase text-muted">
+            referencia: {error.digest}
           </p>
         )}
 
-        <div className="flex items-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
+            type="button"
             onClick={reset}
-            className={buttonVariants({ variant: 'accent-filled', size: 'md' })}
+            className={buttonVariants({ variant: 'primary', size: 'lg' })}
           >
+            <RotateCcw className="size-4" aria-hidden="true" />
             Reintentar
           </button>
-          <Link href="/" className={buttonVariants({ size: 'md' })}>
+          <Link
+            href="/"
+            className={buttonVariants({ variant: 'secondary', size: 'lg' })}
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
             Volver al inicio
           </Link>
         </div>

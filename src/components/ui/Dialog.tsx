@@ -39,7 +39,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        'dialog-overlay fixed inset-0 z-50 bg-black/50 backdrop-blur-sm',
+        'dialog-overlay fixed inset-0 z-50 bg-black/60 backdrop-blur-sm',
         className,
       )}
       {...props}
@@ -63,7 +63,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'dialog-content fixed top-1/2 left-1/2 z-50 flex h-auto max-h-[min(90dvh,90vh)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-xl border border-border bg-card p-6 shadow-2xl outline-none',
+          'dialog-content fixed top-1/2 left-1/2 z-50 flex h-auto max-h-[min(90dvh,90vh)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-2xl outline-none',
           className,
         )}
         {...props}
@@ -78,7 +78,7 @@ function DialogContent({
             })}
             aria-label="Cerrar"
           >
-            <X size={18} className="text-muted" />
+            <X className="size-4" aria-hidden="true" />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
@@ -116,7 +116,10 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('text-lg font-display font-bold text-primary', className)}
+      className={cn(
+        'font-sans text-xl font-semibold leading-tight tracking-[-0.025em] text-primary',
+        className,
+      )}
       {...props}
     />
   )
@@ -129,7 +132,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn('text-sm text-secondary', className)}
+      className={cn('text-sm leading-relaxed text-secondary', className)}
       {...props}
     />
   )

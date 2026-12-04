@@ -1,15 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
 import { useEventsData } from '@/hooks/useEventsData'
 import { cn } from '@/lib/utils'
-import {
-  calendarSidebarSurface,
-  calendarSurface,
-  type CalendarPlacement,
-} from '@/lib/analytics'
-import UpcomingEventsSidebar from './UpcomingEventsSidebar'
+import { EVENT_SURFACE } from '@/lib/analytics'
 import { EventCardLink } from './EventCardLink'
 import { buttonVariants } from '@/components/ui/button-variants'
 
@@ -46,54 +41,42 @@ function getMonthDays(year: number, month: number) {
   return { daysInMonth, startWeekday }
 }
 
+const CELL = 'min-h-14 bg-background p-1.5 md:min-h-24 md:p-2'
+
 function CalendarSkeleton() {
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="h-8 w-8 animate-pulse rounded bg-elevated" />
-        <div className="h-6 w-36 animate-pulse rounded bg-elevated" />
-        <div className="h-8 w-8 animate-pulse rounded bg-elevated" />
-      </div>
-      <div className="grid grid-cols-7 gap-1">
-        {WEEKDAYS.map((day) => (
-          <div key={day} className="h-4 animate-pulse rounded bg-elevated/60" />
-        ))}
-        {Array.from({ length: 35 }).map((_, i) => (
-          <div
-            key={i}
-            className="min-h-14 animate-pulse rounded-md bg-elevated/40 md:min-h-20"
-          />
-        ))}
-      </div>
+    <div className="grid grid-cols-7 gap-px bg-border" aria-hidden>
+      {Array.from({ length: 35 }).map((_, i) => (
+        <div key={i} className={CELL}>
+          <div className="size-5 animate-pulse rounded-full bg-elevated md:size-6" />
+        </div>
+      ))}
     </div>
   )
 }
 
 /**
- * Month grid + upcoming sidebar. `placement` attributes analytics for which
- * page the calendar is mounted on.
+ * Month grid on a hairline-ruled panel.
  */
-export default function EventCalendar({
-  placement = 'events_page',
-}: {
-  placement?: CalendarPlacement
-}) {
+export default function EventCalendar() {
   const { events, eventsByDate, status, refetch } = useEventsData()
-  const gridSurface = calendarSurface(placement)
-  const sidebarSurface = calendarSidebarSurface(placement)
+  const gridSurface = EVENT_SURFACE.eventsPageCalendar
 
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth())
   const { daysInMonth, startWeekday } = getMonthDays(year, month)
+  const trailing = (7 - ((startWeekday + daysInMonth) % 7)) % 7
 
   const isCurrentMonth = year === now.getFullYear() && month === now.getMonth()
+  const todayKey = isCurrentMonth ? now.getDate() : -1
 
-  const today = new Date()
-  const todayKey =
-    today.getFullYear() === year && today.getMonth() === month
-      ? today.getDate()
-      : -1
+  const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`
+  const monthCount = Object.entries(eventsByDate).reduce(
+    (sum, [key, list]) =>
+      key.startsWith(monthPrefix) ? sum + list.length : sum,
+    0,
+  )
 
   function prevMonth() {
     if (month === 0) {
@@ -123,145 +106,163 @@ export default function EventCalendar({
     (status === 'loading' || status === 'idle') && events.length === 0
 
   return (
-    <div className="grid lg:grid-cols-5">
-      <div className="border-b border-border bg-background/40 p-4 md:p-5 lg:col-span-3 lg:border-r lg:border-b-0">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <button
-            onClick={prevMonth}
-            className={buttonVariants({ size: 'icon-md' })}
-            aria-label="Mes anterior"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-
-          <div className="flex min-w-0 items-center gap-2">
-            <h3 className="truncate font-sans text-base font-bold text-primary md:text-lg">
-              {MONTH_NAMES[month]}{' '}
-              <span className="font-mono text-sm font-normal text-muted">
-                {year}
-              </span>
-            </h3>
-            {!isCurrentMonth && (
-              <button
-                onClick={jumpToCurrentMonth}
-                className={buttonVariants({ variant: 'accent', size: 'sm' })}
-                aria-label="Saltar a mes actual"
-              >
-                <CalendarDays className="h-3 w-3" />
-                Hoy
-              </button>
-            )}
-          </div>
-
-          <button
-            onClick={nextMonth}
-            className={buttonVariants({ size: 'icon-md' })}
-            aria-label="Mes siguiente"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-5">
+        <div className="min-w-0">
+          <h3 className="font-sans text-xl font-semibold leading-tight tracking-[-0.03em] text-primary md:text-2xl">
+            {MONTH_NAMES[month]}{' '}
+            <span className="font-mono text-sm font-normal tracking-normal text-muted">
+              {year}
+            </span>
+          </h3>
+          <p className="mt-1 font-mono text-xs lowercase text-muted">
+            {isLoading
+              ? 'cargando eventos…'
+              : status === 'error'
+                ? 'no pudimos cargar los eventos'
+                : monthCount === 0
+                  ? 'sin eventos este mes'
+                  : `${monthCount} evento${monthCount === 1 ? '' : 's'} este mes`}
+          </p>
         </div>
 
+        <div className="flex items-center gap-1.5">
+          {!isCurrentMonth && (
+            <button
+              type="button"
+              onClick={jumpToCurrentMonth}
+              className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+              aria-label="Saltar a mes actual"
+            >
+              Hoy
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={refetch}
+            disabled={status === 'loading'}
+            className={buttonVariants({
+              variant: 'ghost',
+              size: 'icon-sm',
+              className: 'text-muted',
+            })}
+            aria-label="Actualizar eventos"
+            title="Actualizar eventos"
+          >
+            <RefreshCw
+              className={cn('size-3.5', status === 'loading' && 'animate-spin')}
+            />
+          </button>
+          <button
+            type="button"
+            onClick={prevMonth}
+            className={buttonVariants({ variant: 'outline', size: 'icon-sm' })}
+            aria-label="Mes anterior"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+          <button
+            type="button"
+            onClick={nextMonth}
+            className={buttonVariants({ variant: 'outline', size: 'icon-sm' })}
+            aria-label="Mes siguiente"
+          >
+            <ChevronRight className="size-4" />
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-7 border-t border-border">
+        {WEEKDAYS.map((day) => (
+          <div
+            key={day}
+            className="px-1.5 py-2 font-mono text-xs lowercase text-muted md:px-2"
+          >
+            <span className="md:hidden">{day.charAt(0)}</span>
+            <span className="hidden md:inline">{day}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="border-t border-border">
         {isLoading ? (
           <CalendarSkeleton />
         ) : (
-          <>
-            <div className="mb-1 grid grid-cols-7 gap-1">
-              {WEEKDAYS.map((day, i) => (
+          <div className="grid grid-cols-7 gap-px bg-border">
+            {Array.from({ length: startWeekday }).map((_, i) => (
+              <div
+                key={`empty-${i}`}
+                className={cn(CELL, 'bg-card')}
+                aria-hidden
+              />
+            ))}
+
+            {Array.from({ length: daysInMonth }).map((_, i) => {
+              const day = i + 1
+              const key = toDateKey(year, month, day)
+              const dayEvents = eventsByDate[key] ?? []
+              const isToday = day === todayKey
+              const overflow =
+                dayEvents.length > MAX_PILLS ? dayEvents.length - MAX_PILLS : 0
+              const hasEvents = dayEvents.length > 0
+
+              return (
                 <div
                   key={day}
                   className={cn(
-                    'py-1 text-center font-mono text-2xs font-semibold lowercase md:text-xs',
-                    i >= 5 ? 'text-muted/70' : 'text-muted',
+                    CELL,
+                    'flex flex-col transition-colors',
+                    hasEvents && 'hover:bg-card',
                   )}
                 >
-                  <span className="md:hidden">{day.charAt(0)}</span>
-                  <span className="hidden md:inline">{day}</span>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-7 gap-1">
-              {Array.from({ length: startWeekday }).map((_, i) => (
-                <div
-                  key={`empty-${i}`}
-                  className="min-h-14 rounded-md md:min-h-20"
-                  aria-hidden
-                />
-              ))}
-
-              {Array.from({ length: daysInMonth }).map((_, i) => {
-                const day = i + 1
-                const key = toDateKey(year, month, day)
-                const dayEvents = eventsByDate[key] ?? []
-                const isToday = day === todayKey
-                const overflow =
-                  dayEvents.length > MAX_PILLS
-                    ? dayEvents.length - MAX_PILLS
-                    : 0
-                const dayOfWeek = (startWeekday + i) % 7
-                const isWeekend = dayOfWeek >= 5
-                const hasEvents = dayEvents.length > 0
-
-                return (
-                  <div
-                    key={day}
+                  <span
                     className={cn(
-                      'flex min-h-14 flex-col rounded-md p-1 transition-colors md:min-h-20 md:p-1.5',
+                      'inline-flex size-5 items-center justify-center self-start rounded-full font-mono text-[11px] md:size-6 md:text-xs',
                       isToday
-                        ? 'bg-accent/10 ring-1 ring-accent/40'
+                        ? 'bg-accent font-semibold text-accent-foreground'
                         : hasEvents
-                          ? 'bg-elevated hover:bg-accent/5'
-                          : isWeekend
-                            ? 'bg-transparent'
-                            : 'bg-elevated/30',
+                          ? 'font-medium text-primary'
+                          : 'text-muted',
                     )}
                   >
-                    <span
-                      className={cn(
-                        'inline-flex h-5 w-5 items-center justify-center self-start rounded-full font-mono text-2xs md:h-6 md:w-6 md:text-xs',
-                        isToday
-                          ? 'bg-accent font-bold text-accent-foreground'
-                          : hasEvents
-                            ? 'font-semibold text-primary'
-                            : 'text-muted',
-                      )}
-                    >
-                      {day}
-                    </span>
+                    {day}
+                  </span>
 
-                    <div className="mt-0.5 min-h-0 flex-1 space-y-0.5 md:mt-1">
-                      {dayEvents.slice(0, MAX_PILLS).map((ev) => (
-                        <EventCardLink
-                          key={ev.id}
-                          event={ev}
-                          surface={gridSurface}
-                          className="block w-full truncate rounded-xs bg-accent/10 px-1 py-0.5 text-left font-mono text-[9px] text-accent transition-colors hover:bg-accent/15 md:text-2xs"
-                          title={ev.title}
-                        >
+                  <div className="mt-1 min-h-0 flex-1 space-y-1">
+                    {dayEvents.slice(0, MAX_PILLS).map((ev) => (
+                      <EventCardLink
+                        key={ev.id}
+                        event={ev}
+                        surface={gridSurface}
+                        className="flex min-h-6 w-full items-center rounded-md bg-accent/12 px-1 text-left text-[10px] font-medium leading-4 text-accent transition-colors hover:bg-accent/20 md:block md:min-h-0 md:truncate md:px-1.5 md:py-0.5 md:text-[11px]"
+                        title={ev.title}
+                      >
+                        <span className="block min-w-0 truncate">
                           {ev.title}
-                        </EventCardLink>
-                      ))}
-                      {overflow > 0 && (
-                        <span className="block px-1 font-mono text-[9px] text-muted md:text-2xs">
-                          +{overflow} más
                         </span>
-                      )}
-                    </div>
+                      </EventCardLink>
+                    ))}
+                    {overflow > 0 && (
+                      <span className="block font-mono text-[10px] text-muted md:px-1.5 md:text-[11px]">
+                        +{overflow}
+                        <span className="hidden md:inline"> más</span>
+                      </span>
+                    )}
                   </div>
-                )
-              })}
-            </div>
-          </>
+                </div>
+              )
+            })}
+
+            {Array.from({ length: trailing }).map((_, i) => (
+              <div
+                key={`trail-${i}`}
+                className={cn(CELL, 'bg-card')}
+                aria-hidden
+              />
+            ))}
+          </div>
         )}
       </div>
-
-      <UpcomingEventsSidebar
-        events={events}
-        status={status}
-        refetch={refetch}
-        surface={sidebarSurface}
-      />
     </div>
   )
 }

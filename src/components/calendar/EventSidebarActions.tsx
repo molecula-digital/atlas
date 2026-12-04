@@ -11,45 +11,60 @@ import { cn } from '@/lib/utils'
 import { AddToCalendar } from './AddToCalendar'
 import { EventExternalLink } from './EventExternalLink'
 
-/** Quiet icon+label row — matches the entry detail Enlaces / Detalles sidebar. */
-const sidebarActionClass = cn(
-  'inline-flex h-auto w-full cursor-pointer items-center justify-start gap-2 rounded-md border-transparent bg-transparent px-0 py-1.5',
-  'font-sans text-xs font-normal text-secondary shadow-none',
-  'hover:border-transparent hover:bg-transparent hover:text-accent',
+/**
+ * One hairline row per action. Overrides the pill chrome that AddToCalendar
+ * and ShareButton bring (both merge `className` through twMerge).
+ */
+const actionRowClass = cn(
+  'flex h-auto w-full cursor-pointer items-center justify-start gap-2.5 rounded-none border-0 bg-transparent px-4 py-3',
+  'font-sans text-sm font-normal text-secondary shadow-none transition-colors',
+  'hover:bg-elevated hover:text-primary focus-visible:outline-offset-[-2px]',
+  '[&_svg]:size-4',
 )
 
-function SidebarCardTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="mb-4 font-mono text-xs lowercase text-muted">{children}</h2>
-  )
-}
-
 /**
- * Secondary actions for the event detail sidebar.
- * Register lives in the Luma-style split header next to the cover.
- * Acciones uses the same card chrome and quiet rows as Detalles.
+ * Secondary actions for the event page aside: add to calendar, share, and
+ * the outbound links the event has. Register lives under the cover.
  */
 export function EventSidebarActions({
   event,
   showMapsLink = true,
 }: {
   event: TechEvent
-  /** When false, Maps lives on the location panel instead. */
+  /** When false, Maps lives on the location dialog instead. */
   showMapsLink?: boolean
 }) {
   const surface = EVENT_SURFACE.detailPage
 
   return (
-    <Card className="p-4">
-      <SidebarCardTitle>Acciones</SidebarCardTitle>
-      <div className="space-y-2">
+    <Card as="section" className="overflow-hidden p-0">
+      <h2 className="border-b border-border px-4 py-3 font-mono text-xs lowercase text-muted">
+        acciones
+      </h2>
+      <div className="flex flex-col divide-y divide-border">
+        <AddToCalendar
+          event={event}
+          size="md"
+          surface={surface}
+          className={actionRowClass}
+        />
+
+        <ShareButton
+          title={`${event.title} | Tech Atlas`}
+          url={`${SITE_URL}${getEventPath(event.slug)}`}
+          size="md"
+          className={actionRowClass}
+          contentType="event"
+          contentId={event.slug}
+        />
+
         <EventExternalLink
           event={event}
           linkType="website"
           surface={surface}
-          className={sidebarActionClass}
+          className={actionRowClass}
         >
-          <ExternalLink className="h-4 w-4 shrink-0" />
+          <ExternalLink className="shrink-0" />
           Sitio web
         </EventExternalLink>
 
@@ -58,36 +73,20 @@ export function EventSidebarActions({
             event={event}
             linkType="maps"
             surface={surface}
-            className={sidebarActionClass}
+            className={actionRowClass}
           >
-            <Map className="h-4 w-4 shrink-0" />
+            <Map className="shrink-0" />
             Google Maps
           </EventExternalLink>
         )}
-
-        <AddToCalendar
-          event={event}
-          size="md"
-          surface={surface}
-          className={sidebarActionClass}
-        />
-
-        <ShareButton
-          title={`${event.title} | Tech Atlas`}
-          url={`${SITE_URL}${getEventPath(event.slug)}`}
-          size="md"
-          className={sidebarActionClass}
-          contentType="event"
-          contentId={event.slug}
-        />
 
         <EventExternalLink
           event={event}
           linkType="meet"
           surface={surface}
-          className={sidebarActionClass}
+          className={actionRowClass}
         >
-          <Video className="h-4 w-4 shrink-0" />
+          <Video className="shrink-0" />
           Meet/Zoom
         </EventExternalLink>
       </div>

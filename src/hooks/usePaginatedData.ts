@@ -9,11 +9,26 @@ interface UsePaginatedDataOptions {
   pageSize: number
   /** Element scrolled into view on page change; falls back to the top of the page. */
   scrollTargetId?: string
+  /**
+   * Hold the request until the caller's params are settled (e.g. read from
+   * the URL after mount), so the first fetch is the right one. Default true.
+   */
+  enabled?: boolean
+}
+
+/** A failed request: `rateLimited` is a 429, worth a "wait a moment" message. */
+export interface PaginatedError {
+  rateLimited: boolean
 }
 
 interface UsePaginatedDataResult<T> {
+  /** The last successful response; kept on screen while a later request fails. */
   data: PaginatedResponse<T> | null
   loading: boolean
+  /** Set when the latest request failed; cleared by the next success. */
+  error: PaginatedError | null
+  /** Repeat the latest request. */
+  retry: () => void
   page: number
   setPage: (page: number) => void
 }
@@ -27,9 +42,11 @@ export function usePaginatedData<T>({
   params,
   pageSize,
   scrollTargetId,
+  enabled = true,
 }: UsePaginatedDataOptions): UsePaginatedDataResult<T> {
   const [data, setData] = useState<PaginatedResponse<T> | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<PaginatedError | null>(null)
   const [page, setPageState] = useState(() => {
     if (typeof window === 'undefined') return 1
     const p = parseInt(
@@ -59,10 +76,14 @@ export function usePaginatedData<T>({
         })
         if (requestId !== latestRequest.current) return
         setData(result)
+        setError(null)
       } catch (err) {
         if (requestId !== latestRequest.current) return
         console.error('usePaginatedData fetch error:', err)
-        setData(null)
+        // Keep the previous results; the caller decides how to show the failure.
+        setError({
+          rateLimited: err instanceof Error && /\b429\b/.test(err.message),
+        })
       } finally {
         if (requestId === latestRequest.current) setLoading(false)
       }
@@ -70,14 +91,21 @@ export function usePaginatedData<T>({
     [endpoint, paramsKey, pageSize],
   )
 
-  // Reset to page 1 when params change
+  // Reset to page 1 when params change. The first settled params keep the
+  // `?page=` the visitor arrived with.
+  const settledKey = useRef<string | null>(null)
   useEffect(() => {
-    queueMicrotask(() => setPageState(1))
-  }, [paramsKey])
+    if (!enabled) return
+    if (settledKey.current !== null && settledKey.current !== paramsKey) {
+      queueMicrotask(() => setPageState(1))
+    }
+    settledKey.current = paramsKey
+  }, [paramsKey, enabled])
 
   useEffect(() => {
+    if (!enabled) return
     void Promise.resolve().then(() => fetchData(page))
-  }, [fetchData, page])
+  }, [fetchData, page, enabled])
 
   const setPage = useCallback(
     (target: number) => {
@@ -97,5 +125,9 @@ export function usePaginatedData<T>({
     [scrollTargetId],
   )
 
-  return { data, loading, page, setPage }
+  const retry = useCallback(() => {
+    void fetchData(page)
+  }, [fetchData, page])
+
+  return { data, loading, error, retry, page, setPage }
 }

@@ -31,7 +31,7 @@ Este repositorio cubre un solo estado por ahora, pero esta diseñado para que cu
 - **Drizzle ORM** — esquemas de base de datos para auth y tablas custom (`src/db/schema/`)
 - **PostgreSQL** — base de datos principal (Payload usa su propio adaptador, Drizzle maneja el esquema de auth)
 - **better-auth** — autenticacion de usuarios con Google OAuth
-- **S3** — almacenamiento de imagenes (Cloudflare R2 en produccion, MinIO local)
+- **S3** — almacenamiento de imagenes (Cloudflare R2 en produccion, Garage local)
 
 ## Inicio rapido
 
@@ -51,7 +51,7 @@ El panel de administracion de Payload esta disponible en `/admin`.
 4. Un moderador revisa el registro desde el panel de admin (`/admin`) y lo publica o lo rechaza con una nota de retroalimentacion
 5. Al publicarse, el contenido aparece automaticamente en el directorio publico
 
-Las imagenes (logos, portadas) se suben a almacenamiento S3 compatible (Cloudflare R2 en produccion, MinIO en desarrollo local).
+Las imagenes (logos, portadas) se suben a almacenamiento S3 compatible (Cloudflare R2 en produccion, Garage en desarrollo local).
 
 ## Variables de entorno
 
@@ -71,13 +71,13 @@ Copia `.env.example` y configura segun tu entorno:
 
 **Almacenamiento S3 (imagenes):**
 
-| Variable                                    | Descripcion                                                                                                                                                                       |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `S3_ENDPOINT`                               | URL del endpoint S3. Local: `http://localhost:9000` (MinIO). Produccion: `https://<account-id>.r2.cloudflarestorage.com` ([Cloudflare R2](https://developers.cloudflare.com/r2/)) |
-| `S3_BUCKET`                                 | Nombre del bucket                                                                                                                                                                 |
-| `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | Credenciales de acceso al bucket                                                                                                                                                  |
-| `S3_REGION`                                 | Region (`us-east-1` para MinIO, `auto` para R2)                                                                                                                                   |
-| `MEDIA_URL`                                 | URL publica (CDN) donde se sirven las imagenes. Local: `http://localhost:9000/atlas-media`. Produccion: `https://cdn.atlas-sinaloa.tech` — no usar el endpoint R2                 |
+| Variable                                    | Descripcion                                                                                                                                                                        |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `S3_ENDPOINT`                               | URL del endpoint S3. Local: `http://localhost:3900` (Garage). Produccion: `https://<account-id>.r2.cloudflarestorage.com` ([Cloudflare R2](https://developers.cloudflare.com/r2/)) |
+| `S3_BUCKET`                                 | Nombre del bucket                                                                                                                                                                  |
+| `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | Credenciales de acceso al bucket                                                                                                                                                   |
+| `S3_REGION`                                 | Region (`us-east-1` para Garage local, `auto` para R2)                                                                                                                             |
+| `MEDIA_URL`                                 | URL publica (CDN) donde se sirven las imagenes. Local: `http://localhost:9000/atlas-media`. Produccion: `https://cdn.atlas-sinaloa.tech` — no usar el endpoint R2                  |
 
 **Analytics:**
 
@@ -149,7 +149,7 @@ docker run -p 3000:3000 --env-file .env atlas-tech
 node -e "fetch('http://localhost:3000/api/cron/luma-sync',{method:'POST',headers:{Authorization:'Bearer '+process.env.CRON_SECRET}}).then(async r=>{console.log(r.status,await r.text());if(!r.ok)process.exit(1)})"
 ```
 
-`pnpm dev` sigue siendo Node.js contra Postgres y MinIO locales.
+`pnpm dev` sigue siendo Node.js contra Postgres y Garage locales (`docker compose up -d`).
 
 ## Mapas
 

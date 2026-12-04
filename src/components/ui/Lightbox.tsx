@@ -26,6 +26,8 @@ interface LightboxProps {
   onIndexChange: (index: number) => void
   /** When false, back-button history is managed by a parent overlay instead. */
   manageBackNavigation?: boolean
+  /** Extra classes for the enlarged image (e.g. a white plate behind logos). */
+  imageClassName?: string
 }
 
 export function Lightbox({
@@ -34,6 +36,7 @@ export function Lightbox({
   onClose,
   onIndexChange,
   manageBackNavigation = true,
+  imageClassName,
 }: LightboxProps) {
   const open = index !== null && images.length > 0
   const current = open ? images[index]! : null
@@ -92,7 +95,10 @@ export function Lightbox({
               alt={current.alt}
               width={1600}
               height={1200}
-              className="max-h-[85vh] w-auto max-w-full rounded-lg object-contain"
+              className={cn(
+                'max-h-[85vh] w-auto max-w-full rounded-2xl object-contain',
+                imageClassName,
+              )}
               sizes="94vw"
               priority
             />
@@ -104,7 +110,7 @@ export function Lightbox({
                   onClick={goPrev}
                   className={cn(
                     buttonVariants({ variant: 'ghost', size: 'icon-md' }),
-                    'absolute top-1/2 left-2 -translate-y-1/2 border-white/20 bg-black/40 text-white hover:bg-black/60 hover:text-white sm:left-3',
+                    'absolute top-1/2 left-2 -translate-y-1/2 border-white/15 bg-black/50 text-white hover:bg-black/60 hover:text-white sm:left-3',
                   )}
                   aria-label="Foto anterior"
                 >
@@ -115,7 +121,7 @@ export function Lightbox({
                   onClick={goNext}
                   className={cn(
                     buttonVariants({ variant: 'ghost', size: 'icon-md' }),
-                    'absolute top-1/2 right-2 -translate-y-1/2 border-white/20 bg-black/40 text-white hover:bg-black/60 hover:text-white sm:right-3',
+                    'absolute top-1/2 right-2 -translate-y-1/2 border-white/15 bg-black/50 text-white hover:bg-black/60 hover:text-white sm:right-3',
                   )}
                   aria-label="Foto siguiente"
                 >
@@ -125,14 +131,14 @@ export function Lightbox({
             )}
 
             <DialogClose
-              className="absolute top-3 right-3 rounded-lg bg-black/40 p-2 text-white transition-colors hover:bg-black/60"
+              className="absolute top-3 right-3 inline-flex size-9 items-center justify-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               aria-label="Cerrar"
             >
-              <X size={20} />
+              <X className="size-4" />
             </DialogClose>
 
             {images.length > 1 && index !== null && (
-              <p className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/45 px-3 py-1 font-mono text-2xs text-white/90">
+              <p className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-black/50 px-3 py-1 font-mono text-xs text-white/90">
                 {index + 1} / {images.length}
               </p>
             )}

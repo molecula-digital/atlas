@@ -2,7 +2,7 @@ import Image from 'next/image'
 import type { TechEvent } from '@/lib/events'
 import { cn } from '@/lib/utils'
 
-/** 64×64 square cover used in calendar sidebars and compact event lists. */
+/** Square event cover tile for compact event lists (64px by default). */
 export function EventSquareThumb({
   event,
   className,
@@ -13,7 +13,7 @@ export function EventSquareThumb({
   return (
     <div
       className={cn(
-        'relative size-16 shrink-0 overflow-hidden rounded-md bg-elevated',
+        'relative size-16 shrink-0 overflow-hidden rounded-xl border border-border bg-elevated',
         className,
       )}
     >
@@ -27,8 +27,8 @@ export function EventSquareThumb({
           sizes="64px"
         />
       ) : (
-        <div className="flex h-full items-center justify-center bg-gradient-to-br from-accent/20 via-elevated to-card">
-          <span className="text-base font-mono font-bold text-accent/70">
+        <div className="flex h-full items-center justify-center">
+          <span className="font-sans text-base font-semibold text-muted">
             {event.title.charAt(0).toUpperCase()}
           </span>
         </div>

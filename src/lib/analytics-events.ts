@@ -56,14 +56,12 @@ export type AnalyticsEvent =
   (typeof ANALYTICS_EVENTS)[keyof typeof ANALYTICS_EVENTS]
 
 /**
- * Where an interaction happened. Fully qualified because the same component is
- * mounted in more than one place — the calendar renders on both `/` and
- * `/eventos`, and telling those apart is the entire point.
+ * Where an interaction happened. Fully qualified because some components are
+ * mounted in more than one place: the strip on the home page, the calendar and
+ * sidebar on `/eventos`.
  */
 export const EVENT_SURFACE = {
   homeStrip: 'home_upcoming_strip',
-  homeCalendar: 'home_calendar',
-  homeCalendarSidebar: 'home_calendar_sidebar',
   eventsPageCalendar: 'events_page_calendar',
   eventsPageCalendarSidebar: 'events_page_calendar_sidebar',
   eventsPagePastTimeline: 'events_page_past_timeline',
@@ -118,23 +116,6 @@ export const DIRECTORY_CTA = {
 } as const
 
 export type DirectoryCta = (typeof DIRECTORY_CTA)[keyof typeof DIRECTORY_CTA]
-
-/** Which page a shared calendar instance is mounted on. */
-export type CalendarPlacement = 'home' | 'events_page'
-
-export function calendarSurface(placement: CalendarPlacement): EventSurface {
-  return placement === 'home'
-    ? EVENT_SURFACE.homeCalendar
-    : EVENT_SURFACE.eventsPageCalendar
-}
-
-export function calendarSidebarSurface(
-  placement: CalendarPlacement,
-): EventSurface {
-  return placement === 'home'
-    ? EVENT_SURFACE.homeCalendarSidebar
-    : EVENT_SURFACE.eventsPageCalendarSidebar
-}
 
 /** Stable provider keys — decoupled from the labels shown in the dialog. */
 export type CalendarProvider = 'google' | 'outlook' | 'yahoo' | 'apple_ics'

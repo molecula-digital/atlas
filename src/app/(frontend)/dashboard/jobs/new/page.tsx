@@ -8,7 +8,17 @@ import {
   JOB_TYPE_OPTIONS,
   MODALITY_OPTIONS,
 } from '@/config'
-import { Breadcrumb } from '@/components/ui/Breadcrumb'
+import Link from 'next/link'
+import { Loader2, Send } from 'lucide-react'
+import { PageHeader } from '@/components/ui/PageHeader'
+import {
+  Field,
+  FormActions,
+  INPUT_CLASS,
+  Notice,
+  Select,
+  TEXTAREA_CLASS,
+} from '@/components/forms/fields'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
 import { captureRequestFailed } from '@/lib/analytics'
@@ -105,171 +115,127 @@ export default function NewJobPage() {
 
   return (
     <AuthGuard>
-      <section>
-        <div className="max-w-2xl mx-auto">
-          <Breadcrumb
-            items={[
-              { label: 'Dashboard', href: '/dashboard' },
-              { label: 'Publicar empleo' },
-            ]}
-          />
+      <div className="mx-auto max-w-2xl pb-16">
+        <PageHeader
+          breadcrumb={[
+            { label: 'Tu panel', href: '/dashboard' },
+            { label: 'Publicar empleo' },
+          ]}
+          title="Publicar empleo"
+          description="Tu oferta será revisada antes de publicarse."
+          className="pb-8 md:pb-10"
+        />
 
-          <h1 className="text-2xl font-bold text-primary mb-2">
-            Publicar empleo
-          </h1>
-          <p className="text-sm text-muted mb-8">
-            Tu oferta será revisada antes de publicarse.
-          </p>
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-5 rounded-2xl border border-border bg-card p-5 md:p-8"
+        >
+          <Field htmlFor="title" label="Título" required>
+            <input
+              id="title"
+              name="title"
+              required
+              className={INPUT_CLASS}
+              placeholder="Ej: Frontend Developer"
+            />
+          </Field>
 
-          <form
-            onSubmit={handleSubmit}
-            className="bg-card border border-border rounded-lg p-6 space-y-4"
-          >
-            <div>
-              <label
-                htmlFor="title"
-                className="block text-xs font-mono text-muted mb-1"
-              >
-                Título *
-              </label>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <Field htmlFor="type" label="Tipo" required>
+              <Select id="type" name="type" required>
+                {JOB_TYPE_OPTIONS.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field htmlFor="modality" label="Modalidad" required>
+              <Select id="modality" name="modality" required>
+                {MODALITY_OPTIONS.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <Field htmlFor="city" label="Ciudad (si aplica)">
+              <Select id="city" name="city">
+                <option value="">No aplica</option>
+                {CITY_SELECT_OPTIONS.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field htmlFor="compensation" label="Compensación">
               <input
-                id="title"
-                name="title"
-                required
-                className="w-full px-3 py-2 bg-background border border-border rounded-md text-base sm:text-sm text-primary"
-                placeholder="Ej: Frontend Developer"
+                id="compensation"
+                name="compensation"
+                className={INPUT_CLASS}
+                placeholder="Ej: $15k/mo, Equity, Voluntario"
               />
-            </div>
+            </Field>
+          </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="type"
-                  className="block text-xs font-mono text-muted mb-1"
-                >
-                  Tipo *
-                </label>
-                <select
-                  id="type"
-                  name="type"
-                  required
-                  className="w-full px-3 py-2 bg-background border border-border rounded-md text-base sm:text-sm text-primary"
-                >
-                  {JOB_TYPE_OPTIONS.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label
-                  htmlFor="modality"
-                  className="block text-xs font-mono text-muted mb-1"
-                >
-                  Modalidad *
-                </label>
-                <select
-                  id="modality"
-                  name="modality"
-                  required
-                  className="w-full px-3 py-2 bg-background border border-border rounded-md text-base sm:text-sm text-primary"
-                >
-                  {MODALITY_OPTIONS.map((m) => (
-                    <option key={m.value} value={m.value}>
-                      {m.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+          <Field htmlFor="contactUrl" label="URL o email de contacto" required>
+            <input
+              id="contactUrl"
+              name="contactUrl"
+              required
+              className={INPUT_CLASS}
+              placeholder="https://... o email@..."
+            />
+          </Field>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="city"
-                  className="block text-xs font-mono text-muted mb-1"
-                >
-                  Ciudad (si aplica)
-                </label>
-                <select
-                  id="city"
-                  name="city"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-md text-base sm:text-sm text-primary"
-                >
-                  <option value="">No aplica</option>
-                  {CITY_SELECT_OPTIONS.map((c) => (
-                    <option key={c.value} value={c.value}>
-                      {c.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label
-                  htmlFor="compensation"
-                  className="block text-xs font-mono text-muted mb-1"
-                >
-                  Compensación
-                </label>
-                <input
-                  id="compensation"
-                  name="compensation"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-md text-base sm:text-sm text-primary"
-                  placeholder="Ej: $15k/mo, Equity, Voluntario"
-                />
-              </div>
-            </div>
+          <Field htmlFor="description" label="Descripción" required>
+            <textarea
+              id="description"
+              name="description"
+              required
+              rows={6}
+              className={TEXTAREA_CLASS}
+              placeholder="Describe el puesto, requisitos, beneficios..."
+            />
+          </Field>
 
-            <div>
-              <label
-                htmlFor="contactUrl"
-                className="block text-xs font-mono text-muted mb-1"
-              >
-                URL o email de contacto *
-              </label>
-              <input
-                id="contactUrl"
-                name="contactUrl"
-                required
-                className="w-full px-3 py-2 bg-background border border-border rounded-md text-base sm:text-sm text-primary"
-                placeholder="https://... o email@..."
-              />
-            </div>
+          {error && (
+            <Notice tone="error" role="alert">
+              {error}
+            </Notice>
+          )}
 
-            <div>
-              <label
-                htmlFor="description"
-                className="block text-xs font-mono text-muted mb-1"
-              >
-                Descripción *
-              </label>
-              <textarea
-                id="description"
-                name="description"
-                required
-                rows={6}
-                className="w-full px-3 py-2 bg-background border border-border rounded-md text-base sm:text-sm text-primary"
-                placeholder="Describe el puesto, requisitos, beneficios..."
-              />
-            </div>
-
-            {error && <p className="text-sm text-red-600">{error}</p>}
-
+          <FormActions>
+            <Link
+              href="/dashboard"
+              className={buttonVariants({ variant: 'ghost', size: 'md' })}
+            >
+              Cancelar
+            </Link>
             <button
               type="submit"
               disabled={submitting}
-              className={buttonVariants({
-                variant: 'accent',
-                size: 'md',
-                className: 'w-full',
-              })}
+              className={buttonVariants({ variant: 'accent', size: 'md' })}
             >
-              {submitting ? 'Enviando...' : 'Enviar para revisión'}
+              {submitting ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                  Enviando…
+                </>
+              ) : (
+                <>
+                  <Send className="size-4" aria-hidden="true" />
+                  Enviar para revisión
+                </>
+              )}
             </button>
-          </form>
-        </div>
-      </section>
+          </FormActions>
+        </form>
+      </div>
     </AuthGuard>
   )
 }

@@ -142,12 +142,9 @@ export {
   ENTRY_SURFACE,
   EVENT_SURFACE,
   WHATSAPP_SURFACE,
-  calendarSidebarSurface,
-  calendarSurface,
 } from '@/lib/analytics-events'
 export type {
   AnalyticsEvent,
-  CalendarPlacement,
   CalendarProvider,
   DirectoryCta,
   EntrySurface,

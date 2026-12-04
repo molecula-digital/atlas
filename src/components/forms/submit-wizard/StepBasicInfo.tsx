@@ -1,4 +1,6 @@
 import { TYPE_COPY, type StepProps, type CityOption } from './types'
+import { Field, INPUT_CLASS, Select, TEXTAREA_CLASS } from '../fields'
+import { StepHeading } from './StepHeading'
 
 interface Props extends StepProps {
   cities: CityOption[]
@@ -8,24 +10,23 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
   const copy = state.entryType ? TYPE_COPY[state.entryType] : null
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-xl font-display font-bold text-primary">
-        Información
-      </h2>
-      <div className="space-y-3">
-        <label className="block">
-          <span className="text-xs font-mono text-muted">Nombre *</span>
+    <div>
+      <StepHeading
+        title="Información"
+        description="Lo esencial para que la comunidad te encuentre."
+      />
+      <div className="space-y-5">
+        <Field label="Nombre" required>
           <input
             type="text"
             value={state.name}
             onChange={(e) => setField('name', e.target.value)}
             required
             placeholder={copy?.namePlaceholder ?? 'Nombre'}
-            className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
+            className={INPUT_CLASS}
           />
-        </label>
-        <label className="block">
-          <span className="text-xs font-mono text-muted">Tagline</span>
+        </Field>
+        <Field label="Tagline" optional>
           <input
             type="text"
             value={state.tagline}
@@ -33,31 +34,28 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
             placeholder={
               copy?.taglinePlaceholder ?? 'Una frase corta descriptiva'
             }
-            className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors"
+            className={INPUT_CLASS}
           />
-        </label>
-        <label className="block">
-          <span className="text-xs font-mono text-muted">Acerca de *</span>
+        </Field>
+        <Field
+          label="Acerca de"
+          required
+          hint="Este texto será el contenido principal de tu entrada en el directorio."
+        >
           <textarea
             value={state.description}
             onChange={(e) => setField('description', e.target.value)}
             required
-            rows={4}
+            rows={5}
             placeholder={copy?.descriptionPlaceholder ?? 'Describe en detalle'}
-            className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm placeholder:text-muted/50 focus:outline-hidden focus:border-accent transition-colors resize-y"
+            className={TEXTAREA_CLASS}
           />
-          <p className="text-xs text-muted mt-1 font-mono">
-            Este texto será el contenido principal de tu entrada en el
-            directorio.
-          </p>
-        </label>
-        <label className="block">
-          <span className="text-xs font-mono text-muted">Municipio *</span>
-          <select
+        </Field>
+        <Field label="Municipio" required>
+          <Select
             value={state.city}
             onChange={(e) => setField('city', e.target.value)}
             required
-            className="mt-1 w-full px-3 py-2 rounded-lg border border-border bg-card text-primary font-mono text-sm focus:outline-hidden focus:border-accent transition-colors"
           >
             <option value="">Selecciona un municipio</option>
             {cities.map((m) => (
@@ -65,8 +63,8 @@ export default function StepBasicInfo({ state, setField, cities }: Props) {
                 {m.name}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </Field>
       </div>
     </div>
   )

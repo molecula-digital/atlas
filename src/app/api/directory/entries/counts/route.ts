@@ -13,11 +13,15 @@ export async function GET(request: NextRequest) {
   try {
     const { byCity, byType, total } = await getEntryCounts()
 
-    return NextResponse.json({
-      byCity,
-      byType,
-      total,
-    })
+    return NextResponse.json(
+      { byCity, byType, total },
+      {
+        headers: {
+          'Cache-Control':
+            'public, max-age=60, s-maxage=300, stale-while-revalidate=3600',
+        },
+      },
+    )
   } catch (error) {
     console.error('Entries counts API failed:', error)
     return NextResponse.json(

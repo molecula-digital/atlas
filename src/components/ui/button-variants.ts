@@ -2,54 +2,60 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 /**
- * The one button styling source in the app.
+ * The one button styling source in the app: pills (see DESIGN.md).
  *
- * - Outline / tinted variants (`accent`, `ghost`, `danger`) suit elevated
- *   surfaces (cards, header, dialogs).
- * - `accent-filled` is the solid primary CTA for page backgrounds, where a
- *   transparent outline washes out.
- * - `neutral` carries a `bg-card` fill so secondary actions stay readable on
- *   transparent page chrome (e.g. Compartir next to Visitar sitio).
+ * - `primary`: light pill on dark (`bg-primary text-background`), the
+ *   neutral high-emphasis action.
+ * - `accent` / `accent-filled`: green fill for the main CTA. Both names map to
+ *   the same look; `accent-filled` is kept so older callers compile.
+ * - `secondary`: `bg-elevated` fill for secondary actions.
+ * - `outline`: hairline border, transparent fill.
+ * - `neutral`: hairline border on a `bg-card` fill (legacy name, reads as an
+ *   outline that stays opaque over images).
+ * - `ghost`: no chrome until hover.
+ * - `danger`: destructive actions.
  *
  * Lives apart from Button.tsx on purpose: server components style links with
  * buttonVariants(), and Button.tsx pulls in Radix Slot, which is client-only.
  *
- * Use `<Button>` for real buttons and `buttonVariants()` for anchors, links,
- * and Radix triggers that render their own element:
+ *   <Link className={buttonVariants({ variant: 'accent', size: 'md' })}>
  *
- *   <Link className={buttonVariants({ variant: 'accent-filled', size: 'md' })}>
- *
- * Icons are sized at the call site (`w-3.5 h-3.5`), not by the variants.
+ * Icons are sized at the call site (`size-4`), not by the variants. Add the
+ * round arrow chip with `<ArrowChip />` as the last child.
  *
  * Backgrounds live on each variant (not the base) so filled CTAs are not
  * cancelled by a leftover `bg-transparent` when callers skip `cn`/`twMerge`.
  */
 const buttonVariantsConfig = cva(
-  'inline-flex items-center justify-center gap-1.5 rounded border font-mono font-semibold whitespace-nowrap transition-colors cursor-pointer select-none outline-hidden focus-visible:border-accent disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-1.5 rounded-full border font-sans font-medium whitespace-nowrap transition-colors cursor-pointer select-none outline-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40 disabled:cursor-not-allowed disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
+        primary:
+          'border-transparent bg-primary text-background hover:bg-primary/85',
         accent:
-          'border-accent/60 bg-transparent text-accent hover:border-accent hover:bg-accent/10',
+          'border-transparent bg-accent text-accent-foreground hover:bg-accent-hover',
         'accent-filled':
-          'border-accent bg-accent text-accent-foreground hover:border-accent hover:bg-accent/90',
-        neutral:
-          'border-border bg-card text-primary hover:border-accent/50 hover:text-accent',
+          'border-transparent bg-accent text-accent-foreground hover:bg-accent-hover',
+        secondary:
+          'border-transparent bg-elevated text-primary hover:bg-border',
+        outline: 'border-border bg-transparent text-primary hover:bg-elevated',
+        neutral: 'border-border bg-card text-primary hover:bg-elevated',
         ghost:
-          'border-transparent bg-transparent text-secondary hover:text-accent hover:border-border',
+          'border-transparent bg-transparent text-secondary hover:bg-elevated hover:text-primary',
         danger:
-          'border-red-500/40 bg-transparent text-red-500 hover:border-red-500/70 hover:bg-red-500/10',
+          'border-red-500/40 bg-transparent text-red-600 hover:bg-red-500/10 dark:text-red-400',
       },
       size: {
-        xs: 'gap-1 px-1.5 py-0.5 text-[10px]',
-        sm: 'px-2 py-1 text-[11px]',
-        md: 'px-2.5 py-1.5 text-xs',
-        lg: 'px-3 py-1.5 text-sm',
-        // Square icon-only buttons, sized to match the text variants.
-        'icon-xs': 'w-5 h-5 p-0',
-        'icon-sm': 'w-6 h-6 p-0',
-        'icon-md': 'w-7 h-7 p-0',
-        'icon-lg': 'w-8 h-8 p-0',
+        xs: 'h-7 gap-1 px-2.5 text-xs',
+        sm: 'h-8 px-3 text-[13px]',
+        md: 'h-9 px-4 text-sm',
+        lg: 'h-11 gap-2 px-5 text-[15px]',
+        // Round icon-only buttons, sized to match the text variants.
+        'icon-xs': 'size-7 p-0',
+        'icon-sm': 'size-8 p-0',
+        'icon-md': 'size-9 p-0',
+        'icon-lg': 'size-11 p-0',
       },
     },
     defaultVariants: {

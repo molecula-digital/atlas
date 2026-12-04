@@ -21,6 +21,10 @@ interface EntryCardProps {
   hideTypeBadge?: boolean
 }
 
+/**
+ * An entry as a card: a banner (the cover image, or the logo's own colors
+ * washed behind it when there is no cover), then name, tagline, city and type.
+ */
 export function EntryCard({
   slug,
   name,
@@ -44,67 +48,71 @@ export function EntryCard({
   return (
     <Link
       href={href}
-      className="group flex flex-col h-full bg-card/90 backdrop-blur-sm border border-border rounded-lg overflow-hidden hover:border-accent/50 transition-colors"
+      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
-      <div className="relative h-36 bg-elevated overflow-hidden">
+      <div className="relative h-36 overflow-hidden bg-elevated">
         {coverUrl ? (
           <Image
             src={coverUrl}
-            alt={name}
+            alt=""
             fill
-            className="object-cover group-hover:scale-105 transition-transform duration-300"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
           />
         ) : logoUrl ? (
-          /* No cover — wash the backdrop with the logo's own colors */
-          <div className="relative flex items-center justify-center h-full p-6 overflow-hidden">
-            {/* Same optimized variant as the crisp logo below — the blur hides the low res */}
+          /* No cover: wash the banner with the logo's own colors. */
+          <div className="relative flex h-full items-center justify-center overflow-hidden p-6">
             <Image
               src={logoUrl}
               alt=""
               aria-hidden="true"
               width={80}
               height={80}
-              className="absolute inset-0 h-full w-full object-cover scale-150 blur-2xl opacity-70 saturate-150"
+              className="absolute inset-0 h-full w-full scale-150 object-cover opacity-70 blur-2xl saturate-150"
             />
             <div className="absolute inset-0 bg-gradient-to-br from-card/20 via-transparent to-card/60" />
             <Image
               src={logoUrl}
-              alt={name}
+              alt=""
               width={80}
               height={80}
               className="relative max-h-20 max-w-[80%] object-contain drop-shadow-md"
             />
           </div>
         ) : (
-          <div className="flex items-center justify-center h-full bg-gradient-to-br from-accent/25 via-elevated to-card text-accent text-5xl font-mono font-bold">
+          <div
+            aria-hidden="true"
+            className="flex h-full items-center justify-center bg-gradient-to-br from-accent/25 via-elevated to-card font-mono text-5xl font-bold text-accent"
+          >
             {name.charAt(0)}
           </div>
         )}
         {coverUrl && logoUrl && (
-          <div className="absolute bottom-2 right-2 border border-border rounded-md bg-card p-0.5">
+          <div className="absolute right-2 bottom-2 rounded-lg border border-border bg-card p-0.5">
             <Image
               src={logoUrl}
-              alt={`${name} logo`}
+              alt=""
               width={40}
               height={40}
-              className="w-10 h-10 object-contain"
+              className="size-10 object-contain"
             />
           </div>
         )}
       </div>
-      <div className="p-4 space-y-2 flex-1 flex flex-col">
-        <h3 className="font-semibold text-primary text-sm group-hover:text-accent transition-colors">
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+        <h3 className="truncate text-base font-semibold tracking-[-0.01em] text-primary">
           {name}
         </h3>
         {tagline && (
-          <p className="text-secondary text-sm mt-1 line-clamp-2">{tagline}</p>
+          <p className="line-clamp-2 text-sm leading-5 text-secondary">
+            {tagline}
+          </p>
         )}
         {(!hideCity || !hideTypeBadge) && (
-          <div className="flex items-center justify-between gap-2 mt-2">
+          <div className="mt-auto flex items-center justify-between gap-2 pt-2">
             {!hideCity ? (
-              <p className="text-muted text-2xs font-mono flex items-center gap-1 min-w-0">
-                <MapPin className="w-3 h-3 shrink-0" />
+              <p className="flex min-w-0 items-center gap-1 font-mono text-xs lowercase text-muted">
+                <MapPin className="size-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">{getCityName(city)}</span>
               </p>
             ) : (
