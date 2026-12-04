@@ -16,12 +16,12 @@ The footer is settled: dark sheet, Space Mono tagline, compact watermark. Keep t
 
 References, and what to take from each:
 
-| Reference | Take |
-| --- | --- |
-| https://toolhub.framer.website/ | Sidebar app shell, calm hero, full-width search, compact cards, neutral surfaces. Color only in the accent, icons and status. |
-| https://uplink27.framer.website/ | Hairline grids, lowercase mono metadata, schedule rows, one accent. |
-| https://numerical-patterns-352964.framer.app/ | Tight heavy headlines, pill CTAs, mono micro labels. |
-| https://confer.framer.website/ | Dark and green mood only. Do not copy its imagery. |
+| Reference                                     | Take                                                                                                                          |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| https://toolhub.framer.website/               | Sidebar app shell, calm hero, full-width search, compact cards, neutral surfaces. Color only in the accent, icons and status. |
+| https://uplink27.framer.website/              | Hairline grids, lowercase mono metadata, schedule rows, one accent.                                                           |
+| https://numerical-patterns-352964.framer.app/ | Tight heavy headlines, pill CTAs, mono micro labels.                                                                          |
+| https://confer.framer.website/                | Dark and green mood only. Do not copy its imagery.                                                                            |
 
 ## Colors
 
@@ -31,34 +31,34 @@ Small text must clear 4.5:1 on `background` and `card` in both themes. Tokens li
 
 ```yaml
 colors:
-  accent: "#7dd181"
-  on-accent: "#0a120c"
+  accent: '#7dd181'
+  on-accent: '#0a120c'
   light:
-    background: "#f6f6f3"
-    card: "#ffffff"
-    elevated: "#efefeb"
-    border: "#e4e3de"
-    input-border: "#85857f"
-    primary: "#121212"
-    secondary: "#4b4b47"
-    muted: "#6d6d68"
-    accent: "#2a7238"
-    accent-hover: "#1f5a2b"
-    on-accent: "#ffffff"
-    grid-line: "rgba(120, 120, 120, 0.22)"
+    background: '#f6f6f3'
+    card: '#ffffff'
+    elevated: '#efefeb'
+    border: '#e4e3de'
+    input-border: '#85857f'
+    primary: '#121212'
+    secondary: '#4b4b47'
+    muted: '#6d6d68'
+    accent: '#2a7238'
+    accent-hover: '#1f5a2b'
+    on-accent: '#ffffff'
+    grid-line: 'rgba(120, 120, 120, 0.22)'
   dark:
-    background: "#111111"
-    card: "#1a1a1a"
-    elevated: "#222222"
-    border: "#2a2a2a"
-    input-border: "#74746f"
-    primary: "#f5f5f2"
-    secondary: "#a9a9a4"
-    muted: "#8a8a85"
-    accent: "#7dd181"
-    accent-hover: "#6bbf6f"
-    on-accent: "#0a120c"
-    grid-line: "rgba(63, 63, 70, 0.22)"
+    background: '#111111'
+    card: '#1a1a1a'
+    elevated: '#222222'
+    border: '#2a2a2a'
+    input-border: '#74746f'
+    primary: '#f5f5f2'
+    secondary: '#a9a9a4'
+    muted: '#8a8a85'
+    accent: '#7dd181'
+    accent-hover: '#6bbf6f'
+    on-accent: '#0a120c'
+    grid-line: 'rgba(63, 63, 70, 0.22)'
 ```
 
 ## Typography
@@ -67,13 +67,13 @@ colors:
 
 Headlines are `font-semibold` or `font-bold`, `tracking-[-0.035em]`, `leading-[1.05]`.
 
-| Role | Classes |
-| --- | --- |
-| Home h1 | `text-5xl md:text-6xl lg:text-7xl` |
-| Page h1 | `text-4xl md:text-5xl` |
-| Section title | `text-2xl md:text-[1.75rem]` |
-| Card title | `text-base font-semibold` |
-| Body | `text-[15px]` or `text-base` |
+| Role          | Classes                            |
+| ------------- | ---------------------------------- |
+| Home h1       | `text-5xl md:text-6xl lg:text-7xl` |
+| Page h1       | `text-4xl md:text-5xl`             |
+| Section title | `text-2xl md:text-[1.75rem]`       |
+| Card title    | `text-base font-semibold`          |
+| Body          | `text-[15px]` or `text-base`       |
 
 ```yaml
 typography:
@@ -196,13 +196,13 @@ UI copy is Spanish (es-MX), with accents. Mono labels and metadata are lowercase
 ```yaml
 components:
   button:
-    rounded: "{rounded.full}"
+    rounded: '{rounded.full}'
   card:
-    rounded: "{rounded.2xl}"
+    rounded: '{rounded.2xl}'
   icon-tile:
-    rounded: "{rounded.lg}"
+    rounded: '{rounded.lg}'
   badge:
-    rounded: "{rounded.md}"
+    rounded: '{rounded.md}'
 ```
 
 ## Do's and Don'ts

@@ -71,13 +71,13 @@ Copia `.env.example` y configura segun tu entorno:
 
 **Almacenamiento S3 (imagenes):**
 
-| Variable                                    | Descripcion                                                                                                                                                                       |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable                                    | Descripcion                                                                                                                                                                        |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `S3_ENDPOINT`                               | URL del endpoint S3. Local: `http://localhost:3900` (Garage). Produccion: `https://<account-id>.r2.cloudflarestorage.com` ([Cloudflare R2](https://developers.cloudflare.com/r2/)) |
-| `S3_BUCKET`                                 | Nombre del bucket                                                                                                                                                                 |
-| `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | Credenciales de acceso al bucket                                                                                                                                                  |
-| `S3_REGION`                                 | Region (`us-east-1` para Garage local, `auto` para R2)                                                                                                                            |
-| `MEDIA_URL`                                 | URL publica (CDN) donde se sirven las imagenes. Local: `http://localhost:9000/atlas-media`. Produccion: `https://cdn.atlas-sinaloa.tech` — no usar el endpoint R2                 |
+| `S3_BUCKET`                                 | Nombre del bucket                                                                                                                                                                  |
+| `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | Credenciales de acceso al bucket                                                                                                                                                   |
+| `S3_REGION`                                 | Region (`us-east-1` para Garage local, `auto` para R2)                                                                                                                             |
+| `MEDIA_URL`                                 | URL publica (CDN) donde se sirven las imagenes. Local: `http://localhost:9000/atlas-media`. Produccion: `https://cdn.atlas-sinaloa.tech` — no usar el endpoint R2                  |
 
 **Analytics:**
 
