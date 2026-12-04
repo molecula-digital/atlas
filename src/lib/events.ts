@@ -1,7 +1,49 @@
-import type { Event, Media } from '@/payload-types'
+import type { Event } from '@/payload-types'
 import { EVENT_TIMEZONE } from '@/config'
 import { toExternalHref } from '@/lib/external-url'
-import { toPublicMediaUrl } from '@/lib/media-url'
+import { extractImageUrl } from '@/lib/format'
+import { slugify } from '@/lib/slug'
+
+/**
+ * Wall-clock times on events: "6:30 PM", "18:30", or an ISO timestamp.
+ * Returns null when the value is absent or unrecognised.
+ */
+export function parseClockTime(
+  time: string | undefined,
+): { hour: number; minute: number } | null {
+  if (!time) return null
+  const value = time.trim()
+
+  const isoTime = value.match(/T(\d{2}):(\d{2})/)
+  if (isoTime) {
+    return clock(Number(isoTime[1]), Number(isoTime[2]))
+  }
+
+  const twelveHour = value.match(
+    /^(\d{1,2})(?::(\d{2}))?\s*([AaPp])\.?[Mm]\.?$/,
+  )
+  if (twelveHour) {
+    const hour =
+      (Number(twelveHour[1]) % 12) +
+      (twelveHour[3].toLowerCase() === 'p' ? 12 : 0)
+    return clock(hour, Number(twelveHour[2] ?? 0))
+  }
+
+  const twentyFourHour = value.match(/^(\d{1,2}):(\d{2})/)
+  if (twentyFourHour) {
+    return clock(Number(twentyFourHour[1]), Number(twentyFourHour[2]))
+  }
+
+  return null
+}
+
+function clock(
+  hour: number,
+  minute: number,
+): { hour: number; minute: number } | null {
+  if (hour > 23 || minute > 59) return null
+  return { hour, minute }
+}
 
 export interface TechEvent {
   id: string
@@ -66,10 +108,8 @@ export function getEventPath(slug: string): string {
 }
 
 function getImageUrl(doc: Event): string | null {
-  const image = doc.image
-  if (typeof image === 'object' && image !== null && (image as Media).url) {
-    return toPublicMediaUrl((image as Media).url)
-  }
+  const uploaded = extractImageUrl(doc.image)
+  if (uploaded) return uploaded
   if (typeof doc.externalImageUrl === 'string' && doc.externalImageUrl.trim()) {
     return doc.externalImageUrl.trim()
   }
@@ -97,12 +137,9 @@ function lexicalToPlainText(data: Event['description']): string {
     .trim()
 }
 
-/** Site timezone — event times are wall-clock in Sinaloa, not the viewer's browser. */
-
 /**
- * Returns the wall-clock time from Payload without using the viewer's browser
- * timezone. Plain strings pass through unchanged; ISO timestamps from Payload
- * date fields are shown in the site's canonical timezone.
+ * Wall-clock time in the site timezone (Sinaloa), not the viewer's browser.
+ * Plain strings pass through; ISO timestamps are formatted in that timezone.
  */
 export function payloadTimeAsStored(value: string | null | undefined): string {
   if (!value) return ''
@@ -118,13 +155,9 @@ export function payloadTimeAsStored(value: string | null | undefined): string {
 
 export function eventDocToTechEvent(doc: Event): TechEvent {
   const date = (doc.date || '').split('T')[0]
-  const fallbackSlug = doc.title
-    ? `${doc.title
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, '')}${date ? `-${date}` : ''}`
+  const titleSlug = doc.title ? slugify(doc.title) : ''
+  const fallbackSlug = titleSlug
+    ? `${titleSlug}${date ? `-${date}` : ''}`
     : String(doc.id)
   const description = lexicalToPlainText(doc.description)
 
@@ -207,46 +240,6 @@ export function formatEventTimeRange(
   return startTime || endTime
 }
 
-/**
- * Parses wall-clock times carried on events ("6:30 PM", "18:30", ISO).
- * Returns null when absent or unrecognised.
- */
-function parseEventClockTime(
-  time: string | undefined,
-): { hour: number; minute: number } | null {
-  if (!time) return null
-  const value = time.trim()
-
-  const isoTime = value.match(/T(\d{2}):(\d{2})/)
-  if (isoTime) {
-    const hour = Number(isoTime[1])
-    const minute = Number(isoTime[2])
-    if (hour <= 23 && minute <= 59) return { hour, minute }
-    return null
-  }
-
-  const twelveHour = value.match(
-    /^(\d{1,2})(?::(\d{2}))?\s*([AaPp])\.?[Mm]\.?$/,
-  )
-  if (twelveHour) {
-    const hour =
-      (Number(twelveHour[1]) % 12) +
-      (twelveHour[3].toLowerCase() === 'p' ? 12 : 0)
-    const minute = Number(twelveHour[2] ?? 0)
-    if (hour <= 23 && minute <= 59) return { hour, minute }
-    return null
-  }
-
-  const twentyFourHour = value.match(/^(\d{1,2}):(\d{2})/)
-  if (twentyFourHour) {
-    const hour = Number(twentyFourHour[1])
-    const minute = Number(twentyFourHour[2])
-    if (hour <= 23 && minute <= 59) return { hour, minute }
-  }
-
-  return null
-}
-
 function localDateKey(now: Date): string {
   const y = now.getFullYear()
   const m = String(now.getMonth() + 1).padStart(2, '0')
@@ -270,7 +263,7 @@ export function getEventTimingLabel(
   // midnight drift from toISOString().
   if (eventDate !== getEventDateToday(now)) return null
 
-  const start = parseEventClockTime(event.startTime)
+  const start = parseClockTime(event.startTime)
   if (start) {
     // Build the window on the viewer's local calendar day that corresponds to
     // "today" in the event timezone when possible; fall back to local today.
@@ -279,7 +272,7 @@ export function getEventTimingLabel(
       .split('-')
       .map(Number)
     const startAt = new Date(y, m - 1, d, start.hour, start.minute, 0, 0)
-    const end = parseEventClockTime(event.endTime)
+    const end = parseClockTime(event.endTime)
     const endAt = end
       ? new Date(y, m - 1, d, end.hour, end.minute, 0, 0)
       : new Date(startAt.getTime() + 60 * 60 * 1000)

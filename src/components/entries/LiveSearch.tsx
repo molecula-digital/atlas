@@ -1,46 +1,16 @@
 'use client'
 
 import { useEffect, useId, useRef, useState } from 'react'
-import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { Search } from 'lucide-react'
-import {
-  getEntryUrl,
-  ENTRY_TYPE_CONFIG,
-  ENTRY_TYPE_LABELS,
-  type AtlasEntryType,
-} from '@/config'
-import { EntryBadge } from '@/components/entries/EntryBadge'
 import {
   DIRECTORY_SEARCH_EVENT,
   MAX_QUERY_LENGTH,
   normalizeQuery,
 } from '@/components/entries/useDirectoryFilters'
-import { ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
-import { toPublicMediaUrl } from '@/lib/media-url'
 import { cn } from '@/lib/utils'
-
-interface SearchHit {
-  name?: string
-  tagline?: string | null
-  slug?: string
-  entryType?: string
-  href?: string
-  logo?: { url?: string | null } | number | null
-}
-
-function hitLogoUrl(logo: SearchHit['logo']): string | null {
-  if (!logo || typeof logo !== 'object' || !logo.url) return null
-  return toPublicMediaUrl(logo.url)
-}
-
-function hitHref(hit: SearchHit): string | null {
-  if (typeof hit.href === 'string' && hit.href.startsWith('/')) return hit.href
-  if (hit.slug && hit.entryType && hit.entryType in ENTRY_TYPE_LABELS) {
-    return getEntryUrl(hit.entryType as AtlasEntryType, hit.slug)
-  }
-  return null
-}
+import { LiveSearchResults } from './LiveSearchResults'
+import { hitHref, type SearchHit } from './search-hit'
 
 /**
  * Search field that lists directory matches as you type. Enter still opens
@@ -247,83 +217,16 @@ export function LiveSearch({
       </form>
 
       {visible && (
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label="Resultados"
-          className={cn(
-            'absolute z-40 mt-2 overflow-hidden rounded-xl border border-border bg-card shadow-lg',
-            isTopbar ? 'right-0 w-96' : 'inset-x-0',
-          )}
-        >
-          {hits.length === 0 ? (
-            <li className="px-4 py-3 text-sm text-muted">
-              {loading ? 'Buscando…' : `Sin resultados para “${query}”`}
-            </li>
-          ) : (
-            hits.map((hit, index) => {
-              const href = hitHref(hit)
-              const entryType =
-                hit.entryType && hit.entryType in ENTRY_TYPE_LABELS
-                  ? (hit.entryType as AtlasEntryType)
-                  : null
-              const Icon = entryType
-                ? ENTRY_TYPE_ICON_MAP[ENTRY_TYPE_CONFIG[entryType].icon]
-                : null
-              const logoUrl = hitLogoUrl(hit.logo)
-              return (
-                <li key={`${href ?? hit.name}-${index}`} role="presentation">
-                  <a
-                    id={`${listId}-${index}`}
-                    role="option"
-                    aria-selected={index === active}
-                    href={href ?? '/directorio'}
-                    onMouseEnter={() => setActive(index)}
-                    onClick={(event) => {
-                      event.preventDefault()
-                      goToHit(hit)
-                    }}
-                    className={cn(
-                      'flex items-center gap-3 px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',
-                      index === active ? 'bg-elevated' : 'hover:bg-elevated',
-                    )}
-                  >
-                    <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-accent/12 text-accent">
-                      {logoUrl ? (
-                        <Image
-                          src={logoUrl}
-                          alt=""
-                          width={36}
-                          height={36}
-                          className="size-full object-cover"
-                        />
-                      ) : (
-                        Icon && <Icon className="size-4" aria-hidden="true" />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-primary">
-                        {hit.name}
-                      </span>
-                      {hit.tagline && (
-                        <span className="block truncate text-xs text-muted">
-                          {hit.tagline}
-                        </span>
-                      )}
-                    </span>
-                    {entryType && (
-                      <EntryBadge
-                        entryType={entryType}
-                        showIcon={false}
-                        className="shrink-0"
-                      />
-                    )}
-                  </a>
-                </li>
-              )
-            })
-          )}
-        </ul>
+        <LiveSearchResults
+          listId={listId}
+          query={query}
+          hits={hits}
+          loading={loading}
+          active={active}
+          isTopbar={isTopbar}
+          onHover={setActive}
+          onSelect={goToHit}
+        />
       )}
     </div>
   )
