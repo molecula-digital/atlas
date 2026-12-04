@@ -1,15 +1,5 @@
-import type { BadgeTone } from '@/components/ui/Badge'
 import type { Entry, Job } from '@/payload-types'
 import { toPublicMediaUrl } from '@/lib/media-url'
-
-/** Badge tone per job type; color stays on badges, rows stay neutral. */
-export const JOB_TYPE_TONE: Record<string, BadgeTone> = {
-  'full-time': 'accent',
-  'part-time': 'sky',
-  contract: 'violet',
-  freelance: 'amber',
-  volunteer: 'rose',
-}
 
 /** The publishing organization, when the job is linked to an entry. */
 export function jobCompany(job: Pick<Job, 'entry'>) {

@@ -90,7 +90,6 @@ export function ProfileForm() {
   return (
     <div>
       <FormSection
-        label="01 / perfil"
         title="Información personal"
         description="Datos básicos que aparecen en tu perfil."
       >
@@ -199,7 +198,6 @@ export function ProfileForm() {
       </FormSection>
 
       <FormSection
-        label="02 / biografía"
         title="Sobre ti"
         description="Biografía en Markdown. Se muestra en tu perfil público."
       >
@@ -217,7 +215,6 @@ export function ProfileForm() {
       </FormSection>
 
       <FormSection
-        label="03 / contacto"
         title="Contacto y redes"
         description="Correo y teléfono para tu tarjeta Wallet (no se publican en /personas). Los enlaces sí aparecen en tu perfil."
       >
@@ -282,7 +279,6 @@ export function ProfileForm() {
       </FormSection>
 
       <FormSection
-        label="04 / newsletter"
         title="Newsletter"
         description="Correos del ecosistema tech de Sinaloa. Máximo uno al mes."
       >
@@ -295,7 +291,6 @@ export function ProfileForm() {
       </FormSection>
 
       <FormSection
-        label="05 / visibilidad"
         title="Visibilidad"
         description="Controla si tu perfil aparece en el directorio de personas."
       >

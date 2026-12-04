@@ -105,7 +105,7 @@ export default buildConfig({
       collections: {
         media: {
           prefix: 'media',
-          // Always emit the public CDN (or local MinIO) URL — never the R2 API host.
+          // Always emit the public CDN (or local Garage) URL — never the R2 API host.
           generateFileURL: ({ filename, prefix = '' }) =>
             buildMediaFileUrl(filename, prefix),
         },

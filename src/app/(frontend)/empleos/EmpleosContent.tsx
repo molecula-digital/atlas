@@ -11,7 +11,7 @@ import { JobCardSkeleton } from '@/components/entries/JobCardSkeleton'
 import { getCityName, JOB_TYPE_LABELS, MODALITY_LABELS } from '@/config'
 import { flattenArray } from '@/lib/utils'
 import type { Job } from '@/payload-types'
-import { JOB_TYPE_TONE, jobCompany } from './job-style'
+import { jobCompany } from './job-style'
 
 const PAGE_SIZE = 12
 
@@ -65,9 +65,7 @@ function JobRow({ job }: { job: Job }) {
           </div>
         )}
         <div className="mt-2.5 flex flex-wrap items-center gap-2 sm:hidden">
-          <Badge tone={JOB_TYPE_TONE[job.type as string] ?? 'neutral'}>
-            {typeLabel}
-          </Badge>
+          <Badge tone="neutral">{typeLabel}</Badge>
           {job.compensation && (
             <span className="font-mono text-xs text-primary">
               {job.compensation as string}
@@ -77,9 +75,7 @@ function JobRow({ job }: { job: Job }) {
       </div>
 
       <div className="hidden shrink-0 flex-col items-end gap-2 sm:flex">
-        <Badge tone={JOB_TYPE_TONE[job.type as string] ?? 'neutral'}>
-          {typeLabel}
-        </Badge>
+        <Badge tone="neutral">{typeLabel}</Badge>
         {job.compensation && (
           <span className="max-w-48 truncate font-mono text-xs text-primary">
             {job.compensation as string}

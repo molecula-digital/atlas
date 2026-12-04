@@ -126,7 +126,7 @@ export function MyEntries() {
                       Publicado
                     </Badge>
                   ) : (
-                    <Badge tone="amber">
+                    <Badge tone="neutral">
                       <Clock className="size-3" aria-hidden="true" />
                       Pendiente
                     </Badge>

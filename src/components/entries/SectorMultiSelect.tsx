@@ -94,7 +94,7 @@ export function FilterDropdown({
         : `${label} · ${selected.length}`)
 
   return (
-    <div ref={rootRef} className={cn('sm:relative', className)}>
+    <div ref={rootRef} className={cn('max-w-full sm:relative', className)}>
       <button
         type="button"
         aria-haspopup="listbox"
@@ -103,7 +103,7 @@ export function FilterDropdown({
         aria-label={`${label}: ${selected.length > 0 ? triggerText : 'todos'}`}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          'inline-flex h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+          'inline-flex h-8 max-w-full cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
           isActive
             ? 'border-transparent bg-elevated text-primary'
             : 'border-border bg-card text-secondary hover:bg-elevated hover:text-primary',
@@ -113,7 +113,7 @@ export function FilterDropdown({
           className={cn('size-3.5 shrink-0', isActive && 'text-accent')}
           aria-hidden="true"
         />
-        <span className="truncate">{triggerText}</span>
+        <span className="min-w-0 truncate">{triggerText}</span>
         <ChevronDown
           className={cn(
             'size-3.5 shrink-0 text-muted transition-transform',

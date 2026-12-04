@@ -44,12 +44,9 @@ export function WhatsAppCta({
           <WhatsAppIcon className="size-5 text-accent" />
         </span>
         <div className="min-w-0">
-          <p className="font-mono text-xs lowercase text-muted">
-            comunidad / whatsapp
-          </p>
           <Heading
             id={titleId}
-            className="mt-2 font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
+            className="font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
           >
             Únete a la conversación
           </Heading>

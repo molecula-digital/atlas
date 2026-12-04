@@ -130,17 +130,6 @@ export function EditEntryForm() {
     handleSave,
   } = useEntryEditor(id)
 
-  // Section numbers for the mono labels; the type-specific section is
-  // optional, so the ones after it shift.
-  const hasDetails = entry
-    ? isStartupLike(entry.entryType) ||
-      entry.entryType === 'community' ||
-      entry.entryType === 'person'
-    : false
-  const num = (n: number) => String(n).padStart(2, '0')
-  const socialNum = num(hasDetails ? 5 : 4)
-  const tagsNum = num(hasDetails ? 6 : 5)
-
   return (
     <AuthGuard>
       <div className="mx-auto max-w-4xl pb-16">
@@ -223,7 +212,6 @@ export function EditEntryForm() {
             >
               {/* ── Images ── */}
               <FormSection
-                label="01 / imágenes"
                 title="Imágenes"
                 description="Logo y portada de tu entrada en el directorio."
               >
@@ -291,7 +279,7 @@ export function EditEntryForm() {
               </FormSection>
 
               {/* ── Basic info ── */}
-              <FormSection label="02 / información" title="Información básica">
+              <FormSection title="Información básica">
                 <Field label="Nombre" required>
                   <input
                     type="text"
@@ -339,7 +327,6 @@ export function EditEntryForm() {
 
               {/* ── Body (Markdown) ── */}
               <FormSection
-                label="03 / descripción"
                 title="Descripción"
                 description="El contenido principal de tu entrada."
               >
@@ -359,7 +346,7 @@ export function EditEntryForm() {
 
               {/* ── Type-specific: Startup-like ── */}
               {isStartupLike(entry.entryType) && (
-                <FormSection label="04 / detalles" title="Detalles">
+                <FormSection title="Detalles">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Sector">
                       <Select
@@ -458,10 +445,7 @@ export function EditEntryForm() {
 
               {/* ── Type-specific: Community ── */}
               {entry.entryType === 'community' && (
-                <FormSection
-                  label="04 / comunidad"
-                  title="Detalles de comunidad"
-                >
+                <FormSection title="Detalles de comunidad">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Número de miembros">
                       <input
@@ -491,7 +475,7 @@ export function EditEntryForm() {
 
               {/* ── Type-specific: Person ── */}
               {entry.entryType === 'person' && (
-                <FormSection label="04 / perfil" title="Perfil profesional">
+                <FormSection title="Perfil profesional">
                   <div className="grid gap-4 sm:grid-cols-2">
                     <Field label="Rol">
                       <input
@@ -548,10 +532,7 @@ export function EditEntryForm() {
               )}
 
               {/* ── Social links ── */}
-              <FormSection
-                label={`${socialNum} / redes`}
-                title="Redes sociales"
-              >
+              <FormSection title="Redes sociales">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="X (Twitter)">
                     <input
@@ -625,7 +606,6 @@ export function EditEntryForm() {
 
               {/* ── Tags ── */}
               <FormSection
-                label={`${tagsNum} / etiquetas`}
                 title="Etiquetas"
                 description="Agrega hasta 10 etiquetas descriptivas."
               >

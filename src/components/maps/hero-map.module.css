@@ -50,7 +50,7 @@
 
 .muniLive:hover path,
 .muniLive.muniOn path {
-  fill: color-mix(in srgb, var(--color-accent) 70%, var(--land));
+  fill: color-mix(in srgb, var(--color-accent) 55%, var(--land));
 }
 
 .muni:focus {

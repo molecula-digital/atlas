@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react'
 import type { TechEvent } from '@/lib/events'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { EventLinkCard } from './EventLinkCard'
@@ -10,7 +11,7 @@ export function OtherEventsSection({ events }: { events: TechEvent[] }) {
     <section aria-labelledby="otros-eventos" className="mt-14 md:mt-20">
       <SectionHeader
         id="otros-eventos"
-        label="agenda / próximos"
+        icon={CalendarDays}
         title="Otros eventos"
         href="/eventos"
         linkLabel="Ver todos"

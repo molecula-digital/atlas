@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, Newspaper } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { draftMode } from 'next/headers'
 import { RichText } from '@payloadcms/richtext-lexical/react'
@@ -375,7 +375,7 @@ export default async function NewsDetailPage({
         <section aria-labelledby="mas-noticias" className="mt-14 md:mt-20">
           <SectionHeader
             id="mas-noticias"
-            label="relacionadas"
+            icon={Newspaper}
             title="Más noticias"
             href="/noticias"
             linkLabel="Ver todas"

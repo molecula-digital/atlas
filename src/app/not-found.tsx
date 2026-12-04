@@ -19,7 +19,7 @@ export default function NotFound() {
           <MotionProvider>
             <SiteShell>
               {/* Same main padding and frame as the (frontend) layout. */}
-              <main id="main" className="flex-1 pt-6 pb-4 md:pt-10">
+              <main id="main" className="flex-1 pt-4 pb-4 md:pt-6">
                 <SiteFrame>
                   <NotFoundContent />
                 </SiteFrame>

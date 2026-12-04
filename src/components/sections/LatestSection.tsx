@@ -1,3 +1,4 @@
+import { Clock } from 'lucide-react'
 import { EntryStrip } from '@/components/entries/EntryStrip'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { Stagger, StaggerItem } from '@/components/motion/Reveal'
@@ -16,7 +17,7 @@ export function LatestSection({ entries }: { entries: HomeEntry[] }) {
     <section aria-labelledby="nuevos-title" className="mt-14 md:mt-20">
       <SectionHeader
         id="nuevos-title"
-        label="04 / recientes"
+        icon={Clock}
         title="Lo más nuevo"
         description="Los últimos registros que se sumaron al directorio."
       />

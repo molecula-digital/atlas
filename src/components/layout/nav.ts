@@ -1,5 +1,4 @@
 import {
-  Briefcase,
   CalendarDays,
   FolderOpen,
   Home,
@@ -22,10 +21,9 @@ export interface NavItem {
 export const EXPLORE_NAV: NavItem[] = [
   { href: '/', label: 'Inicio', icon: Home },
   { href: '/directorio', label: 'Directorio', icon: FolderOpen },
-  { href: '/#map', label: 'Mapa', icon: Map },
+  { href: '/mapa', label: 'Mapa', icon: Map },
   { href: '/eventos', label: 'Eventos', icon: CalendarDays },
   { href: '/noticias', label: 'Noticias', icon: Newspaper },
-  { href: '/empleos', label: 'Empleos', icon: Briefcase },
   { href: '/comunidad', label: 'Comunidad', icon: Images },
 ]
 

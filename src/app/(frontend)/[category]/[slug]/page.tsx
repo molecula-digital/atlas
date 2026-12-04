@@ -47,6 +47,7 @@ import {
   Briefcase,
   GraduationCap,
   BadgeCheck,
+  Sparkles,
   Tag as TagIcon,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -467,13 +468,13 @@ export default async function EntryDetailPage({
                 </Badge>
               )}
               {entry.availableForHire && (
-                <Badge tone="success">
+                <Badge tone="neutral">
                   <UserCheck className="size-3" aria-hidden="true" />
                   Disponible
                 </Badge>
               )}
               {entry.availableForMentoring && (
-                <Badge tone="info">
+                <Badge tone="neutral">
                   <GraduationCap className="size-3" aria-hidden="true" />
                   Mentoría
                 </Badge>
@@ -645,7 +646,7 @@ export default async function EntryDetailPage({
         <section aria-labelledby="mira-mas" className="mt-14 md:mt-20">
           <SectionHeader
             id="mira-mas"
-            label="relacionados"
+            icon={Sparkles}
             title="Mira más"
             href={`/${config.slug}`}
             linkLabel={`Ver ${config.labelPlural.toLowerCase()}`}

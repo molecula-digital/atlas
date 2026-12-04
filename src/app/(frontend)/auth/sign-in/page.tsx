@@ -4,8 +4,7 @@ import { SignInButton } from '@/components/auth/SignInButton'
 
 export const metadata: Metadata = {
   title: 'Iniciar sesión',
-  description:
-    'Inicia sesión en Tech Atlas para administrar tus registros y publicar empleos.',
+  description: 'Inicia sesión en Tech Atlas para administrar tus registros.',
   robots: { index: false },
 }
 
@@ -22,14 +21,11 @@ export default function SignInPage() {
         className="mb-6 size-14 rounded-xl border border-border"
       />
 
-      <p className="mb-2 font-mono text-xs lowercase text-muted">
-        tech atlas / cuenta
-      </p>
       <h1 className="text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary">
         Iniciar sesión
       </h1>
       <p className="mt-3 text-[15px] leading-relaxed text-secondary">
-        Inicia sesión para administrar tus registros y publicar empleos.
+        Inicia sesión para administrar tus registros.
       </p>
 
       <div className="mt-8 w-full">

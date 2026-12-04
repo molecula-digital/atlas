@@ -6,10 +6,7 @@ import { usePaginatedData } from '@/hooks/usePaginatedData'
 import { Pagination } from '@/components/ui/Pagination'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { NewsCard } from '@/components/news/NewsCard'
-import {
-  newsCategoryIcon,
-  newsCategoryIconClass,
-} from '@/components/news/NewsCategoryBadge'
+import { newsCategoryIcon } from '@/components/news/NewsCategoryBadge'
 import { Stagger, StaggerItem } from '@/components/motion/Reveal'
 import { NEWS_CATEGORIES, isNewsCategory } from '@/lib/news-categories'
 import type { NewsCardData } from '@/lib/news'
@@ -100,7 +97,7 @@ export default function NoticiasContent({
       label: c.label as string,
       count: counts[c.value] ?? 0,
       Icon: newsCategoryIcon(c.value),
-      iconClass: newsCategoryIconClass(c.value),
+      iconClass: 'text-muted',
     })),
   ]
 

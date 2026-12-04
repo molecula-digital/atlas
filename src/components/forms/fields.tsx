@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button-variants'
 
 /**
- * Form kit for the dashboard and submit flows (docs/design-system.md):
+ * Form kit for the dashboard and submit flows (DESIGN.md):
  * calm `rounded-xl` inputs on `bg-card`, small sentence-case labels, muted
  * hints, and hairline-separated sections. Presentational only — callers keep
  * their own state and handlers.

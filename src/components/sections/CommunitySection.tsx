@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Users } from 'lucide-react'
 import { Reveal } from '@/components/motion/Reveal'
 import { CommunityPhotoMosaic } from '@/components/community/CommunityPhotoMosaic'
 import { WhatsAppJoinLink } from '@/components/community/WhatsAppJoinLink'
@@ -44,14 +44,14 @@ export async function CommunitySection() {
           )}
 
           <div className="flex min-w-0 flex-col p-4 sm:p-6 xl:p-8">
-            <p className="font-mono text-xs lowercase text-muted">
-              03 / comunidad
-            </p>
             <h2
               id="comunidad-title"
-              className="mt-2 font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
+              className="flex items-center gap-3 font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
             >
-              Únete a la comunidad
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent">
+                <Users className="size-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">Únete a la comunidad</span>
             </h2>
             <p className="mt-4 max-w-md text-[15px] leading-relaxed text-secondary">
               Meetups, talleres y la gente del ecosistema. La conversación sigue
@@ -80,10 +80,7 @@ export async function CommunitySection() {
             </div>
 
             <div className="mt-8 border-t border-border pt-6 xl:mt-auto">
-              <p className="font-mono text-xs lowercase text-muted">
-                {NEWSLETTER.title}
-              </p>
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-secondary">
+              <p className="max-w-md text-sm leading-relaxed text-secondary">
                 {NEWSLETTER.description}
               </p>
               <NewsletterSignup

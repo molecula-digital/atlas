@@ -80,9 +80,6 @@ function UnsubscribeForm() {
       <span className="mb-5 flex size-12 items-center justify-center rounded-xl border border-border bg-elevated">
         <MailX className="size-5 text-accent" aria-hidden="true" />
       </span>
-      <p className="mb-2 font-mono text-xs lowercase text-muted">
-        newsletter / suscripción
-      </p>
       <h1 className="text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary">
         {NEWSLETTER.unsubscribeTitle}
       </h1>

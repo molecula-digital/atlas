@@ -10,10 +10,7 @@ export default function EventTypeBadge({
   className?: string
 }) {
   return (
-    <Badge
-      tone={isInPerson ? 'success' : 'info'}
-      className={cn('lowercase', className)}
-    >
+    <Badge tone="neutral" className={cn('lowercase', className)}>
       {isInPerson ? 'Presencial' : 'Virtual'}
     </Badge>
   )

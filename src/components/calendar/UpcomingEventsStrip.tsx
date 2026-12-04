@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { MapPin } from 'lucide-react'
+import { CalendarDays, MapPin } from 'lucide-react'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { useEventsData } from '@/hooks/useEventsData'
 import type { TechEvent } from '@/hooks/useEventsData'
@@ -131,7 +131,7 @@ export default function UpcomingEventsStrip({
     <section id="eventos" aria-labelledby="eventos-title" className={className}>
       <SectionHeader
         id="eventos-title"
-        label="02 / eventos"
+        icon={CalendarDays}
         title="Próximos eventos"
         description="Meetups, talleres y conferencias en el ecosistema tech de Sinaloa."
         href="/eventos"

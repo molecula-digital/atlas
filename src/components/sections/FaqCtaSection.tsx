@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, Plus } from 'lucide-react'
+import { ArrowRight, CircleHelp, Plus } from 'lucide-react'
 import { FaqAccordion } from './FaqAccordion'
 import {
   SECTION_LINK_CLASS,
@@ -21,7 +21,7 @@ export function FaqCtaSection({ total }: { total: number }) {
         <Reveal className="min-w-0">
           <SectionHeader
             id="faq-title"
-            label="05 / preguntas"
+            icon={CircleHelp}
             title="Preguntas frecuentes"
             description="Sobre el directorio y cómo aparecer en él."
           />
@@ -33,17 +33,14 @@ export function FaqCtaSection({ total }: { total: number }) {
             aria-labelledby="cta-title"
             className="rounded-2xl border border-border bg-card p-6 md:p-8"
           >
-            <span className="flex size-12 items-center justify-center rounded-xl border border-border bg-elevated text-accent">
-              <Plus className="size-5" aria-hidden="true" />
-            </span>
-            <p className="mt-6 font-mono text-xs lowercase text-muted">
-              súmate
-            </p>
             <h2
               id="cta-title"
-              className="mt-2 font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
+              className="flex items-center gap-3 font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
             >
-              ¿Construyes desde Sinaloa?
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent">
+                <Plus className="size-4" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">¿Construyes desde Sinaloa?</span>
             </h2>
             <p className="mt-4 text-[15px] leading-relaxed text-secondary">
               Agrega tu startup, consultora, comunidad o perfil y aparece junto

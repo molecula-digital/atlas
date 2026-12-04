@@ -4,14 +4,12 @@ import { ENTRY_TYPES, ENTRY_TYPE_CONFIG } from '@/config'
 import { CountUp } from '@/components/motion/CountUp'
 import { Stagger, StaggerItem } from '@/components/motion/Reveal'
 import type { EntryCounts } from '@/lib/entry-counts'
-import { ENTRY_TYPE_ICON_CLASS } from '@/lib/entry-type-style'
 import { ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
-import { cn } from '@/lib/utils'
 
 /**
  * Entries per type in a hairline-ruled grid (uplink style): each cell is a
- * category link with a big count and a lowercase mono label. The 1px rules
- * are the container's background showing through a 1px gap.
+ * category link with a big count, a lowercase mono label and the category
+ * icon as a large, semi-opaque watermark.
  */
 export function StatsSection({ counts }: { counts: EntryCounts }) {
   const stats = ENTRY_TYPES.map((type) => {
@@ -40,28 +38,25 @@ export function StatsSection({ counts }: { counts: EntryCounts }) {
             <Link
               href={`/${slug}`}
               title={description}
-              className="group flex h-full flex-col gap-6 p-4 transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:p-5"
+              className="group relative flex h-full flex-col justify-end overflow-hidden px-3 py-2.5 transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:px-3.5 md:py-3"
             >
-              <span className="flex items-center justify-between">
-                {Icon ? (
-                  <Icon
-                    className={cn('size-4', ENTRY_TYPE_ICON_CLASS[type])}
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <span />
-                )}
-                <ArrowUpRight
-                  className="size-4 text-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+              {Icon && (
+                <Icon
                   aria-hidden="true"
+                  strokeWidth={1.25}
+                  className="pointer-events-none absolute -right-3 -bottom-3 size-16 text-primary/[0.08] transition-colors duration-300 group-hover:text-accent/[0.16]"
                 />
-              </span>
-              <span className="mt-auto min-w-0">
+              )}
+              <ArrowUpRight
+                className="absolute top-2 right-2 size-3.5 text-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+                aria-hidden="true"
+              />
+              <span className="relative z-10 min-w-0">
                 <CountUp
                   value={count}
-                  className="block text-4xl font-semibold leading-none tabular-nums tracking-[-0.04em] text-primary md:text-5xl"
+                  className="block text-3xl font-semibold leading-none tabular-nums tracking-[-0.04em] text-primary"
                 />
-                <span className="mt-2 block font-mono text-xs leading-snug lowercase text-muted transition-colors group-hover:text-secondary">
+                <span className="mt-1 block font-mono text-xs leading-snug lowercase text-muted transition-colors group-hover:text-secondary">
                   {label}
                 </span>
               </span>

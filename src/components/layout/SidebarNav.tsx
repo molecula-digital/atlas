@@ -1,10 +1,12 @@
 'use client'
 
+import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LayoutDashboard, Plus } from 'lucide-react'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import { AtlasLogo } from '@/components/layout/AtlasLogo'
+import { LiveSearch } from '@/components/entries/LiveSearch'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { useSession } from '@/lib/auth-client'
 import { formatCappedCount } from '@/lib/format'
@@ -58,12 +60,11 @@ function NavRow({
         <Icon
           className={cn(
             'size-4 shrink-0',
-            iconClassName ??
-              (active
-                ? accentActive
-                  ? 'text-accent'
-                  : 'text-primary'
-                : 'text-muted'),
+            active
+              ? accentActive
+                ? 'text-accent'
+                : 'text-primary'
+              : (iconClassName ?? 'text-muted'),
           )}
           aria-hidden="true"
         />
@@ -104,6 +105,15 @@ export function SidebarNav({
 }) {
   const pathname = usePathname()
   const { data: session, isPending } = useSession()
+  // The session is unknown during SSR, so the skeleton must be the first
+  // render on both sides. Rendering the link on the server and the skeleton on
+  // the client hydrated two different trees. `useSyncExternalStore` returns
+  // false on the server and during hydration, true once mounted.
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  )
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -117,6 +127,16 @@ export function SidebarNav({
           >
             <AtlasLogo className="h-5 w-auto" priority />
           </Link>
+        </div>
+      )}
+
+      {showLogo && (
+        <div className="px-3 pb-2">
+          <LiveSearch
+            label="Buscar en el directorio"
+            placeholder="Buscar"
+            inputClassName="h-9 rounded-lg border-transparent bg-elevated pl-3 text-sm focus:bg-card"
+          />
         </div>
       )}
 
@@ -161,7 +181,7 @@ export function SidebarNav({
           <span className="font-mono text-xs lowercase text-muted">tema</span>
           <ThemeToggle />
         </div>
-        {isPending ? (
+        {!mounted || isPending ? (
           <div
             aria-hidden="true"
             className="h-12 animate-pulse rounded-xl bg-elevated"
@@ -202,7 +222,7 @@ export function SidebarNav({
             })}
           >
             <Plus className="size-4" aria-hidden="true" />
-            Crear cuenta
+            Agrega tu perfil
           </Link>
         )}
       </div>

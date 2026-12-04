@@ -1,11 +1,13 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export interface SectionHeaderProps {
   title: React.ReactNode
   /** Small lowercase mono label above the title, e.g. "01 / eventos". */
   label?: string
+  /** Brand-accent icon shown beside the title. */
+  icon?: LucideIcon
   /** Muted line under the title. */
   description?: React.ReactNode
   /** Right-aligned link, e.g. to the full listing. */
@@ -34,6 +36,7 @@ export const SECTION_LINK_CLASS =
 export function SectionHeader({
   title,
   label,
+  icon: Icon,
   description,
   href,
   linkLabel = 'Ver todo',
@@ -56,9 +59,14 @@ export function SectionHeader({
         )}
         <Heading
           id={id}
-          className="font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
+          className="flex items-center gap-3 font-sans text-2xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-[1.75rem]"
         >
-          {title}
+          {Icon && (
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent">
+              <Icon className="size-4" aria-hidden="true" />
+            </span>
+          )}
+          <span className="min-w-0">{title}</span>
         </Heading>
         {description && (
           <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-secondary">

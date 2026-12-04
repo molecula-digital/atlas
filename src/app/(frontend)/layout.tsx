@@ -38,7 +38,7 @@ export default function FrontendLayout({
                 place is what stops that happening again — pages should not set
                 their own py-* on the outermost element.
               */}
-              <main id="main" className="flex-1 pt-6 pb-4 md:pt-10">
+              <main id="main" className="flex-1 pt-4 pb-4 md:pt-6">
                 <SiteFrame>{children}</SiteFrame>
               </main>
             </SiteShell>

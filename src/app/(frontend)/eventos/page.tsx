@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, CalendarRange, History } from 'lucide-react'
 import EventCalendar from '@/components/calendar/EventCalendar'
 import { PastEventsTimeline } from '@/components/calendar/PastEventsTimeline'
 import { UpcomingEventsSchedule } from '@/components/calendar/UpcomingEventsSchedule'
@@ -125,7 +125,7 @@ export default async function EventosPage() {
       <section aria-labelledby="proximos-eventos">
         <SectionHeader
           id="proximos-eventos"
-          label="01 / próximos"
+          icon={CalendarDays}
           title="Próximos eventos"
         />
         <UpcomingEventsSchedule
@@ -141,7 +141,7 @@ export default async function EventosPage() {
       >
         <SectionHeader
           id="calendario-eventos"
-          label="02 / calendario"
+          icon={CalendarRange}
           title="Calendario"
           description="Explora el mes y salta a cualquier evento."
         />
@@ -156,7 +156,7 @@ export default async function EventosPage() {
         >
           <SectionHeader
             id="eventos-pasados"
-            label="03 / archivo"
+            icon={History}
             title="Lo que ya pasó"
             description="Meetups, talleres y conferencias que ya dejaron huella."
           />

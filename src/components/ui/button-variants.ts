@@ -2,7 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 /**
- * The one button styling source in the app: pills (see docs/design-system.md).
+ * The one button styling source in the app: pills (see DESIGN.md).
  *
  * - `primary`: light pill on dark (`bg-primary text-background`), the
  *   neutral high-emphasis action.

@@ -32,7 +32,7 @@ export const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 export const MAX_QUERY_LENGTH = 80
 
 /** Delay between the last keystroke and the search request. */
-const QUERY_DEBOUNCE_MS = 350
+const QUERY_DEBOUNCE_MS = 150
 
 /**
  * Window event the top-bar search fires while the directory is already on

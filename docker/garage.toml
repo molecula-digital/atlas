@@ -1,0 +1,25 @@
+# Local single-node Garage. Not for production.
+metadata_dir = "/metadata"
+data_dir = "/data"
+db_engine = "sqlite"
+
+replication_factor = 1
+
+rpc_bind_addr = "[::]:3901"
+rpc_public_addr = "127.0.0.1:3901"
+rpc_secret = "7c3e9a1b4d8f20e6a5c7b9d1e3f5082a6b4c7d9e1f3a5b7c9d0e2f4a6b8c0d1e"
+
+[s3_api]
+s3_region = "us-east-1"
+api_bind_addr = "[::]:3900"
+root_domain = ".s3.garage.localhost"
+
+[s3_web]
+bind_addr = "[::]:3902"
+root_domain = ".web.garage.localhost"
+index = "index.html"
+
+[admin]
+api_bind_addr = "[::]:3903"
+admin_token = "atlas-local-admin"
+metrics_token = "atlas-local-metrics"

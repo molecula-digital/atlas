@@ -2,25 +2,19 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { Menu, Plus, Search, X } from 'lucide-react'
+import { Menu, Search, X } from 'lucide-react'
 import { AtlasLogo } from '@/components/layout/AtlasLogo'
 import { SidebarNav } from '@/components/layout/SidebarNav'
 import { SiteFrame } from '@/components/layout/SiteFrame'
 import { MatrixBackground } from '@/components/layout/MatrixBackground'
 import { buttonVariants } from '@/components/ui/button-variants'
-import {
-  DIRECTORY_SEARCH_EVENT,
-  MAX_QUERY_LENGTH,
-  normalizeQuery,
-} from '@/components/entries/useDirectoryFilters'
 
 /**
- * The app shell: a fixed left sidebar on lg+, a slim top bar in the content
- * column (transparent and scrolling with the page on lg; sticky below lg so
- * the menu button stays reachable), and a drawer with the same sidebar below
- * lg. The page (main + footer) renders as `children` inside the content
+ * The app shell: a fixed left sidebar on lg+ (logo, search, nav, account), a
+ * sticky top bar below lg (menu, logo, search), and a drawer with the same
+ * sidebar. The page (main + footer) renders as `children` inside the content
  * column.
  *
  * The sidebar's per-type counts come from the same `getEntryCounts()` data
@@ -135,7 +129,7 @@ function useTypeCounts(): Record<string, number> | null {
 
 function TopBar() {
   return (
-    <header className="sticky top-0 z-30 h-14 shrink-0 border-b border-border bg-background/80 backdrop-blur-xl lg:relative lg:border-b-0 lg:bg-transparent lg:backdrop-blur-none">
+    <header className="sticky top-0 z-30 h-14 shrink-0 border-b border-border bg-background/80 backdrop-blur-xl lg:hidden">
       <SiteFrame
         outerClassName="h-full"
         className="flex h-full items-center justify-between gap-3"
@@ -163,20 +157,7 @@ function TopBar() {
           </Link>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <TopBarSearch />
-          <Link
-            href="/dashboard"
-            className={buttonVariants({
-              variant: 'accent',
-              size: 'md',
-              className: 'hidden sm:inline-flex',
-            })}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            Agrega tu perfil
-          </Link>
-        </div>
+        <TopBarSearch />
       </SiteFrame>
     </header>
   )
@@ -189,62 +170,15 @@ function TopBar() {
  * /directorio.
  */
 function TopBarSearch() {
-  const router = useRouter()
-  const [value, setValue] = useState('')
-
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const q = normalizeQuery(value)
-    // A mounted listing (/directorio, /[category], /directorio/[city]) takes
-    // the query in place and cancels the event, keeping its category or
-    // municipio scope. Only when nobody handles it do we navigate.
-    const unhandled = window.dispatchEvent(
-      new CustomEvent<string>(DIRECTORY_SEARCH_EVENT, {
-        detail: q,
-        cancelable: true,
-      }),
-    )
-    if (unhandled) {
-      router.push(q ? `/directorio?q=${encodeURIComponent(q)}` : '/directorio')
-    }
-    setValue('')
-  }
-
   return (
     <>
       <Link
         href="/directorio"
         aria-label="Buscar en el directorio"
-        className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-muted transition-colors hover:bg-elevated hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:hidden"
+        className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-muted transition-colors hover:bg-elevated hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <Search className="size-4" aria-hidden="true" />
       </Link>
-      <form
-        role="search"
-        action="/directorio"
-        method="get"
-        onSubmit={onSubmit}
-        className="relative hidden md:block"
-      >
-        <label htmlFor="topbar-search" className="sr-only">
-          Buscar en el directorio
-        </label>
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
-          aria-hidden="true"
-        />
-        <input
-          id="topbar-search"
-          type="search"
-          name="q"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          maxLength={MAX_QUERY_LENGTH}
-          autoComplete="off"
-          placeholder="Buscar en el directorio"
-          className="h-9 w-60 appearance-none rounded-full border border-border bg-card pr-3.5 pl-9 text-sm text-primary transition-colors placeholder:text-muted hover:bg-elevated focus:border-accent focus:bg-card focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/50 [&::-webkit-search-cancel-button]:appearance-none"
-        />
-      </form>
     </>
   )
 }

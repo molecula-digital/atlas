@@ -20,7 +20,7 @@ import { Breadcrumb } from '@/components/ui/Breadcrumb'
 import { JobApplyLink } from '@/components/entries/JobApplyLink'
 import { MapPin, Clock, Briefcase, AlertTriangle, Wallet } from 'lucide-react'
 import { LogoTile } from '@/components/entries/LogoTile'
-import { JOB_TYPE_TONE, jobCompany } from '../job-style'
+import { jobCompany } from '../job-style'
 import { LivePreviewRefresh } from '@/components/payload/LivePreviewRefresh'
 import { safeStaticParams } from '@/lib/static-params'
 
@@ -215,7 +215,7 @@ export default async function JobDetailPage({
 
           <ul className="mt-5 flex flex-wrap items-center gap-2">
             <li>
-              <Badge tone={JOB_TYPE_TONE[job.type as string] ?? 'neutral'}>
+              <Badge tone="neutral">
                 <Briefcase className="size-3" aria-hidden="true" />
                 {typeLabel}
               </Badge>

@@ -1,11 +1,5 @@
 import Link from 'next/link'
-import {
-  ArrowLeft,
-  Briefcase,
-  CalendarDays,
-  FolderOpen,
-  Newspaper,
-} from 'lucide-react'
+import { ArrowLeft, CalendarDays, FolderOpen, Newspaper } from 'lucide-react'
 import { ArrowChip } from '@/components/ui/ArrowChip'
 import { buttonVariants } from '@/components/ui/button-variants'
 
@@ -28,12 +22,6 @@ const NAV_LINKS = [
     hint: 'lo último del ecosistema',
     icon: Newspaper,
   },
-  {
-    href: '/empleos',
-    label: 'Empleos',
-    hint: 'vacantes tech en sinaloa',
-    icon: Briefcase,
-  },
 ]
 
 /**
@@ -44,7 +32,6 @@ const NAV_LINKS = [
 export function NotFoundContent() {
   return (
     <div className="flex flex-1 flex-col justify-center py-8 md:py-16">
-      <p className="font-mono text-xs lowercase text-muted">error / 404</p>
       <p
         aria-hidden="true"
         className="mt-4 font-sans text-[6.5rem] font-semibold leading-[0.9] tracking-[-0.06em] text-primary sm:text-[9rem] md:text-[11rem]"
@@ -77,17 +64,14 @@ export function NotFoundContent() {
       </div>
 
       <nav aria-label="Secciones del sitio" className="mt-14 md:mt-20">
-        <p className="mb-4 font-mono text-xs lowercase text-muted">
-          te puede interesar /
-        </p>
-        <ul className="grid overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="grid overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-3">
           {NAV_LINKS.map(({ href, label, hint, icon: Icon }, index) => (
             <li
               key={href}
               className={
                 index === 0
                   ? undefined
-                  : 'border-t border-border sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(even)]:border-l lg:border-t-0 lg:border-l'
+                  : 'border-t border-border sm:border-t-0 sm:border-l'
               }
             >
               <Link

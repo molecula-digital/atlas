@@ -24,7 +24,7 @@ function isBucketPublicHost(hostname: string): boolean {
   )
 }
 
-/** MEDIA_URL with no trailing slash. Local MinIO or the CDN in production. */
+/** MEDIA_URL with no trailing slash. Local Garage or the CDN in production. */
 export function getMediaBaseUrl(): string {
   const fromEnv = process.env.MEDIA_URL?.trim()
   if (fromEnv) return fromEnv.replace(/\/+$/, '')

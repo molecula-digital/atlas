@@ -125,7 +125,7 @@ function CategoryChip({
   onSelect: () => void
 }) {
   return (
-    <li className="shrink-0">
+    <li className="max-w-full">
       <Link
         href={href}
         aria-current={active ? 'page' : undefined}
@@ -134,7 +134,7 @@ function CategoryChip({
           onSelect()
         }}
         className={cn(
-          'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+          'inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
           active
             ? 'border-transparent bg-primary text-background'
             : 'border-border bg-card text-secondary hover:bg-elevated hover:text-primary',
@@ -147,10 +147,10 @@ function CategoryChip({
           )}
           aria-hidden="true"
         />
-        {label}
+        <span className="min-w-0 truncate">{label}</span>
         <span
           className={cn(
-            'font-mono text-[11px] tabular-nums',
+            'shrink-0 font-mono text-[11px] tabular-nums',
             active ? 'text-background/70' : 'text-muted',
           )}
         >
@@ -207,14 +207,12 @@ export default function DirectoryFilter({
   const cityCount = cities.find((c) => c.id === activeCity)?.count
 
   let headerIcon: LucideIcon = FolderOpen
-  let headerIconClass: string | undefined
   let title = 'Ecosistema tech de Sinaloa'
   let description =
     'Startups, empresas, consultoras, comunidades y talento que construyen tecnología desde Sinaloa.'
   let headerCount = totalCount
   if (typeConfig) {
     headerIcon = ENTRY_TYPE_ICON_MAP[typeConfig.icon] ?? FolderOpen
-    headerIconClass = ENTRY_TYPE_ICON_CLASS[activeType as AtlasEntryType]
     title = typeConfig.labelPlural
     description = `${typeConfig.description}.`
     headerCount = typeCounts[activeType] ?? 0
@@ -331,100 +329,97 @@ export default function DirectoryFilter({
             : [{ label: 'Inicio', href: '/' }, { label: 'Directorio' }]
         }
         icon={headerIcon}
-        iconClassName={headerIconClass}
         label={`(${headerCount}) ${headerCount === 1 ? 'perfil' : 'perfiles'}`}
         title={title}
         description={description}
         className="pb-8 md:pb-10"
       />
 
-      <SearchField
-        value={query}
-        onChange={setQuery}
-        onSubmit={submitQuery}
-        label={`Buscar en ${searchScope}`}
-        maxLength={MAX_QUERY_LENGTH}
-        placeholder={
-          activeTypeName
-            ? `Buscar en ${activeTypeName.toLowerCase()}…`
-            : 'Buscar por nombre o eslogan…'
-        }
-        inputClassName="h-12 md:h-14 md:text-base"
-      />
+      <div className="rounded-2xl border border-border bg-card">
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          onSubmit={submitQuery}
+          label={`Buscar en ${searchScope}`}
+          maxLength={MAX_QUERY_LENGTH}
+          placeholder={
+            activeTypeName
+              ? `Buscar en ${activeTypeName.toLowerCase()}…`
+              : 'Buscar por nombre o eslogan…'
+          }
+          inputClassName="h-12 rounded-t-2xl rounded-b-none border-0 bg-transparent focus:border-transparent focus-visible:ring-0 md:text-base"
+        />
+        <div className="flex flex-col gap-2 border-t border-border px-2 py-2">
+          <nav aria-label="Categorías">
+            <ul className="flex flex-wrap gap-x-1.5 gap-y-2">
+              <CategoryChip
+                href="/directorio"
+                label="Todos"
+                count={totalCount}
+                icon={LayoutGrid}
+                active={!activeType && !activeCity}
+                onSelect={clearFilters}
+              />
+              {ENTRY_TYPES.map((type) => {
+                const config = ENTRY_TYPE_CONFIG[type]
+                return (
+                  <CategoryChip
+                    key={type}
+                    href={typeToPath(type)}
+                    label={config.labelPlural}
+                    count={typeCounts[type] ?? 0}
+                    icon={ENTRY_TYPE_ICON_MAP[config.icon] ?? LayoutGrid}
+                    iconClassName={ENTRY_TYPE_ICON_CLASS[type]}
+                    active={activeType === type}
+                    onSelect={() => selectType(type)}
+                  />
+                )
+              })}
+            </ul>
+          </nav>
+          <div className="relative flex flex-wrap items-center gap-x-1.5 gap-y-2">
+            <FilterDropdown
+              label="Municipio"
+              icon={MapPin}
+              options={cityOptions}
+              selected={activeCity ? [activeCity] : []}
+              onChange={([value]) => {
+                if (value) selectCity(value)
+                else if (activeCity) selectCity(activeCity)
+              }}
+              className="max-w-full"
+            />
+            {showSectorFilter && (
+              <SectorMultiSelect
+                selected={selectedSectors}
+                onChange={setSectors}
+                className="max-w-full"
+              />
+            )}
+            {activeFilterCount > 0 && (
+              <Link
+                href="/directorio"
+                onClick={(e) => {
+                  e.preventDefault()
+                  clearFilters()
+                }}
+                className={buttonVariants({
+                  variant: 'ghost',
+                  size: 'sm',
+                  className: 'shrink-0 text-muted',
+                })}
+              >
+                <X className="size-3.5" aria-hidden="true" />
+                Limpiar
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
       <p className="sr-only">
         Hasta {MAX_QUERY_LENGTH} caracteres. Los resultados se actualizan al
         escribir.
       </p>
-
-      {/* Filter bar: category chips, then municipio / sector / clear. */}
-      <div className="mt-4 space-y-3">
-        <nav
-          aria-label="Categorías"
-          className="-mx-4 -my-1 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:overflow-visible sm:px-0 sm:py-0 [&::-webkit-scrollbar]:hidden"
-        >
-          <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
-            <CategoryChip
-              href="/directorio"
-              label="Todos"
-              count={totalCount}
-              icon={LayoutGrid}
-              active={!activeType && !activeCity}
-              onSelect={clearFilters}
-            />
-            {ENTRY_TYPES.map((type) => {
-              const config = ENTRY_TYPE_CONFIG[type]
-              return (
-                <CategoryChip
-                  key={type}
-                  href={typeToPath(type)}
-                  label={config.labelPlural}
-                  count={typeCounts[type] ?? 0}
-                  icon={ENTRY_TYPE_ICON_MAP[config.icon] ?? LayoutGrid}
-                  iconClassName={ENTRY_TYPE_ICON_CLASS[type]}
-                  active={activeType === type}
-                  onSelect={() => selectType(type)}
-                />
-              )
-            })}
-          </ul>
-        </nav>
-
-        <div className="relative flex flex-wrap items-center gap-2">
-          <FilterDropdown
-            label="Municipio"
-            icon={MapPin}
-            options={cityOptions}
-            selected={activeCity ? [activeCity] : []}
-            onChange={([value]) => {
-              if (value) selectCity(value)
-              else if (activeCity) selectCity(activeCity)
-            }}
-          />
-          {showSectorFilter && (
-            <SectorMultiSelect
-              selected={selectedSectors}
-              onChange={setSectors}
-            />
-          )}
-          {activeFilterCount > 0 && (
-            <Link
-              href="/directorio"
-              onClick={(e) => {
-                e.preventDefault()
-                clearFilters()
-              }}
-              className={buttonVariants({
-                variant: 'ghost',
-                size: 'sm',
-                className: 'text-muted',
-              })}
-            >
-              <X className="size-3.5" aria-hidden="true" />
-              Limpiar filtros
-            </Link>
-          )}
-        </div>
-      </div>
 
       <div id="directory-results" className="mt-8 scroll-mt-20">
         <h2 className="sr-only">Resultados</h2>

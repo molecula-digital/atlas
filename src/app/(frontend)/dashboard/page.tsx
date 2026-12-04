@@ -5,19 +5,17 @@ import { useSession } from '@/lib/auth-client'
 import { AuthGuard } from '@/components/auth/AuthGuard'
 import { ProfileForm } from './profile/ProfileForm'
 import { MyEntries } from '@/components/dashboard/MyEntries'
-import { MyJobs } from '@/components/dashboard/MyJobs'
 import { CreateResourceCard } from '@/components/dashboard/CreateResourceCard'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { cn } from '@/lib/utils'
-import { Briefcase, User, FolderKanban, FolderPlus } from 'lucide-react'
+import { User, FolderKanban, FolderPlus } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-type Tab = 'profile' | 'projects' | 'jobs'
+type Tab = 'profile' | 'projects'
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'profile', label: 'Mi perfil', icon: User },
   { id: 'projects', label: 'Mis registros', icon: FolderKanban },
-  { id: 'jobs', label: 'Mis empleos', icon: Briefcase },
 ]
 
 function getInitials(name: string): string {
@@ -48,7 +46,7 @@ function DashboardContent() {
         breadcrumb={[{ label: 'Inicio', href: '/' }, { label: 'Tu panel' }]}
         label={`hola, ${firstName}`}
         title="Tu panel"
-        description="Administra tu perfil, tus registros en el directorio y tus vacantes."
+        description="Administra tu perfil y tus registros en el directorio."
         actions={
           <div className="flex max-w-full min-w-0 items-center gap-3">
             <span
@@ -71,22 +69,13 @@ function DashboardContent() {
         <h2 id="dashboard-create" className="sr-only">
           Crear
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <CreateResourceCard
-            href="/dashboard/entries/new"
-            icon={FolderPlus}
-            label="directorio"
-            title="Agregar registro"
-            description="Comparte un proyecto, comunidad, startup o perfil en el directorio."
-          />
-          <CreateResourceCard
-            href="/dashboard/jobs/new"
-            icon={Briefcase}
-            label="empleos"
-            title="Publicar empleo"
-            description="Comparte una vacante con la comunidad tech de Sinaloa."
-          />
-        </div>
+        <CreateResourceCard
+          href="/dashboard/entries/new"
+          icon={FolderPlus}
+          label="directorio"
+          title="Agregar registro"
+          description="Comparte un proyecto, comunidad, startup o perfil en el directorio."
+        />
       </section>
 
       {/* Tabs */}
@@ -130,7 +119,6 @@ function DashboardContent() {
         >
           {activeTab === 'profile' && <ProfileForm />}
           {activeTab === 'projects' && <MyEntries />}
-          {activeTab === 'jobs' && <MyJobs />}
         </div>
       </div>
     </div>

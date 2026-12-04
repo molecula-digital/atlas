@@ -28,10 +28,7 @@ export function EventTimingBadge({
   if (!label) return null
 
   return (
-    <Badge
-      tone={label === 'en_curso' ? 'success' : 'accent'}
-      className={cn('lowercase', className)}
-    >
+    <Badge tone="accent" className={cn('lowercase', className)}>
       {label === 'en_curso' ? 'En curso' : 'Hoy'}
     </Badge>
   )

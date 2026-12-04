@@ -7,10 +7,8 @@ export interface PageHeaderProps {
   /** Muted line (or paragraph) under the title. */
   description?: React.ReactNode
   breadcrumb?: BreadcrumbItem[]
-  /** Icon shown in a tile above the title. */
+  /** Brand-accent icon shown beside the title. */
   icon?: LucideIcon
-  /** Color classes for the icon (e.g. an entry type's icon color). */
-  iconClassName?: string
   /** Small lowercase mono label above the title, e.g. "(02) agenda". */
   label?: string
   /** Buttons row under the description. */
@@ -28,7 +26,6 @@ export function PageHeader({
   description,
   breadcrumb,
   icon: Icon,
-  iconClassName,
   label,
   actions,
   className,
@@ -39,19 +36,16 @@ export function PageHeader({
         <Breadcrumb items={breadcrumb} className="mb-6" />
       )}
       <div className="rounded-2xl border border-border bg-card p-5 md:p-8">
-        {Icon && (
-          <span className="mb-5 flex size-14 items-center justify-center rounded-xl border border-border bg-elevated">
-            <Icon
-              className={cn('size-6 text-accent', iconClassName)}
-              aria-hidden="true"
-            />
-          </span>
-        )}
         {label && (
           <p className="mb-3 font-mono text-xs lowercase text-muted">{label}</p>
         )}
-        <h1 className="max-w-3xl font-sans text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-5xl">
-          {title}
+        <h1 className="flex max-w-3xl items-center gap-4 font-sans text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-5xl">
+          {Icon && (
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent/12 text-accent md:size-14">
+              <Icon className="size-6" aria-hidden="true" />
+            </span>
+          )}
+          <span className="min-w-0">{title}</span>
         </h1>
         {description && (
           <div className="mt-4 max-w-2xl text-base leading-relaxed text-secondary md:text-lg">

@@ -5,7 +5,7 @@ import * as Sentry from '@sentry/nextjs'
 import Link from 'next/link'
 
 // global-error replaces the root layout, so globals.css and the theme tokens
-// are not loaded. These mirror the dark theme in docs/design-system.md.
+// are not loaded. These mirror the dark theme in DESIGN.md.
 const COLORS = {
   background: '#111111',
   card: '#1a1a1a',
@@ -103,17 +103,6 @@ export default function GlobalError({
               <path d="M12 17h.01" />
             </svg>
           </div>
-
-          <p
-            style={{
-              fontSize: 12,
-              fontFamily: MONO,
-              color: COLORS.muted,
-              margin: '0 0 12px',
-            }}
-          >
-            error / inesperado
-          </p>
 
           <h1
             style={{

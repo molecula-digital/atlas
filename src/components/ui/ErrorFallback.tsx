@@ -24,10 +24,6 @@ export function ErrorFallback({
           <AlertTriangle className="size-6 text-accent" aria-hidden="true" />
         </span>
 
-        <p className="mb-3 font-mono text-xs lowercase text-muted">
-          error / inesperado
-        </p>
-
         <h1 className="text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary md:text-4xl">
           {title}
         </h1>

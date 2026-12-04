@@ -11,6 +11,7 @@ import {
   type PublicProfileSort,
 } from '@/lib/public-profile'
 import { compareByRelevance, utcDayKey } from '@/lib/directory-sort'
+import { foldText, matchesFuzzyQuery } from '@/lib/fuzzy-query'
 import { SECTOR_OPTIONS } from '@/config'
 
 const SORT_MAP: Record<string, string> = {
@@ -40,66 +41,31 @@ function parseQuery(raw: string | null): string {
     .slice(0, MAX_QUERY_LENGTH)
 }
 
-/** Escape LIKE wildcards so `q` matches literally. */
-function escapeLike(value: string): string {
-  return value.replace(/[\\%_]/g, (ch) => `\\${ch}`)
-}
-
-/*
- * Accent- and case-insensitive matching without a DB extension: both sides are
- * folded with the same character table. SQL uses translate(lower(col), FROM,
- * TO); JS lowercases, then maps the same characters.
- */
-const FOLD_FROM = 'áàäâãéèëêíìïîóòöôõúùüûñç'
-const FOLD_TO = 'aaaaaeeeeiiiiooooouuuunc'
-
-function foldText(value: string): string {
-  let out = ''
-  for (const ch of value.toLocaleLowerCase('es')) {
-    const i = FOLD_FROM.indexOf(ch)
-    out += i === -1 ? ch : FOLD_TO[i]
-  }
-  return out
-}
-
 /** Folded words of `q`. */
 function queryWords(q: string): string[] {
   return foldText(q).split(' ').filter(Boolean)
 }
 
-function foldedColumn(column: 'name' | 'tagline') {
-  return sql`translate(lower(${sql.identifier(column)}), ${FOLD_FROM}, ${FOLD_TO})`
-}
-
 /**
- * SQL for "every word of q appears in the name or in the tagline", per word,
- * accents and case ignored. Wildcards in `q` match literally.
+ * Ids of published entries matching `q` (other filters apply afterwards).
+ * Matching is accent-insensitive and tolerates a typo per word.
  */
-function queryCondition(q: string) {
-  const hits = queryWords(q).map((word) => {
-    const pattern = `%${escapeLike(word)}%`
-    return sql`(${foldedColumn('name')} LIKE ${pattern} OR ${foldedColumn('tagline')} LIKE ${pattern})`
-  })
-  return sql`(${sql.join(hits, sql` AND `)})`
-}
-
-/** Ids of published entries matching `q` (other filters apply afterwards). */
 async function searchEntryIds(q: string): Promise<number[]> {
-  const result = await db.execute<{ id: number }>(
-    sql`SELECT id FROM payload.entries WHERE _status = 'published' AND ${queryCondition(q)}`,
+  const result = await db.execute<{
+    id: number
+    name: string | null
+    tagline: string | null
+  }>(
+    sql`SELECT id, name, tagline FROM payload.entries WHERE _status = 'published'`,
   )
-  return result.rows.map((r) => r.id)
+  return result.rows
+    .filter((row) => matchesFuzzyQuery(q, row.name, row.tagline))
+    .map((row) => row.id)
 }
 
-/**
- * Same per-word rule as `queryCondition`, for merged user profiles.
- */
+/** Same fuzzy rule as `searchEntryIds`, for merged user profiles. */
 function matchesQuery(doc: DirectoryDoc, q: string): boolean {
-  const words = queryWords(q)
-  const haystacks = [doc.name, doc.tagline]
-    .filter((field): field is string => typeof field === 'string')
-    .map(foldText)
-  return words.every((word) => haystacks.some((h) => h.includes(word)))
+  return matchesFuzzyQuery(q, doc.name, doc.tagline)
 }
 
 /** 0 exact name, 1 name prefix, 2 name contains, 3 anything else (tagline, scattered words). */
@@ -252,9 +218,9 @@ export async function GET(request: NextRequest) {
 
     const payload = await getPayloadClient()
 
-    // Text search runs in SQL (accent-insensitive, per word across name or
-    // tagline) and constrains the Payload query to the matching ids. The random
-    // path builds the same condition into its own query.
+    // Text search is accent-insensitive and tolerates a typo per word. It
+    // constrains the Payload query to the matching ids. The random path uses
+    // the same id list.
     let searchIds: number[] | null = null
     if (q && sortKey !== 'random') {
       searchIds = await searchEntryIds(q)
@@ -277,7 +243,25 @@ export async function GET(request: NextRequest) {
         )
       }
 
-      if (q) conditions.push(queryCondition(q))
+      if (q) {
+        const ids = await searchEntryIds(q)
+        if (ids.length === 0) {
+          return NextResponse.json({
+            docs: [],
+            totalDocs: 0,
+            totalPages: 1,
+            page: 1,
+            hasNextPage: false,
+            hasPrevPage: false,
+          })
+        }
+        conditions.push(
+          sql`id IN (${sql.join(
+            ids.map((id) => sql`${id}`),
+            sql`, `,
+          )})`,
+        )
+      }
 
       const whereClause = sql.join(conditions, sql` AND `)
 

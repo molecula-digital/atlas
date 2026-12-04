@@ -103,16 +103,14 @@ export default function SubmitWizard({ cities }: Props) {
   const total = STEPS.length
   const current = STEPS[state.step]
   const progress = ((state.step + 1) / total) * 100
-  const pad = (n: number) => String(n).padStart(2, '0')
 
   return (
     <form onSubmit={(e) => e.preventDefault()} className="space-y-8">
-      {/* Step indicator: "01 / 05" + progress bar */}
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-4 font-mono text-xs lowercase text-muted">
           <p>
-            <span className="text-primary">{pad(state.step + 1)}</span> /{' '}
-            {pad(total)} · {current.label}
+            paso <span className="text-primary">{state.step + 1}</span> de{' '}
+            {total} · {current.label}
           </p>
           {state.step < total - 1 && (
             <p className="hidden sm:block">

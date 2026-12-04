@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Sparkles } from 'lucide-react'
 import { FeaturedEntryTile } from '@/components/entries/FeaturedEntryTile'
 import { DirectoryCtaLink } from '@/components/entries/DirectoryCtaLink'
 import { type AtlasEntryType } from '@/config'
@@ -32,7 +32,7 @@ export function FeaturedSection({ entries }: { entries: HomeEntry[] }) {
     <section aria-labelledby="destacados-title" className="mt-14 md:mt-20">
       <SectionHeader
         id="destacados-title"
-        label="01 / directorio"
+        icon={Sparkles}
         title="Destacados"
         description="Registros destacados del directorio."
         action={

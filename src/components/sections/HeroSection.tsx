@@ -1,5 +1,5 @@
-import Image from 'next/image'
 import Link from 'next/link'
+import { AtlasLogo } from '@/components/layout/AtlasLogo'
 import { ArrowRight, Plus } from 'lucide-react'
 import { HeroMap } from '@/components/maps/HeroMap'
 import { Stagger, StaggerItem } from '@/components/motion/Reveal'
@@ -9,12 +9,12 @@ import { DirectoryCtaLink } from '@/components/entries/DirectoryCtaLink'
 import { WhatsAppJoinLink } from '@/components/community/WhatsAppJoinLink'
 import { WhatsAppIcon } from '@/components/icons/SocialIcons'
 import { ArrowChip } from '@/components/ui/ArrowChip'
-import { SearchField } from '@/components/ui/SearchField'
+import { LiveSearch } from '@/components/entries/LiveSearch'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { DIRECTORY_CTA, WHATSAPP_SURFACE } from '@/lib/analytics-events'
 
 /**
- * Home hero, after toolhub's: app-icon tile, a big tight headline, a muted
+ * Home hero: the sidebar wordmark, a big tight headline, a muted
  * subtitle, pill buttons and a full-width search. From xl up the Sinaloa map
  * sits on the right as a captioned card; below xl it follows the search.
  */
@@ -27,21 +27,12 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
       <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start xl:gap-12">
         <div className="min-w-0 xl:pt-2">
           <Stagger>
-            <StaggerItem className="flex items-center gap-3">
-              <span className="relative block size-14 shrink-0 overflow-hidden rounded-xl border border-border bg-black">
-                <Image
-                  src="/web-app-manifest-192x192.png"
-                  alt=""
-                  fill
-                  sizes="56px"
-                  className="object-cover"
-                />
-              </span>
-              <span className="min-w-0 font-mono text-xs leading-5 lowercase text-muted">
-                <span className="block text-secondary">tech atlas</span>
+            <StaggerItem>
+              <AtlasLogo className="h-8 w-auto" priority />
+              <p className="mt-3 font-mono text-xs leading-5 lowercase text-muted">
                 directorio y comunidad · {total}{' '}
                 {counts.total === 1 ? 'registro' : 'registros'}
-              </span>
+              </p>
             </StaggerItem>
           </Stagger>
 
@@ -81,9 +72,7 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
             </StaggerItem>
 
             <StaggerItem className="mt-8">
-              <SearchField
-                action="/directorio"
-                name="q"
+              <LiveSearch
                 label="Buscar en el directorio"
                 placeholder="Busca startups, consultoras, comunidades o personas…"
               />
