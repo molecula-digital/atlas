@@ -1,4 +1,4 @@
-import type { TechEvent } from '@/lib/events'
+import { parseClockTime, type TechEvent } from '@/lib/events'
 import { EVENT_TIMEZONE } from '@/config'
 
 const EVENT_TZ = EVENT_TIMEZONE
@@ -62,52 +62,6 @@ function getTimeZoneOffsetMinutes(utcDate: Date, timeZone: string): number {
     Number(parts.second),
   )
   return (asUtc - utcDate.getTime()) / 60_000
-}
-
-/**
- * Parses the time strings carried on a TechEvent.
- *
- * Payload time values may be plain strings ("6:30 PM", "18:30") or ISO timestamps
- * ("1970-01-01T18:30:00.000Z"). All of these have to be handled — naive
- * `split(':')` reads "6:30 PM" as 06:00.
- *
- * Returns null when the value is absent or unrecognised, which callers treat as
- * an all-day event rather than guessing at a wrong time.
- */
-function parseClockTime(
-  time: string | undefined,
-): { hour: number; minute: number } | null {
-  if (!time) return null
-  const value = time.trim()
-
-  const isoTime = value.match(/T(\d{2}):(\d{2})/)
-  if (isoTime) {
-    const hour = Number(isoTime[1])
-    const minute = Number(isoTime[2])
-    if (hour <= 23 && minute <= 59) return { hour, minute }
-    return null
-  }
-
-  const twelveHour = value.match(
-    /^(\d{1,2})(?::(\d{2}))?\s*([AaPp])\.?[Mm]\.?$/,
-  )
-  if (twelveHour) {
-    const hour =
-      (Number(twelveHour[1]) % 12) +
-      (twelveHour[3].toLowerCase() === 'p' ? 12 : 0)
-    const minute = Number(twelveHour[2] ?? 0)
-    if (hour <= 23 && minute <= 59) return { hour, minute }
-    return null
-  }
-
-  const twentyFourHour = value.match(/^(\d{1,2}):(\d{2})/)
-  if (twentyFourHour) {
-    const hour = Number(twentyFourHour[1])
-    const minute = Number(twentyFourHour[2])
-    if (hour <= 23 && minute <= 59) return { hour, minute }
-  }
-
-  return null
 }
 
 /** Converts a wall-clock time in `EVENT_TZ` to the equivalent UTC instant. */

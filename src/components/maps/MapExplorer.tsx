@@ -6,6 +6,7 @@ import { ENTRY_TYPES } from '@/config'
 import type { CityStat } from '@/lib/city-stats'
 import { cn } from '@/lib/utils'
 import { ChoroplethMap } from './ChoroplethMap'
+import { MunicipalityGrid } from './MunicipalityGrid'
 import { MunicipalityPanel } from './MunicipalityPanel'
 import styles from './hero-map.module.css'
 
@@ -145,68 +146,13 @@ export function MapExplorer({ cities, total, unlocated }: MapExplorerProps) {
           </p>
         </header>
 
-        <ul className="grid grid-cols-2 gap-2 p-4 sm:grid-cols-3">
-          {cities.map((city) => {
-            const isSelected = selected === city.id
-            const isActive = detailId === city.id
-            return (
-              <li key={city.id} className="min-w-0">
-                <button
-                  type="button"
-                  aria-pressed={isSelected}
-                  aria-label={`${city.name}${city.seat ? `, cabecera ${city.seat}` : ''}: ${city.total} ${
-                    city.total === 1 ? 'registro' : 'registros'
-                  }`}
-                  onClick={() => selectCity(city.id)}
-                  onMouseEnter={() => setHovered(city.id)}
-                  onMouseLeave={() => setHovered(null)}
-                  onFocus={() => setHovered(city.id)}
-                  onBlur={() => setHovered(null)}
-                  className={cn(
-                    'group flex h-full min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-                    isSelected
-                      ? 'border-accent bg-elevated'
-                      : isActive
-                        ? 'border-border bg-elevated/60'
-                        : 'border-border hover:bg-elevated/60',
-                  )}
-                >
-                  <span className="min-w-0">
-                    <span
-                      className={cn(
-                        'block truncate text-sm font-medium transition-colors',
-                        isSelected
-                          ? 'text-primary'
-                          : city.total > 0
-                            ? 'text-primary'
-                            : 'text-muted group-hover:text-primary',
-                      )}
-                    >
-                      {city.name}
-                    </span>
-                    {city.seat && (
-                      <span className="block truncate text-[11px] text-muted">
-                        {city.seat}
-                      </span>
-                    )}
-                  </span>
-                  <span
-                    className={cn(
-                      'shrink-0 font-mono text-xs tabular-nums',
-                      isSelected
-                        ? 'text-accent'
-                        : city.total > 0
-                          ? 'text-primary'
-                          : 'text-muted',
-                    )}
-                  >
-                    {city.total}
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+        <MunicipalityGrid
+          cities={cities}
+          selected={selected}
+          detailId={detailId}
+          onSelect={selectCity}
+          onHover={setHovered}
+        />
 
         {unlocated > 0 && (
           <p className="border-t border-border px-4 py-3 text-xs leading-relaxed text-muted">

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getServerSession } from '@/lib/auth-helpers'
+import { getServerSession } from '@/lib/auth'
 import { getPayloadClient } from '@/lib/payload'
 import { toPublicMediaUrl } from '@/lib/media-url'
 

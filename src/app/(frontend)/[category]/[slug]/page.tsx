@@ -52,8 +52,7 @@ import {
   Tag as TagIcon,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
-import { ENTRY_TYPE_ICON_CLASS } from '@/lib/entry-type-style'
+import { ENTRY_TYPE_ICON_CLASS, ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
 import { isStartupLike } from '@/config'
 import { WhatsAppCta } from '@/components/sections/WhatsAppCta'
 import { WHATSAPP_SURFACE } from '@/lib/analytics-events'

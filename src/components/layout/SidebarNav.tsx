@@ -3,78 +3,17 @@
 import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, Plus } from 'lucide-react'
-import ThemeToggle from '@/components/ui/ThemeToggle'
 import { AtlasLogo } from '@/components/layout/AtlasLogo'
 import { LiveSearch } from '@/components/entries/LiveSearch'
-import { buttonVariants } from '@/components/ui/button-variants'
 import { useSession } from '@/lib/auth-client'
-import { formatCappedCount } from '@/lib/format'
-import { cn } from '@/lib/utils'
 import {
   CATEGORY_NAV,
   EXPLORE_NAV,
   isNavActive,
   isNavExact,
-  type NavItem,
 } from '@/components/layout/nav'
-
-const ROW =
-  'flex h-9 items-center gap-3 rounded-xl px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent'
-
-function NavRow({
-  item,
-  active,
-  exact,
-  count,
-  onNavigate,
-}: {
-  item: NavItem
-  active: boolean
-  /** The row is the current page itself, not just a parent section. */
-  exact: boolean
-  count?: number | null
-  onNavigate?: () => void
-}) {
-  const Icon = item.icon
-  return (
-    <li>
-      <Link
-        href={item.href}
-        onClick={onNavigate}
-        aria-current={exact ? 'page' : active ? 'true' : undefined}
-        className={cn(
-          ROW,
-          active
-            ? 'bg-elevated font-medium text-primary'
-            : 'text-secondary hover:bg-elevated/60 hover:text-primary',
-        )}
-      >
-        <Icon
-          className={cn(
-            'size-4 shrink-0',
-            active ? 'text-accent' : 'text-muted',
-          )}
-          aria-hidden="true"
-        />
-        <span className="min-w-0 truncate">{item.label}</span>
-        {count != null && (
-          <span className="ml-auto font-mono text-xs tabular-nums text-muted">
-            {formatCappedCount(count)}
-          </span>
-        )}
-      </Link>
-    </li>
-  )
-}
-
-function GroupLabel({ children }: { children: string }) {
-  return (
-    <p className="mb-1.5 px-3 font-mono text-xs lowercase text-muted">
-      {children}
-    </p>
-  )
-}
+import { GroupLabel, NavRow } from './NavRow'
+import { SidebarAccount } from './SidebarAccount'
 
 /**
  * Everything in the app sidebar: logo, the Explorar and Categorías groups,
@@ -163,56 +102,14 @@ export function SidebarNav({
         </div>
       </nav>
 
-      <div className="shrink-0 space-y-3 border-t border-border p-3">
-        <div className="flex items-center justify-between px-3">
-          <span className="font-mono text-xs lowercase text-muted">tema</span>
-          <ThemeToggle />
-        </div>
-        {!mounted || isPending ? (
-          <div
-            aria-hidden="true"
-            className="h-12 animate-pulse rounded-xl bg-elevated"
-          />
-        ) : session ? (
-          <Link
-            href="/dashboard"
-            onClick={onNavigate}
-            className={cn(
-              ROW,
-              'h-auto py-2 text-secondary hover:bg-elevated hover:text-primary',
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-elevated text-sm font-semibold uppercase text-primary"
-            >
-              {(session.user.name || session.user.email || '?').charAt(0)}
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-primary">
-                {session.user.name || session.user.email}
-              </span>
-              <span className="flex items-center gap-1 font-mono text-xs lowercase text-muted">
-                <LayoutDashboard className="size-3" aria-hidden="true" />
-                Dashboard
-              </span>
-            </span>
-          </Link>
-        ) : (
-          <Link
-            href="/dashboard"
-            onClick={onNavigate}
-            className={buttonVariants({
-              variant: 'secondary',
-              size: 'md',
-              className: 'w-full',
-            })}
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            Agrega tu perfil
-          </Link>
-        )}
-      </div>
+      <SidebarAccount
+        mounted={mounted}
+        isPending={isPending}
+        signedIn={Boolean(session)}
+        name={session?.user.name}
+        email={session?.user.email}
+        onNavigate={onNavigate}
+      />
     </div>
   )
 }

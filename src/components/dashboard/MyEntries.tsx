@@ -2,8 +2,7 @@
 
 import Link from 'next/link'
 import { getCityName, ENTRY_TYPE_CONFIG, type AtlasEntryType } from '@/config'
-import { ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
-import { ENTRY_TYPE_ICON_CLASS } from '@/lib/entry-type-style'
+import { ENTRY_TYPE_ICON_CLASS, ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
 import { cn, timeAgo } from '@/lib/utils'
 import {
   CheckCircle,

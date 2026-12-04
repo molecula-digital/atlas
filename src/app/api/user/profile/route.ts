@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getServerSession } from '@/lib/auth-helpers'
+import { getServerSession } from '@/lib/auth'
 import { db } from '@/db'
 import { profiles } from '@/db/schema/profiles'
 import { and, eq, ne } from 'drizzle-orm'

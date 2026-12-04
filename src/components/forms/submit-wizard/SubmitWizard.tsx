@@ -1,13 +1,6 @@
 'use client'
 
-import {
-  ArrowLeft,
-  Send,
-  CheckCircle,
-  AlertCircle,
-  Loader2,
-} from 'lucide-react'
-import Link from 'next/link'
+import { ArrowLeft, Loader2, Send } from 'lucide-react'
 import { useWizardState } from './useWizardState'
 import { STEPS, TYPE_COPY, type CityOption } from './types'
 import StepTypeSelect from './StepTypeSelect'
@@ -15,6 +8,7 @@ import StepBasicInfo from './StepBasicInfo'
 import StepDetails from './StepDetails'
 import StepLinks from './StepLinks'
 import StepReview from './StepReview'
+import { WizardError, WizardSuccess } from './WizardResult'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { ArrowChip } from '@/components/ui/ArrowChip'
 import { FormActions } from '../fields'
@@ -40,64 +34,18 @@ export default function SubmitWizard({ cities }: Props) {
 
   if (state.result === 'success') {
     return (
-      <div className="flex flex-col items-center py-12 text-center md:py-16">
-        <span className="mb-6 flex size-14 items-center justify-center rounded-xl border border-border bg-card">
-          <CheckCircle className="size-6 text-accent" aria-hidden="true" />
-        </span>
-        <h2 className="text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary">
-          {copy?.successTitle ?? 'Registro enviado'}
-        </h2>
-        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-secondary">
-          {copy?.successMessage ??
-            'Tu registro ha sido recibido. Lo revisaremos y lo agregaremos al directorio pronto.'}
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/directorio"
-            className={buttonVariants({ variant: 'primary', size: 'lg' })}
-          >
-            Ver directorio
-            <ArrowChip />
-          </Link>
-          <Link
-            href="/dashboard"
-            className={buttonVariants({ variant: 'outline', size: 'lg' })}
-          >
-            Volver a tu panel
-          </Link>
-        </div>
-      </div>
+      <WizardSuccess
+        title={copy?.successTitle ?? 'Registro enviado'}
+        message={
+          copy?.successMessage ??
+          'Tu registro ha sido recibido. Lo revisaremos y lo agregaremos al directorio pronto.'
+        }
+      />
     )
   }
 
   if (state.result === 'error') {
-    return (
-      <div className="flex flex-col items-center py-12 text-center md:py-16">
-        <span className="mb-6 flex size-14 items-center justify-center rounded-xl border border-border bg-card">
-          <AlertCircle
-            className="size-6 text-red-600 dark:text-red-400"
-            aria-hidden="true"
-          />
-        </span>
-        <h2 className="text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary">
-          Error al enviar
-        </h2>
-        <p className="mt-3 max-w-md text-[15px] leading-relaxed text-secondary">
-          Hubo un problema al enviar tu registro. Por favor intenta de nuevo.
-        </p>
-        <button
-          type="button"
-          onClick={clearResult}
-          className={buttonVariants({
-            variant: 'primary',
-            size: 'lg',
-            className: 'mt-8',
-          })}
-        >
-          Intentar de nuevo
-        </button>
-      </div>
-    )
+    return <WizardError onRetry={clearResult} />
   }
 
   const total = STEPS.length

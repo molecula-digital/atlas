@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { getServerSession } from '@/lib/auth-helpers'
+import { getServerSession } from '@/lib/auth'
 import { getPayloadClient } from '@/lib/payload'
 import { withRateLimit } from '@/lib/rate-limit'
 

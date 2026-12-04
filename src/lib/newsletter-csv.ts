@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import { db } from '@/db'
 import { profiles } from '@/db/schema/profiles'
 import { user } from '@/db/schema/auth'
+import { normalizeEmail } from '@/lib/newsletter'
 
 export async function buildNewsletterCsv(payload: Payload): Promise<string> {
   const anonymous = await payload.find({
@@ -41,10 +42,6 @@ export async function buildNewsletterCsv(payload: Payload): Promise<string> {
   }
 
   return lines.join('\n') + '\n'
-}
-
-function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase()
 }
 
 function escapeCsv(value: string): string {

@@ -1,30 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
 import { useEventsData } from '@/hooks/useEventsData'
 import { cn } from '@/lib/utils'
-import { EVENT_SURFACE } from '@/lib/analytics'
-import { EventCardLink } from './EventCardLink'
-import { buttonVariants } from '@/components/ui/button-variants'
+import { CALENDAR_CELL, CalendarDay } from './CalendarDay'
+import { CalendarMonthHeader } from './CalendarMonthHeader'
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
-const MONTH_NAMES = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
-]
-
-const MAX_PILLS = 2
 
 function toDateKey(year: number, month: number, day: number): string {
   return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
@@ -41,13 +23,11 @@ function getMonthDays(year: number, month: number) {
   return { daysInMonth, startWeekday }
 }
 
-const CELL = 'min-h-14 bg-background p-1.5 md:min-h-24 md:p-2'
-
 function CalendarSkeleton() {
   return (
     <div className="grid grid-cols-7 gap-px bg-border" aria-hidden>
       {Array.from({ length: 35 }).map((_, i) => (
-        <div key={i} className={CELL}>
+        <div key={i} className={CALENDAR_CELL}>
           <div className="size-5 animate-pulse rounded-full bg-elevated md:size-6" />
         </div>
       ))}
@@ -60,8 +40,6 @@ function CalendarSkeleton() {
  */
 export default function EventCalendar() {
   const { events, eventsByDate, status, refetch } = useEventsData()
-  const gridSurface = EVENT_SURFACE.eventsPageCalendar
-
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth())
@@ -107,70 +85,25 @@ export default function EventCalendar() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-5">
-        <div className="min-w-0">
-          <h3 className="font-sans text-xl font-semibold leading-tight tracking-[-0.03em] text-primary md:text-2xl">
-            {MONTH_NAMES[month]}{' '}
-            <span className="font-mono text-sm font-normal tracking-normal text-muted">
-              {year}
-            </span>
-          </h3>
-          <p className="mt-1 font-mono text-xs lowercase text-muted">
-            {isLoading
-              ? 'cargando eventos…'
-              : status === 'error'
-                ? 'no pudimos cargar los eventos'
-                : monthCount === 0
-                  ? 'sin eventos este mes'
-                  : `${monthCount} evento${monthCount === 1 ? '' : 's'} este mes`}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          {!isCurrentMonth && (
-            <button
-              type="button"
-              onClick={jumpToCurrentMonth}
-              className={buttonVariants({ variant: 'secondary', size: 'sm' })}
-              aria-label="Saltar a mes actual"
-            >
-              Hoy
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={refetch}
-            disabled={status === 'loading'}
-            className={buttonVariants({
-              variant: 'ghost',
-              size: 'icon-sm',
-              className: 'text-muted',
-            })}
-            aria-label="Actualizar eventos"
-            title="Actualizar eventos"
-          >
-            <RefreshCw
-              className={cn('size-3.5', status === 'loading' && 'animate-spin')}
-            />
-          </button>
-          <button
-            type="button"
-            onClick={prevMonth}
-            className={buttonVariants({ variant: 'outline', size: 'icon-sm' })}
-            aria-label="Mes anterior"
-          >
-            <ChevronLeft className="size-4" />
-          </button>
-          <button
-            type="button"
-            onClick={nextMonth}
-            className={buttonVariants({ variant: 'outline', size: 'icon-sm' })}
-            aria-label="Mes siguiente"
-          >
-            <ChevronRight className="size-4" />
-          </button>
-        </div>
-      </div>
+      <CalendarMonthHeader
+        year={year}
+        month={month}
+        isCurrentMonth={isCurrentMonth}
+        loading={status === 'loading'}
+        onPrev={prevMonth}
+        onNext={nextMonth}
+        onToday={jumpToCurrentMonth}
+        onRefresh={refetch}
+        summary={
+          isLoading
+            ? 'cargando eventos…'
+            : status === 'error'
+              ? 'no pudimos cargar los eventos'
+              : monthCount === 0
+                ? 'sin eventos este mes'
+                : `${monthCount} evento${monthCount === 1 ? '' : 's'} este mes`
+        }
+      />
 
       <div className="grid grid-cols-7 border-t border-border">
         {WEEKDAYS.map((day) => (
@@ -192,71 +125,27 @@ export default function EventCalendar() {
             {Array.from({ length: startWeekday }).map((_, i) => (
               <div
                 key={`empty-${i}`}
-                className={cn(CELL, 'bg-card')}
+                className={cn(CALENDAR_CELL, 'bg-card')}
                 aria-hidden
               />
             ))}
 
             {Array.from({ length: daysInMonth }).map((_, i) => {
               const day = i + 1
-              const key = toDateKey(year, month, day)
-              const dayEvents = eventsByDate[key] ?? []
-              const isToday = day === todayKey
-              const overflow =
-                dayEvents.length > MAX_PILLS ? dayEvents.length - MAX_PILLS : 0
-              const hasEvents = dayEvents.length > 0
-
               return (
-                <div
+                <CalendarDay
                   key={day}
-                  className={cn(
-                    CELL,
-                    'flex flex-col transition-colors',
-                    hasEvents && 'hover:bg-card',
-                  )}
-                >
-                  <span
-                    className={cn(
-                      'inline-flex size-5 items-center justify-center self-start rounded-full font-mono text-[11px] md:size-6 md:text-xs',
-                      isToday
-                        ? 'bg-accent font-semibold text-accent-foreground'
-                        : hasEvents
-                          ? 'font-medium text-primary'
-                          : 'text-muted',
-                    )}
-                  >
-                    {day}
-                  </span>
-
-                  <div className="mt-1 min-h-0 flex-1 space-y-1">
-                    {dayEvents.slice(0, MAX_PILLS).map((ev) => (
-                      <EventCardLink
-                        key={ev.id}
-                        event={ev}
-                        surface={gridSurface}
-                        className="flex min-h-6 w-full items-center rounded-md bg-accent/12 px-1 text-left text-[10px] font-medium leading-4 text-accent transition-colors hover:bg-accent/20 md:block md:min-h-0 md:truncate md:px-1.5 md:py-0.5 md:text-[11px]"
-                        title={ev.title}
-                      >
-                        <span className="block min-w-0 truncate">
-                          {ev.title}
-                        </span>
-                      </EventCardLink>
-                    ))}
-                    {overflow > 0 && (
-                      <span className="block font-mono text-[10px] text-muted md:px-1.5 md:text-[11px]">
-                        +{overflow}
-                        <span className="hidden md:inline"> más</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
+                  day={day}
+                  events={eventsByDate[toDateKey(year, month, day)] ?? []}
+                  isToday={day === todayKey}
+                />
               )
             })}
 
             {Array.from({ length: trailing }).map((_, i) => (
               <div
                 key={`trail-${i}`}
-                className={cn(CELL, 'bg-card')}
+                className={cn(CALENDAR_CELL, 'bg-card')}
                 aria-hidden
               />
             ))}

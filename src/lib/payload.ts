@@ -1,7 +1,28 @@
 import { cache } from 'react'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 import config from '@payload-config'
 import type { AtlasEntryType } from '@/config'
+
+const PUBLISHED = { _status: { equals: 'published' as const } }
+
+type SlugCollection = 'entries' | 'news' | 'jobs' | 'events'
+
+function publishedBySlug<T extends SlugCollection>(collection: T) {
+  return cache(async (slug: string, draft = false) => {
+    const payload = await getPayloadClient()
+    const result = await payload.find({
+      collection,
+      where: {
+        slug: { equals: slug },
+        ...(draft ? {} : PUBLISHED),
+      },
+      draft,
+      overrideAccess: draft,
+      limit: 1,
+    })
+    return result.docs[0] ?? null
+  })
+}
 
 export async function getPayloadClient() {
   return getPayload({ config })
@@ -11,7 +32,7 @@ export const getPublishedEntries = cache(async (limit = 200) => {
   const payload = await getPayloadClient()
   return payload.find({
     collection: 'entries',
-    where: { _status: { equals: 'published' } },
+    where: PUBLISHED,
     limit,
     sort: '-publishDate',
   })
@@ -23,7 +44,7 @@ export const getEntriesByType = cache(
     return payload.find({
       collection: 'entries',
       where: {
-        _status: { equals: 'published' },
+        ...PUBLISHED,
         entryType: { equals: entryType },
       },
       limit,
@@ -32,20 +53,7 @@ export const getEntriesByType = cache(
   },
 )
 
-export const getEntryBySlug = cache(async (slug: string, draft = false) => {
-  const payload = await getPayloadClient()
-  const result = await payload.find({
-    collection: 'entries',
-    where: {
-      slug: { equals: slug },
-      ...(draft ? {} : { _status: { equals: 'published' } }),
-    },
-    draft,
-    overrideAccess: draft,
-    limit: 1,
-  })
-  return result.docs[0] ?? null
-})
+export const getEntryBySlug = publishedBySlug('entries')
 
 const CARD_SELECT = {
   slug: true,
@@ -72,7 +80,7 @@ export const getFeaturedEntries = cache(async () => {
   return payload.find({
     collection: 'entries',
     where: {
-      _status: { equals: 'published' },
+      ...PUBLISHED,
       featured: { equals: true },
     },
     limit: 6,
@@ -84,10 +92,7 @@ export const getFeaturedEntries = cache(async () => {
 export const getLatestEntries = cache(
   async (limit = 4, excludeSlugs: string[] = []) => {
     const payload = await getPayloadClient()
-    const where: {
-      _status: { equals: 'published' }
-      slug?: { not_in: string[] }
-    } = { _status: { equals: 'published' } }
+    const where: Where = { ...PUBLISHED }
 
     if (excludeSlugs.length > 0) {
       where.slug = { not_in: excludeSlugs }
@@ -107,33 +112,20 @@ export const getPublishedNews = cache(async (limit = 20) => {
   const payload = await getPayloadClient()
   return payload.find({
     collection: 'news',
-    where: { _status: { equals: 'published' } },
+    where: PUBLISHED,
     limit,
     sort: '-publishDate',
   })
 })
 
-export const getNewsBySlug = cache(async (slug: string, draft = false) => {
-  const payload = await getPayloadClient()
-  const result = await payload.find({
-    collection: 'news',
-    where: {
-      slug: { equals: slug },
-      ...(draft ? {} : { _status: { equals: 'published' } }),
-    },
-    draft,
-    overrideAccess: draft,
-    limit: 1,
-  })
-  return result.docs[0] ?? null
-})
+export const getNewsBySlug = publishedBySlug('news')
 
 export const getActiveJobs = cache(async (limit = 50) => {
   const payload = await getPayloadClient()
   return payload.find({
     collection: 'jobs',
     where: {
-      _status: { equals: 'published' },
+      ...PUBLISHED,
       expiresAt: { greater_than: new Date().toISOString() },
     },
     limit,
@@ -141,26 +133,13 @@ export const getActiveJobs = cache(async (limit = 50) => {
   })
 })
 
-export const getJobBySlug = cache(async (slug: string, draft = false) => {
-  const payload = await getPayloadClient()
-  const result = await payload.find({
-    collection: 'jobs',
-    where: {
-      slug: { equals: slug },
-      ...(draft ? {} : { _status: { equals: 'published' } }),
-    },
-    draft,
-    overrideAccess: draft,
-    limit: 1,
-  })
-  return result.docs[0] ?? null
-})
+export const getJobBySlug = publishedBySlug('jobs')
 
 export const getPublishedEvents = cache(async (limit = 100) => {
   const payload = await getPayloadClient()
   return payload.find({
     collection: 'events',
-    where: { _status: { equals: 'published' } },
+    where: PUBLISHED,
     limit,
     sort: 'date',
   })
@@ -173,7 +152,7 @@ export const getUpcomingEventDocs = cache(
     return payload.find({
       collection: 'events',
       where: {
-        _status: { equals: 'published' },
+        ...PUBLISHED,
         date: { greater_than_equal: today },
       },
       limit,
@@ -188,7 +167,7 @@ export const getPastEventDocs = cache(async (today: string, limit = 200) => {
   return payload.find({
     collection: 'events',
     where: {
-      _status: { equals: 'published' },
+      ...PUBLISHED,
       date: { less_than: today },
     },
     limit,
@@ -202,7 +181,7 @@ export const countEventsInYear = cache(async (year: string) => {
   const { totalDocs } = await payload.count({
     collection: 'events',
     where: {
-      _status: { equals: 'published' },
+      ...PUBLISHED,
       date: {
         greater_than_equal: `${year}-01-01`,
         less_than: `${Number(year) + 1}-01-01`,
@@ -212,27 +191,14 @@ export const countEventsInYear = cache(async (year: string) => {
   return totalDocs
 })
 
-export const getEventBySlug = cache(async (slug: string, draft = false) => {
-  const payload = await getPayloadClient()
-  const result = await payload.find({
-    collection: 'events',
-    where: {
-      slug: { equals: slug },
-      ...(draft ? {} : { _status: { equals: 'published' } }),
-    },
-    draft,
-    overrideAccess: draft,
-    limit: 1,
-  })
-  return result.docs[0] ?? null
-})
+export const getEventBySlug = publishedBySlug('events')
 
 export const getUpcomingEvents = cache(async (limit = 5) => {
   const payload = await getPayloadClient()
   return payload.find({
     collection: 'events',
     where: {
-      _status: { equals: 'published' },
+      ...PUBLISHED,
       date: { greater_than_equal: new Date().toISOString().split('T')[0] },
     },
     limit,
@@ -245,58 +211,42 @@ export const getUpcomingEvents = cache(async (limit = 5) => {
  * Priority: same entryType > same city > any other entry.
  * Only selects card-relevant fields for efficiency.
  */
+async function findEntryCards(where: Where, limit: number) {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: 'entries',
+    where: { ...PUBLISHED, ...where },
+    limit,
+    select: CARD_SELECT,
+  })
+  return result.docs
+}
+
+/**
+ * Up to 3 suggested entries for a detail page.
+ * Priority: same entryType, then same city, then any other entry.
+ */
 export const getSuggestedEntries = cache(
   async (entryId: string, entryType: string, city: string) => {
-    const payload = await getPayloadClient()
-    const TARGET = 3
+    const target = 3
+    const suggestions = await findEntryCards(
+      { entryType: { equals: entryType }, id: { not_equals: entryId } },
+      target,
+    )
+    const excludeIds = [entryId, ...suggestions.map((doc) => String(doc.id))]
 
-    // Query 1: Same entryType, exclude current entry
-    const sameTypeResult = await payload.find({
-      collection: 'entries',
-      where: {
-        _status: { equals: 'published' },
-        entryType: { equals: entryType },
-        id: { not_equals: entryId },
-      },
-      limit: TARGET,
-      select: CARD_SELECT,
-    })
-
-    const suggestions = [...sameTypeResult.docs]
-    const excludeIds = [entryId, ...suggestions.map((d) => String(d.id))]
-
-    // Query 2: Same city, exclude already-found
-    if (suggestions.length < TARGET) {
-      const remaining = TARGET - suggestions.length
-      const sameCityResult = await payload.find({
-        collection: 'entries',
-        where: {
-          _status: { equals: 'published' },
-          city: { equals: city },
-          id: { not_in: excludeIds },
-        },
-        limit: remaining,
-        select: CARD_SELECT,
-      })
-      suggestions.push(...sameCityResult.docs)
-      excludeIds.push(...sameCityResult.docs.map((d) => String(d.id)))
+    const fill = async (where: Where) => {
+      if (suggestions.length >= target) return
+      const more = await findEntryCards(
+        { ...where, id: { not_in: excludeIds } },
+        target - suggestions.length,
+      )
+      suggestions.push(...more)
+      excludeIds.push(...more.map((doc) => String(doc.id)))
     }
 
-    // Query 3: Any entry, exclude already-found
-    if (suggestions.length < TARGET) {
-      const remaining = TARGET - suggestions.length
-      const fallbackResult = await payload.find({
-        collection: 'entries',
-        where: {
-          _status: { equals: 'published' },
-          id: { not_in: excludeIds },
-        },
-        limit: remaining,
-        select: CARD_SELECT,
-      })
-      suggestions.push(...fallbackResult.docs)
-    }
-
+    await fill({ city: { equals: city } })
+    await fill({})
     return suggestions
   },
 )

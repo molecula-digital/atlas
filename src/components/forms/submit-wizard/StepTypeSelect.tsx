@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { ENTRY_TYPE_ICON_CLASS } from '@/lib/entry-type-style'
+import { ENTRY_TYPE_ICON_CLASS } from '@/lib/icons'
 import { ENTRY_TYPES, type StepProps } from './types'
 import { StepHeading } from './StepHeading'
 
