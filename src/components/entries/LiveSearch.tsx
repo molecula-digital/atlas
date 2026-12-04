@@ -79,11 +79,17 @@ export function LiveSearch({
     /^\/(startups|empresas|consultoras|comunidades|centros-de-investigacion|personas)(\/|$)/.test(
       pathname,
     )
+  // Null until this field has driven the listing. A short query is sent only
+  // after that, so mounting empty does not wipe a `q` already in the URL,
+  // and deleting back to one character or nothing does clear it.
+  const sentQuery = useRef<string | null>(null)
 
   useEffect(() => {
-    if (query.length < 2) return
+    if (!listing) return
+    const shortening = sentQuery.current !== null && sentQuery.current !== query
+    if (query.length < 2 && !shortening) return
     const timer = setTimeout(() => {
-      if (!listing) return
+      sentQuery.current = query
       window.dispatchEvent(
         new CustomEvent<string>(DIRECTORY_SEARCH_EVENT, {
           detail: query,
