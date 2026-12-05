@@ -71,7 +71,7 @@ export default async function HomePage() {
             '@type': 'Organization',
             name: 'Tech Atlas',
             url: SITE_URL,
-            logo: `${SITE_URL}/android-chrome-512x512.png`,
+            logo: `${SITE_URL}/atlas-light-bg.png`,
             description: homeDescription,
           }),
         }}
