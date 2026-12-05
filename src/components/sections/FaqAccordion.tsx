@@ -2,20 +2,38 @@
 
 import { useId, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { Plus } from 'lucide-react'
+import {
+  CircleHelp,
+  Compass,
+  Gift,
+  Plus,
+  Sparkles,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
+
+const FAQ_ICONS: Record<string, LucideIcon> = {
+  Sparkles,
+  Compass,
+  UserPlus,
+  Gift,
+  Users,
+}
 
 interface Faq {
   question: string
   answer: string
+  icon?: string
 }
 
 /** Same curve the site uses for its CSS motion (logo wink, theme toggle). */
 const EASE = [0.22, 1, 0.36, 1] as const
 
 /**
- * Numbered accordion. Answers stay in the DOM while closed (height 0, inert)
- * so their text is still in the server-rendered HTML.
+ * Accordion with one icon per question. Answers stay in the DOM while closed
+ * (height 0, inert) so their text is still in the server-rendered HTML.
  */
 export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
   const [open, setOpen] = useState<Set<number>>(() => new Set())
@@ -38,6 +56,7 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
         const isOpen = open.has(index)
         const panelId = `${baseId}-panel-${index}`
         const buttonId = `${baseId}-button-${index}`
+        const Icon = (faq.icon && FAQ_ICONS[faq.icon]) || CircleHelp
 
         return (
           <li
@@ -55,9 +74,9 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
               >
                 <span
                   aria-hidden="true"
-                  className="mt-1 w-6 shrink-0 font-mono text-xs tabular-nums text-muted"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent"
                 >
-                  {String(index + 1).padStart(2, '0')}
+                  <Icon className="size-4" />
                 </span>
                 <span className="flex-1 font-sans text-base font-semibold leading-snug tracking-[-0.01em] text-primary md:text-lg">
                   {faq.question}
@@ -97,7 +116,7 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
                 initial={false}
                 animate={{ y: isOpen ? 0 : -6 }}
                 transition={{ duration, ease: EASE }}
-                className="pr-5 pb-6 pl-5 sm:pr-16 sm:pl-[3.75rem] text-[15px] leading-relaxed text-secondary"
+                className="pr-5 pb-6 pl-5 text-[15px] leading-relaxed text-secondary sm:pr-16 sm:pl-[4.25rem]"
               >
                 {faq.answer}
               </motion.p>
