@@ -67,20 +67,15 @@ export function ProfileForm() {
 
   if (loading) {
     return (
-      <div className="animate-pulse space-y-10" aria-hidden="true">
+      <div className="max-w-xl animate-pulse space-y-5" aria-hidden="true">
         {[1, 2, 3].map((section) => (
           <div
             key={section}
-            className="grid gap-5 @3xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] @3xl:gap-10"
+            className="space-y-4 rounded-2xl border border-border bg-card p-5"
           >
-            <div className="space-y-2">
-              <div className="h-4 w-32 rounded-full bg-elevated" />
-              <div className="h-3 w-48 max-w-full rounded-full bg-elevated" />
-            </div>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="h-11 rounded-xl bg-elevated" />
-              <div className="h-11 rounded-xl bg-elevated" />
-            </div>
+            <div className="h-4 w-32 rounded-full bg-elevated" />
+            <div className="h-11 rounded-xl bg-elevated" />
+            <div className="h-11 rounded-xl bg-elevated" />
           </div>
         ))}
       </div>
@@ -88,8 +83,9 @@ export function ProfileForm() {
   }
 
   return (
-    <div>
+    <div className="@container w-full max-w-xl">
       <FormSection
+        className="md:p-5"
         title="Información personal"
         description="Datos básicos que aparecen en tu perfil."
       >
@@ -198,6 +194,7 @@ export function ProfileForm() {
       </FormSection>
 
       <FormSection
+        className="md:p-5"
         title="Sobre ti"
         description="Biografía en Markdown. Se muestra en tu perfil público."
       >
@@ -215,6 +212,7 @@ export function ProfileForm() {
       </FormSection>
 
       <FormSection
+        className="md:p-5"
         title="Contacto y redes"
         description="Correo y teléfono para tu tarjeta Wallet (no se publican en /personas). Los enlaces sí aparecen en tu perfil."
       >
@@ -242,7 +240,7 @@ export function ProfileForm() {
           </Field>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid gap-4">
           <Field label={<IconLabel icon={Globe}>Sitio web</IconLabel>}>
             <input
               className={INPUT_CLASS}
@@ -279,6 +277,7 @@ export function ProfileForm() {
       </FormSection>
 
       <FormSection
+        className="md:p-5"
         title="Newsletter"
         description="Correos del ecosistema tech de Sinaloa. Máximo uno al mes."
       >
@@ -291,6 +290,7 @@ export function ProfileForm() {
       </FormSection>
 
       <FormSection
+        className="md:p-5"
         title="Visibilidad"
         description="Controla si tu perfil aparece en el directorio de personas."
       >
@@ -346,20 +346,48 @@ export function ProfileForm() {
           ))}
       </FormSection>
 
-      <div className="flex flex-col-reverse items-stretch gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-end">
-        {error && (
+      <section className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold tracking-[-0.01em] text-primary">
+            Cuenta
+          </h2>
+          <p className="mt-1 truncate text-sm text-muted">
+            Google
+            {session?.user?.email ? ` · ${session.user.email}` : ''}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => signOut()}
+          className={buttonVariants({ variant: 'danger', size: 'md' })}
+        >
+          <LogOut className="size-4" />
+          Cerrar sesión
+        </button>
+      </section>
+
+      <div className="sticky bottom-3 z-20 mt-5 flex flex-col gap-3 rounded-2xl border border-border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        {error ? (
           <span
             role="alert"
-            className="flex items-center gap-1.5 text-[13px] text-red-600 dark:text-red-400"
+            className="flex min-w-0 items-center gap-1.5 text-[13px] text-red-600 dark:text-red-400"
           >
             <AlertCircle className="size-3.5 shrink-0" /> {error}
           </span>
+        ) : (
+          <p className="font-mono text-xs lowercase text-muted">
+            {saved ? 'cambios guardados' : 'los cambios se guardan al pulsar'}
+          </p>
         )}
         <button
           type="button"
           onClick={save}
           disabled={saving}
-          className={buttonVariants({ variant: 'accent', size: 'md' })}
+          className={buttonVariants({
+            variant: 'accent',
+            size: 'md',
+            className: 'shrink-0',
+          })}
         >
           {saving ? (
             <Loader2 className="size-4 animate-spin" />
@@ -371,23 +399,6 @@ export function ProfileForm() {
           {saving ? 'Guardando…' : saved ? 'Guardado' : 'Guardar perfil'}
         </button>
       </div>
-
-      <FormSection
-        className="mt-12 rounded-2xl border border-border bg-card p-5 md:p-6"
-        title="Cuenta"
-        description={`Sesión iniciada con Google${session?.user?.email ? ` (${session.user.email})` : ''}.`}
-      >
-        <div className="flex @3xl:justify-end">
-          <button
-            type="button"
-            onClick={() => signOut()}
-            className={buttonVariants({ variant: 'danger', size: 'md' })}
-          >
-            <LogOut className="size-4" />
-            Cerrar sesión
-          </button>
-        </div>
-      </FormSection>
     </div>
   )
 }

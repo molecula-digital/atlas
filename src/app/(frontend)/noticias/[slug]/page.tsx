@@ -178,7 +178,7 @@ export default async function NewsDetailPage({
               name: 'Tech Atlas',
               logo: {
                 '@type': 'ImageObject',
-                url: `${SITE_URL}/android-chrome-512x512.png`,
+                url: `${SITE_URL}/atlas-light-bg.png`,
               },
             },
           }),

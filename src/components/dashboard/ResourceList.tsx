@@ -1,4 +1,5 @@
 import { XCircle } from 'lucide-react'
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -69,6 +70,8 @@ export function ResourceRow({
   meta,
   note,
   actions,
+  href,
+  linkLabel,
   dimmed = false,
 }: {
   media: ReactNode
@@ -77,10 +80,24 @@ export function ResourceRow({
   meta?: ReactNode
   note?: ReactNode
   actions?: ReactNode
+  /** Makes the whole row a link. Action controls stay above it. */
+  href?: string
+  linkLabel?: string
   dimmed?: boolean
 }) {
   return (
-    <li className="flex flex-col gap-3 p-4 transition-colors hover:bg-elevated/50 sm:flex-row sm:items-start sm:gap-4">
+    <li
+      className={cn(
+        'relative flex flex-col gap-3 p-4 transition-colors hover:bg-elevated/50 sm:flex-row sm:items-start sm:gap-4',
+      )}
+    >
+      {href && (
+        <Link
+          href={href}
+          aria-label={linkLabel}
+          className="absolute inset-0 z-0 rounded-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+        />
+      )}
       <div
         className={cn(
           'flex min-w-0 flex-1 items-start gap-4',
@@ -104,7 +121,7 @@ export function ResourceRow({
         </div>
       </div>
       {actions && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 pl-16 sm:pl-0">
+        <div className="relative z-10 flex shrink-0 flex-wrap items-center gap-2 pl-16 sm:pl-0">
           {actions}
         </div>
       )}

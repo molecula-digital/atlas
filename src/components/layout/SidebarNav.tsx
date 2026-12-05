@@ -108,6 +108,7 @@ export function SidebarNav({
         signedIn={Boolean(session)}
         name={session?.user.name}
         email={session?.user.email}
+        image={session?.user.image}
         onNavigate={onNavigate}
       />
     </div>

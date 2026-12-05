@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { AtlasLogo } from '@/components/layout/AtlasLogo'
 import { SignInButton } from '@/components/auth/SignInButton'
 
 export const metadata: Metadata = {
@@ -11,15 +11,7 @@ export const metadata: Metadata = {
 export default function SignInPage() {
   return (
     <div className="flex flex-col items-center text-center">
-      {/* App-icon tile: the Atlas globe mark. */}
-      <Image
-        src="/web-app-manifest-192x192.png"
-        alt=""
-        width={56}
-        height={56}
-        priority
-        className="mb-6 size-14 rounded-xl border border-border"
-      />
+      <AtlasLogo className="mx-auto mb-6 h-8 w-auto" priority />
 
       <h1 className="text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-primary">
         Iniciar sesión
