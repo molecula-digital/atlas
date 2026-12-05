@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { LayoutDashboard, Plus } from 'lucide-react'
 import ThemeToggle from '@/components/ui/ThemeToggle'
@@ -12,6 +13,7 @@ export function SidebarAccount({
   isPending,
   name,
   email,
+  image,
   signedIn,
   onNavigate,
 }: {
@@ -19,6 +21,8 @@ export function SidebarAccount({
   isPending: boolean
   name?: string | null
   email?: string | null
+  /** Profile photo, usually the Google account image. */
+  image?: string | null
   signedIn: boolean
   onNavigate?: () => void
 }) {
@@ -46,9 +50,19 @@ export function SidebarAccount({
         >
           <span
             aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-elevated text-sm font-semibold uppercase text-primary"
+            className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-elevated text-sm font-semibold uppercase text-primary"
           >
-            {(label || '?').charAt(0)}
+            {image ? (
+              <Image
+                src={image}
+                alt=""
+                width={32}
+                height={32}
+                className="size-full object-cover"
+              />
+            ) : (
+              (label || '?').charAt(0)
+            )}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium text-primary">

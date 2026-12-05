@@ -102,6 +102,8 @@ export function MyEntries() {
           return (
             <ResourceRow
               key={entry.id}
+              href={`/dashboard/entries/${entry.id}`}
+              linkLabel={`Editar ${entry.name}`}
               media={
                 <RowIcon>
                   {Icon && (
