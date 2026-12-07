@@ -113,7 +113,7 @@ Los secretos viven en Infisical (`https://infisical.molecula.digital`, entorno `
 El `Dockerfile` multi-stage construye la app en 3 fases:
 
 1. **deps** — instala dependencias con `pnpm install --frozen-lockfile`
-2. **builder** — genera el import map de Payload, ejecuta migraciones y construye Next.js (`output: 'standalone'`)
+2. **builder** — genera el import map de Payload, ejecuta migraciones y construye Next.js (`output: 'standalone'`). El build usa un solo worker de prerender, paralelismo de webpack en 2 y un heap de Node de 2560 MB, para no saturar la máquina de Coolify mientras el sitio sigue sirviendo
 3. **runner** — imagen minima de produccion con el output standalone
 
 ```bash

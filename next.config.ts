@@ -6,8 +6,29 @@ import type { NextConfig } from 'next'
 // tracing sharp's pnpm libvips symlink for the standalone output.
 // Webpack leaves Sentry's `require-in-the-middle` external, and pnpm only links
 // it at the project root as a direct dependency, so it stays in package.json.
+
+// The Docker build sets this. Coolify compiles on the same machine that
+// serves the site, and Next's default is one prerender worker per core,
+// minus one.
+function prerenderWorkers(): number | undefined {
+  const raw = process.env.BUILD_PRERENDER_WORKERS
+  if (!raw) return undefined
+  const value = Number(raw)
+  if (!Number.isInteger(value) || value < 1) return undefined
+  return value
+}
+
+const workers = prerenderWorkers()
+
 const nextConfig: NextConfig = {
   output: 'standalone',
+  experimental: {
+    // Keeps the webpack heap smaller. Compile takes a little longer.
+    webpackMemoryOptimizations: true,
+    // Only when the image build asks for it. A local `pnpm build` keeps
+    // Next's default (one worker per core, minus one).
+    ...(workers ? { cpus: workers, staticGenerationMaxConcurrency: 2 } : {}),
+  },
   // Sharp loads libvips dynamically, which static output tracing cannot
   // discover. Include its platform package in the standalone runtime image.
   outputFileTracingIncludes: {
@@ -70,8 +91,9 @@ const sentryOptions = {
   // For all available options, see:
   // https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/
 
-  // Upload a larger set of source maps for prettier stack traces (increases build time)
-  widenClientFileUpload: true,
+  // The wider upload holds extra source maps in the webpack plugin. First-party
+  // maps still upload; this skips the extra set that spikes build memory.
+  widenClientFileUpload: false,
 
   // Route browser requests to Sentry through a Next.js rewrite to circumvent ad-blockers.
   // This can increase your server load as well as your hosting bill.
@@ -82,9 +104,9 @@ const sentryOptions = {
     process.env.NODE_ENV === 'production' ? '/monitoring' : undefined,
 
   webpack: {
-    // Sentry Cron Monitors — unused on Coolify; left for optional Sentry setup.
-    // https://docs.sentry.io/product/crons/
-    automaticVercelMonitors: true,
+    // Sentry Cron Monitors are a Vercel integration. Coolify does not use them,
+    // and the plugin is extra work during the webpack build.
+    automaticVercelMonitors: false,
 
     // Tree-shaking options for reducing bundle size
     treeshake: {

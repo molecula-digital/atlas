@@ -29,7 +29,14 @@ ARG S3_ACCESS_KEY_ID
 ARG S3_SECRET_ACCESS_KEY
 ARG S3_REGION=auto
 ARG MEDIA_URL
-ENV NODE_OPTIONS="--max-old-space-size=4096"
+# Coolify builds on the same machine that serves the site. The heap ceiling
+# used to be 4 GB, and each prerender worker inherited it. One worker, a
+# smaller ceiling, and a low webpack parallelism keep the deploy from
+# saturating RAM. `webpackMemoryOptimizations` in next.config is what makes
+# the smaller heap enough.
+ENV NODE_OPTIONS="--max-old-space-size=2560"
+ENV NEXT_WEBPACK_PARALLELISM=2
+ENV BUILD_PRERENDER_WORKERS=1
 
 RUN test -n "${DATABASE_URL}" \
   && test -n "${DATABASE_DIRECT_URL}" \
