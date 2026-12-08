@@ -57,7 +57,7 @@ export function HeroMap({ cities, total, className }: HeroMapProps) {
             onActive={setActive}
             // Stacked, the map hugs the right edge so the Pacific on its
             // left leaves room for the info panel.
-            className="ml-auto w-[88%] max-w-[22rem] sm:mx-auto sm:w-full sm:max-w-[20rem] xl:mr-0 xl:ml-auto xl:w-[88%]"
+            className="ml-auto w-[88%] max-w-[22rem] sm:mx-auto sm:w-full sm:max-w-[20rem] xl:mx-auto xl:w-[88%]"
           />
           {/* Over the map's empty south-west (the Pacific) when stacked. It
               only appears for a hovered municipality: idle, the map stands
