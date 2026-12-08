@@ -15,38 +15,6 @@ import {
   WHATSAPP_SURFACE,
 } from '@/lib/analytics'
 
-/** localStorage key holding when the invite last showed, or `joined`. */
-const STORE_KEY = 'atlas:whatsapp-invite'
-
-/** After showing, the invite waits this long before showing again. */
-const COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000
-
-function readStore(): string | null {
-  try {
-    return window.localStorage.getItem(STORE_KEY)
-  } catch {
-    return null
-  }
-}
-
-function writeStore(value: string) {
-  try {
-    window.localStorage.setItem(STORE_KEY, value)
-  } catch {
-    // Private mode or blocked storage: the invite may show again, that is all.
-  }
-}
-
-/** Whether this visitor should see the invite now. */
-function shouldShow(): boolean {
-  // `?invitacion` forces it, to check the toast without clearing storage.
-  if (new URLSearchParams(window.location.search).has('invitacion')) return true
-  const stored = readStore()
-  if (stored === 'joined') return false
-  const last = Number(stored)
-  return !stored || !Number.isFinite(last) || Date.now() - last > COOLDOWN_MS
-}
-
 const subscribe = () => () => {}
 
 /** True on the client after hydration; false on the server and while hydrating. */
@@ -62,19 +30,17 @@ function useIsClient() {
  * A quiet invitation to the WhatsApp group in the bottom corner. It does not
  * block the page: it slides in `delayMs` after mount (right away by default),
  * rendered in a portal on `document.body`. It cannot live inside the hero,
- * whose stacking context would keep it under later sections. At most once every 14
- * days per browser and never after a join, and stays until it is closed or
- * followed. Shown, dismissed and joined are separate events, so the toast's
- * conversion can be read on its own.
+ * whose stacking context would keep it under later sections. It shows on
+ * every visit and remembers nothing: closing or following it only hides it
+ * for that page view. Shown, dismissed and joined are separate events, so the
+ * toast's conversion can be read on its own.
  */
 export function WhatsAppInviteToast({ delayMs = 0 }: { delayMs?: number }) {
   const [visible, setVisible] = useState(false)
   const isClient = useIsClient()
 
   useEffect(() => {
-    if (!shouldShow()) return
     const timer = window.setTimeout(() => {
-      writeStore(String(Date.now()))
       setVisible(true)
       captureWhatsAppInviteShown()
     }, delayMs)
@@ -108,10 +74,7 @@ export function WhatsAppInviteToast({ delayMs = 0 }: { delayMs?: number }) {
               </p>
               <WhatsAppJoinLink
                 surface={WHATSAPP_SURFACE.inviteToast}
-                onClick={() => {
-                  writeStore('joined')
-                  setVisible(false)
-                }}
+                onClick={() => setVisible(false)}
                 className={buttonVariants({
                   variant: 'accent',
                   size: 'sm',

@@ -20,9 +20,10 @@ export type WallLogo = {
 
 /**
  * The last band before the footer: organizations already in the atlas, as
- * two rows of white logo tiles drifting in opposite directions. White tiles
- * keep every logo in its own colours and legible in both themes (the same
- * rule as LogoTile). Hover pauses a row; reduced motion gets a static wrap.
+ * two rows of bare logos (no tile behind them) drifting in opposite
+ * directions. Logos keep their own colours on the card, so a dark wordmark
+ * can be hard to read in the dark theme. Hover pauses a row; reduced motion
+ * gets a static wrap.
  */
 export function LogoWallSection({
   logos,
@@ -104,7 +105,7 @@ function LogoRow({ logos, reverse }: { logos: WallLogo[]; reverse: boolean }) {
                       ENTRY_SURFACE.homeLogoWall,
                     )
                   }
-                  className="flex h-16 items-center rounded-xl border border-border bg-white px-5 transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:h-20 md:px-6"
+                  className="flex h-16 items-center px-5 transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:h-20 md:px-7"
                 >
                   <Image
                     src={logo.src}
