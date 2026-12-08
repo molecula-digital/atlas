@@ -1,31 +1,44 @@
 import Link from 'next/link'
+import { ArrowRight, Plus } from 'lucide-react'
 import { AtlasLogo } from '@/components/layout/AtlasLogo'
-import { Plus } from 'lucide-react'
 import { HeroMap } from '@/components/maps/HeroMap'
 import { Stagger, StaggerItem } from '@/components/motion/Reveal'
 import { buildCityStats } from '@/lib/city-stats'
 import type { EntryCounts } from '@/lib/entry-counts'
 import { DirectoryCtaLink } from '@/components/entries/DirectoryCtaLink'
 import { WhatsAppJoinLink } from '@/components/community/WhatsAppJoinLink'
+import { WhatsAppInviteToast } from '@/components/community/WhatsAppInviteToast'
 import { WhatsAppIcon } from '@/components/icons/SocialIcons'
 import { ArrowChip } from '@/components/ui/ArrowChip'
 import { LiveSearch } from '@/components/entries/LiveSearch'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { DIRECTORY_CTA, WHATSAPP_SURFACE } from '@/lib/analytics-events'
+import { HeroBlobs } from './HeroBlobs'
 
 /**
- * Home hero: the sidebar wordmark, a big tight headline, a muted
- * subtitle, pill buttons and a full-width search. From xl up the Sinaloa map
- * sits on the right as a captioned card; below xl it follows the search.
+ * Home hero, in reading order: wordmark, headline, a directory-only
+ * subtitle, search as the main action, then the two pill buttons (add a
+ * profile, see the directory). The WhatsApp group gets its own chip that
+ * links straight to it, and a corner toast invites first-time visitors
+ * after a few seconds. Slow accent blobs drift behind it all.
+ *
+ * From xl up the Sinaloa map card sits on the right, centred against the
+ * copy; from sm to xl it follows the column, and phones skip it (it has its
+ * own page).
  */
 export function HeroSection({ counts }: { counts: EntryCounts }) {
   const cities = buildCityStats(counts)
   const total = counts.total.toLocaleString('es-MX')
 
   return (
-    <section id="hero" aria-labelledby="hero-title">
-      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start xl:gap-12">
-        <div className="min-w-0 xl:pt-2">
+    <section
+      id="hero"
+      aria-labelledby="hero-title"
+      className="relative isolate"
+    >
+      <HeroBlobs />
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-center xl:gap-12">
+        <div className="min-w-0">
           <Stagger>
             <StaggerItem>
               <AtlasLogo className="h-8 w-auto" priority />
@@ -48,12 +61,20 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
           <Stagger delay={0.05}>
             <StaggerItem>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-secondary md:text-lg">
-                Startups, consultoras, comunidades y personas del estado.
-                También el grupo donde se habla de tecnología, IA y software.
+                Startups, empresas, consultoras, comunidades y personas que
+                hacen tecnología en el estado, en un solo lugar.
               </p>
             </StaggerItem>
 
-            <StaggerItem className="mt-7 flex flex-wrap items-center gap-3">
+            <StaggerItem className="mt-7 max-w-2xl">
+              <LiveSearch
+                label="Buscar en el directorio"
+                placeholder="Busca startups, consultoras, comunidades o personas…"
+                inputClassName="h-14 rounded-2xl pl-5 text-base"
+              />
+            </StaggerItem>
+
+            <StaggerItem className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/dashboard"
                 className={buttonVariants({ variant: 'primary', size: 'lg' })}
@@ -69,25 +90,37 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
                 Ver directorio
                 <ArrowChip />
               </DirectoryCtaLink>
-              <WhatsAppJoinLink
-                surface={WHATSAPP_SURFACE.hero}
-                className={buttonVariants({ variant: 'secondary', size: 'lg' })}
-              >
-                <WhatsAppIcon className="size-4" />
-                Grupo de WhatsApp
-              </WhatsAppJoinLink>
             </StaggerItem>
 
-            <StaggerItem className="mt-8">
-              <LiveSearch
-                label="Buscar en el directorio"
-                placeholder="Busca startups, consultoras, comunidades o personas…"
-              />
+            <StaggerItem className="mt-5">
+              <WhatsAppJoinLink
+                surface={WHATSAPP_SURFACE.hero}
+                className="group inline-flex max-w-full cursor-pointer items-center gap-2.5 rounded-full border border-border bg-card py-1 pr-3.5 pl-1 text-left text-sm text-secondary transition-colors hover:bg-elevated hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent/12 text-accent">
+                  <WhatsAppIcon className="size-3.5" />
+                </span>
+                <span className="min-w-0 truncate">
+                  La comunidad se escribe en WhatsApp
+                </span>
+                <span className="flex shrink-0 items-center gap-1 font-medium text-primary">
+                  Únete
+                  <ArrowRight
+                    className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </span>
+              </WhatsAppJoinLink>
+              <WhatsAppInviteToast />
             </StaggerItem>
           </Stagger>
         </div>
 
-        <HeroMap cities={cities} total={counts.total} />
+        <HeroMap
+          cities={cities}
+          total={counts.total}
+          className="hidden sm:block"
+        />
       </div>
     </section>
   )

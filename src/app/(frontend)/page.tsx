@@ -1,9 +1,24 @@
 import type { Metadata } from 'next'
-import { getFeaturedEntries, getLatestEntries } from '@/lib/payload'
+import {
+  getFeaturedEntries,
+  getLatestEntries,
+  getLogoWallEntries,
+} from '@/lib/payload'
 import { getEntryCounts } from '@/lib/entry-counts'
-import { FAQS, SITE_URL, SITE_DESCRIPTION } from '@/config'
+import {
+  FAQS,
+  SITE_URL,
+  SITE_DESCRIPTION,
+  getEntryUrl,
+  type AtlasEntryType,
+} from '@/config'
+import { toPublicMediaUrl } from '@/lib/media-url'
 
 import { HeroSection } from '@/components/sections/HeroSection'
+import {
+  LogoWallSection,
+  type WallLogo,
+} from '@/components/sections/LogoWallSection'
 import { StatsSection } from '@/components/sections/StatsSection'
 import {
   FeaturedSection,
@@ -47,10 +62,33 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
-  const [counts, featuredResult] = await Promise.all([
+  const [counts, featuredResult, logoResult] = await Promise.all([
     getEntryCounts(),
     getFeaturedEntries(),
+    // The logo wall is decoration: if its query fails, the page goes
+    // without it rather than taking the home page down.
+    getLogoWallEntries().catch((error: unknown) => {
+      console.error('[home] logo wall query failed', error)
+      return { docs: [] }
+    }),
   ])
+
+  const logos = logoResult.docs.flatMap((entry): WallLogo[] => {
+    const logo = typeof entry.logo === 'object' ? entry.logo : null
+    const src = logo?.url ? toPublicMediaUrl(logo.url) : null
+    if (!src || !logo?.width || !logo.height) return []
+    return [
+      {
+        slug: entry.slug,
+        name: entry.name,
+        entryType: entry.entryType,
+        href: getEntryUrl(entry.entryType as AtlasEntryType, entry.slug),
+        src,
+        width: logo.width,
+        height: logo.height,
+      },
+    ]
+  })
 
   const featured = featuredResult.docs
   const latestResult = await getLatestEntries(
@@ -120,11 +158,12 @@ export default async function HomePage() {
 
       <HeroSection counts={counts} />
       <StatsSection counts={counts} />
-      <FeaturedSection entries={featured.map(toHomeEntry)} />
       <UpcomingEventsStrip className="mt-14 md:mt-20" />
+      <FeaturedSection entries={featured.map(toHomeEntry)} />
       <CommunitySection />
       <LatestSection entries={latest.map(toHomeEntry)} />
       <FaqCtaSection total={counts.total} />
+      <LogoWallSection logos={logos} total={counts.total} />
     </>
   )
 }
