@@ -1,5 +1,6 @@
 /**
- * Stable names for interactions the UI still labels. Nothing is sent off the page.
+ * Stable names for the custom events sent to Umami (see `track` in analytics.ts).
+ * Umami caps event names at 50 characters.
  */
 export const ANALYTICS_EVENTS = {
   // Auth. One sign-in event with `is_new_user`, because Google is the only
@@ -46,6 +47,8 @@ export const ANALYTICS_EVENTS = {
   newsletterUnsubscribed: 'newsletter_unsubscribed',
   contentShared: 'content_shared',
   whatsappCommunityJoinStarted: 'whatsapp_community_join_started',
+  whatsappInviteShown: 'whatsapp_invite_shown',
+  whatsappInviteDismissed: 'whatsapp_invite_dismissed',
 
   // Shared by every form that uploads an image, captured in one place because
   // a failed upload aborts the submission that contained it.
@@ -79,6 +82,7 @@ export type EventSurface = (typeof EVENT_SURFACE)[keyof typeof EVENT_SURFACE]
 export const ENTRY_SURFACE = {
   homeFeatured: 'home_featured',
   homeLatest: 'home_latest',
+  homeLogoWall: 'home_logo_wall',
 } as const
 
 export type EntrySurface = (typeof ENTRY_SURFACE)[keyof typeof ENTRY_SURFACE]
@@ -100,6 +104,7 @@ export const WHATSAPP_SURFACE = {
   newsDetail: 'news_detail',
   directory: 'directory',
   footer: 'footer',
+  inviteToast: 'invite_toast',
 } as const
 
 export type WhatsAppSurface =

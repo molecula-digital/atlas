@@ -108,6 +108,26 @@ export const getLatestEntries = cache(
   },
 )
 
+/**
+ * Entries for the home logo wall: organizations (not people) whose logo is
+ * a PNG. PNG wordmarks are what read well on the wall's white tiles.
+ */
+export const getLogoWallEntries = cache(async (limit = 24) => {
+  const payload = await getPayloadClient()
+  return payload.find({
+    collection: 'entries',
+    where: {
+      ...PUBLISHED,
+      entryType: { not_equals: 'person' },
+      'logo.mimeType': { equals: 'image/png' },
+    },
+    limit,
+    sort: '-publishDate',
+    depth: 1,
+    select: { slug: true, name: true, entryType: true, logo: true },
+  })
+})
+
 export const getPublishedNews = cache(async (limit = 20) => {
   const payload = await getPayloadClient()
   return payload.find({

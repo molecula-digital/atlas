@@ -134,11 +134,8 @@ export function MunicipalityPanel({
             </>
           ) : (
             <>
-              <p className="font-mono text-xs lowercase text-muted">
-                sinaloa · todo el estado
-              </p>
               <p className="mt-1 flex items-baseline gap-2">
-                <span className="text-3xl font-semibold tabular-nums tracking-[-0.04em] text-primary">
+                <span className="text-xl font-semibold tabular-nums tracking-[-0.04em] text-primary">
                   {total}
                 </span>
                 <span className="text-sm text-secondary">registros</span>

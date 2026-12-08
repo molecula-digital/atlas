@@ -4,7 +4,9 @@ services:
   postgres:
     image: postgres:17-alpine
     ports:
-      - '5432:5432'
+      # Host port comes from POSTGRES_PORT in .env (compose reads it), so a
+      # Postgres from another project on 5432 does not block this one.
+      - '${POSTGRES_PORT:-5432}:5432'
     environment:
       POSTGRES_USER: atlas
       POSTGRES_PASSWORD: atlas_local
