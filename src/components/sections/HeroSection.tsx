@@ -37,7 +37,7 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
       className="relative isolate"
     >
       <HeroBlobs />
-      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-center xl:gap-12">
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_27rem] xl:items-center xl:gap-10">
         <div className="min-w-0">
           <Stagger>
             <StaggerItem>

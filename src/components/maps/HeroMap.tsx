@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { EASE } from '@/components/motion/Reveal'
 import { type CityStat } from '@/lib/city-stats'
 import { cn } from '@/lib/utils'
@@ -18,7 +18,8 @@ interface HeroMapProps {
 /**
  * The home's one map: Sinaloa shaded by entries per municipality, in a card
  * (toolhub's featured card). Hovering or focusing a municipality shows its
- * breakdown in the info panel. Clicking opens that municipality's directory.
+ * breakdown in the info panel; over the map that panel is only there while a
+ * municipality is active. Clicking opens that municipality's directory.
  *
  * The map is portrait (400×519), so it always sizes from the card's width
  * and never from a fixed height: it cannot overflow the card. From sm to xl,
@@ -58,13 +59,28 @@ export function HeroMap({ cities, total, className }: HeroMapProps) {
             // left leaves room for the info panel.
             className="ml-auto w-[88%] max-w-[22rem] sm:mx-auto sm:w-full sm:max-w-[20rem] xl:mr-0 xl:ml-auto xl:w-[88%]"
           />
-          {/* Over the map's empty south-west (the Pacific) when stacked. */}
-          <MunicipalityPanel
-            city={activeCity}
-            total={total}
-            compact
-            className="absolute bottom-3 left-3 w-[min(10rem,calc(100%-1.5rem))] border border-border bg-card/95 shadow-lg backdrop-blur-sm sm:hidden xl:block"
-          />
+          {/* Over the map's empty south-west (the Pacific) when stacked. It
+              only appears for a hovered municipality: idle, the map stands
+              alone rather than carrying a statewide total. */}
+          <AnimatePresence>
+            {activeCity && (
+              <motion.div
+                key="overlay"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15, ease: EASE }}
+                className="absolute bottom-3 left-3 w-[min(10rem,calc(100%-1.5rem))] sm:hidden xl:block"
+              >
+                <MunicipalityPanel
+                  city={activeCity}
+                  total={total}
+                  compact
+                  className="border border-border bg-card/95 shadow-lg backdrop-blur-sm"
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
         <MunicipalityPanel
           city={activeCity}
