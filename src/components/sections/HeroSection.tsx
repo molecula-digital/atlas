@@ -20,7 +20,7 @@ import { HeroBlobs } from './HeroBlobs'
  * subtitle, search as the main action, then the two pill buttons (add a
  * profile, see the directory). The WhatsApp group gets its own chip that
  * links straight to it, and a corner toast invites first-time visitors
- * after a few seconds. Slow accent blobs drift behind it all.
+ * as soon as the page loads. Slow accent blobs drift behind it all.
  *
  * From xl up the Sinaloa map card sits on the right, centred against the
  * copy; from sm to xl it follows the column, and phones skip it (it has its
@@ -100,16 +100,13 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-accent/12 text-accent">
                   <WhatsAppIcon className="size-3.5" />
                 </span>
-                <span className="min-w-0 truncate">
-                  La comunidad se escribe en WhatsApp
+                <span className="min-w-0 truncate font-medium text-primary">
+                  Únete a la comunidad en WhatsApp
                 </span>
-                <span className="flex shrink-0 items-center gap-1 font-medium text-primary">
-                  Únete
-                  <ArrowRight
-                    className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  />
-                </span>
+                <ArrowRight
+                  className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </WhatsAppJoinLink>
               <WhatsAppInviteToast />
             </StaggerItem>

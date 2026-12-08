@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { X } from 'lucide-react'
 import { EASE } from '@/components/motion/Reveal'
@@ -46,15 +47,29 @@ function shouldShow(): boolean {
   return !stored || !Number.isFinite(last) || Date.now() - last > COOLDOWN_MS
 }
 
+const subscribe = () => () => {}
+
+/** True on the client after hydration; false on the server and while hydrating. */
+function useIsClient() {
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  )
+}
+
 /**
  * A quiet invitation to the WhatsApp group in the bottom corner. It does not
- * block the page: it slides in `delayMs` after mount, at most once every 14
+ * block the page: it slides in `delayMs` after mount (right away by default),
+ * rendered in a portal on `document.body`. It cannot live inside the hero,
+ * whose stacking context would keep it under later sections. At most once every 14
  * days per browser and never after a join, and stays until it is closed or
  * followed. Shown, dismissed and joined are separate events, so the toast's
  * conversion can be read on its own.
  */
-export function WhatsAppInviteToast({ delayMs = 5000 }: { delayMs?: number }) {
+export function WhatsAppInviteToast({ delayMs = 0 }: { delayMs?: number }) {
   const [visible, setVisible] = useState(false)
+  const isClient = useIsClient()
 
   useEffect(() => {
     if (!shouldShow()) return
@@ -66,7 +81,9 @@ export function WhatsAppInviteToast({ delayMs = 5000 }: { delayMs?: number }) {
     return () => window.clearTimeout(timer)
   }, [delayMs])
 
-  return (
+  if (!isClient) return null
+
+  return createPortal(
     <AnimatePresence>
       {visible && (
         <motion.aside
@@ -84,7 +101,7 @@ export function WhatsAppInviteToast({ delayMs = 5000 }: { delayMs?: number }) {
             </span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-primary">
-                La comunidad se escribe en WhatsApp
+                Únete a la comunidad en WhatsApp
               </p>
               <p className="mt-1 text-[13px] leading-snug text-secondary">
                 Meetups, preguntas y vacantes del ecosistema tech de Sinaloa.
@@ -123,6 +140,7 @@ export function WhatsAppInviteToast({ delayMs = 5000 }: { delayMs?: number }) {
           </div>
         </motion.aside>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }
