@@ -11,6 +11,7 @@ import {
   MailX,
 } from 'lucide-react'
 import { NEWSLETTER } from '@/config'
+import { captureNewsletterUnsubscribed } from '@/lib/analytics'
 import { buttonVariants } from '@/components/ui/button-variants'
 
 function UnsubscribeForm() {
@@ -35,6 +36,7 @@ function UnsubscribeForm() {
           body: JSON.stringify({ token }),
         })
         if (!res.ok) throw new Error('failed')
+        captureNewsletterUnsubscribed('token')
         // Captured even when the effect was cancelled: the unsubscribe already
         // took effect server-side, and dropping it would overstate list growth.
         if (!cancelled) {
@@ -66,6 +68,7 @@ function UnsubscribeForm() {
         body: JSON.stringify({ email: email.trim() }),
       })
       if (!res.ok) throw new Error('failed')
+      captureNewsletterUnsubscribed('form')
       setStatus('success')
       setMessage(NEWSLETTER.unsubscribeSuccess)
       setEmail('')

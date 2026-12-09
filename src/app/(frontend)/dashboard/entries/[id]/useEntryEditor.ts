@@ -9,7 +9,10 @@ import {
 } from '@/lib/entry-submission'
 import { replaceObjectUrl, revokeObjectUrl } from '@/lib/object-url'
 import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
-import { captureRequestFailed } from '@/lib/analytics'
+import {
+  captureDirectoryEntryUpdated,
+  captureRequestFailed,
+} from '@/lib/analytics'
 
 export interface EntryData {
   id: string
@@ -320,6 +323,7 @@ export function useEntryEditor(id: string) {
       })
 
       if (res.ok) {
+        captureDirectoryEntryUpdated(entry.entryType)
         setSaved(true)
       } else {
         const data = await res.json().catch(() => ({}))

@@ -1,6 +1,7 @@
 'use client'
 
 import { signIn } from '@/lib/auth-client'
+import { captureSignInStarted } from '@/lib/analytics'
 import { buttonVariants } from '@/components/ui/button-variants'
 
 interface SignInButtonProps {
@@ -36,11 +37,21 @@ function GoogleLogo({ className }: { className?: string }) {
   )
 }
 
+/** Short key for where sign-in will land. Never the URL itself. */
+function fromKey(callbackURL: string): string {
+  const path = callbackURL.split(/[?#]/)[0]
+  if (path === '/dashboard') return 'dashboard'
+  if (path === '/dashboard/entries/new') return 'entries_new'
+  if (path.startsWith('/dashboard/')) return 'dashboard_other'
+  return 'other'
+}
+
 export function SignInButton({
   callbackURL = '/dashboard',
   compact = false,
 }: SignInButtonProps) {
   const handleSignIn = async () => {
+    captureSignInStarted(compact ? 'compact' : 'page', fromKey(callbackURL))
     await signIn.social({
       provider: 'google',
       callbackURL,

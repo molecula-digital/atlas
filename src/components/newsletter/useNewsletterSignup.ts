@@ -1,10 +1,15 @@
 'use client'
 
-import { useState, useCallback, type FormEvent } from 'react'
+import { useState, useCallback, useRef, type FormEvent } from 'react'
 import { NEWSLETTER } from '@/config'
 import { useFormSubmission } from '@/hooks/useFormSubmission'
 import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
-import { captureRequestFailed, readErrorReason } from '@/lib/analytics'
+import {
+  captureNewsletterFormStarted,
+  captureNewsletterSubscribed,
+  captureRequestFailed,
+  readErrorReason,
+} from '@/lib/analytics'
 
 export type NewsletterSignupSource = 'homepage' | 'footer'
 
@@ -13,6 +18,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 /** Email state and the subscribe request. The three visual variants stay in the component. */
 export function useNewsletterSignup(source: NewsletterSignupSource) {
   const [email, setEmailValue] = useState('')
+  const startedRef = useRef(false)
   const submission = useFormSubmission({
     getErrorMessage: (err) =>
       err instanceof Error ? err.message : NEWSLETTER.error,
@@ -21,12 +27,16 @@ export function useNewsletterSignup(source: NewsletterSignupSource) {
   // Typing again clears a settled result so the old message doesn't linger.
   const setEmail = useCallback(
     (value: string) => {
+      if (!startedRef.current && value) {
+        startedRef.current = true
+        captureNewsletterFormStarted(source)
+      }
       setEmailValue(value)
       if (submission.status === 'success' || submission.status === 'error') {
         submission.reset()
       }
     },
-    [submission],
+    [source, submission],
   )
 
   const submit = useCallback(
@@ -73,6 +83,7 @@ export function useNewsletterSignup(source: NewsletterSignupSource) {
           )
           throw new Error(reason || NEWSLETTER.error)
         }
+        captureNewsletterSubscribed(source)
         setEmailValue('')
       })
     },

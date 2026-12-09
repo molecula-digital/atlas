@@ -21,7 +21,7 @@ import {
 } from '@/components/forms/fields'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
-import { captureRequestFailed } from '@/lib/analytics'
+import { captureJobSubmitted, captureRequestFailed } from '@/lib/analytics'
 
 export default function NewJobPage() {
   const router = useRouter()
@@ -105,6 +105,7 @@ export default function NewJobPage() {
         throw new Error(reason || 'Submission failed')
       }
 
+      captureJobSubmitted(jobProps)
       router.push('/dashboard?submitted=job')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al enviar')

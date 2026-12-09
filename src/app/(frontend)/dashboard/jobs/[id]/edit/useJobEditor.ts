@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useFormSubmission } from '@/hooks/useFormSubmission'
 import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
-import { captureRequestFailed } from '@/lib/analytics'
+import { captureJobUpdated, captureRequestFailed } from '@/lib/analytics'
 
 export interface JobData {
   id: string
@@ -167,6 +167,7 @@ export function useJobEditor(id: string) {
         )
         throw new Error(reason || 'Error al guardar')
       }
+      captureJobUpdated(jobProps)
     })
   }, [job, values, submission])
 

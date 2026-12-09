@@ -8,7 +8,7 @@ import { uploadMediaFile, validateImageFile } from '@/lib/media-upload'
 import { replaceObjectUrl, revokeObjectUrl } from '@/lib/object-url'
 import { useFormSubmission } from '@/hooks/useFormSubmission'
 import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
-import { captureRequestFailed } from '@/lib/analytics'
+import { captureProfileUpdated, captureRequestFailed } from '@/lib/analytics'
 
 export interface ProfileData {
   name: string
@@ -287,6 +287,13 @@ export function useProfileForm() {
       setPublished({
         isPublic: next.isPublic,
         slug: next.isPublic ? next.slug : '',
+      })
+      captureProfileUpdated({
+        hasAvatar: Boolean(next.photo),
+        hasBio: Boolean(next.bio.trim()),
+        hasLinks: Boolean(
+          next.website || next.linkedin || next.x || next.github,
+        ),
       })
     })
   }, [profile, session, submission])
