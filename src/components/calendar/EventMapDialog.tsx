@@ -3,7 +3,6 @@
 import { X } from 'lucide-react'
 import { ArrowChip } from '@/components/ui/ArrowChip'
 import type { TechEvent } from '@/lib/events'
-import { EVENT_SURFACE } from '@/lib/analytics-events'
 import { buttonVariants } from '@/components/ui/button-variants'
 import {
   Dialog,
@@ -75,7 +74,6 @@ export function EventMapDialog({
           <EventExternalLink
             event={event}
             linkType="maps"
-            surface={EVENT_SURFACE.detailPage}
             className={buttonVariants({
               variant: 'primary',
               size: 'lg',

@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import { Heart } from 'lucide-react'
 import {
   ENTRY_TYPE_CONFIG,
@@ -9,7 +8,9 @@ import {
   SOCIAL_LINKS,
 } from '@/config'
 import { WhatsAppJoinLink } from '@/components/community/WhatsAppJoinLink'
-import { WHATSAPP_SURFACE } from '@/lib/analytics-events'
+import { SIGNUP_SURFACE, WHATSAPP_SURFACE } from '@/lib/analytics-events'
+import { SignupLink } from '@/components/auth/SignupLink'
+import { TrackedNavLink } from '@/components/layout/TrackedNavLink'
 import { NewsletterSignup } from '@/components/newsletter/NewsletterSignup'
 import { SiteFrame } from '@/components/layout/SiteFrame'
 import { Eyebrow } from '@/components/design/Eyebrow'
@@ -48,8 +49,10 @@ export function Footer() {
         <SiteFrame className="pt-8 pb-6 md:pt-12">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-12">
             <div className="min-w-0">
-              <Link
+              <TrackedNavLink
                 href="/"
+                location="footer"
+                destination="inicio"
                 aria-label={`${SITE_TITLE} — inicio`}
                 className="inline-flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
               >
@@ -60,7 +63,7 @@ export function Footer() {
                   height={109}
                   className="h-8 w-auto"
                 />
-              </Link>
+              </TrackedNavLink>
               <p className="mt-6 max-w-md font-footer text-2xl font-bold leading-[1.05] tracking-tight text-primary md:text-3xl">
                 El ecosistema tech de Sinaloa, hecho por su comunidad.
               </p>
@@ -81,21 +84,28 @@ export function Footer() {
               <Column title="directorio">
                 {ENTRY_TYPES.map((type) => (
                   <li key={type}>
-                    <Link
+                    <TrackedNavLink
                       href={`/${ENTRY_TYPE_CONFIG[type].slug}`}
+                      location="footer"
+                      destination={ENTRY_TYPE_CONFIG[type].slug}
                       className={linkClass}
                     >
                       {ENTRY_TYPE_CONFIG[type].labelPlural}
-                    </Link>
+                    </TrackedNavLink>
                   </li>
                 ))}
               </Column>
               <Column title="explora">
                 {EXPLORE_LINKS.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className={linkClass}>
+                    <TrackedNavLink
+                      href={link.href}
+                      location="footer"
+                      destination={link.href.slice(1)}
+                      className={linkClass}
+                    >
                       {link.label}
-                    </Link>
+                    </TrackedNavLink>
                   </li>
                 ))}
               </Column>
@@ -110,25 +120,36 @@ export function Footer() {
                 </li>
                 {SOCIAL_LINKS.map((link) => (
                   <li key={link.platform}>
-                    <a
+                    <TrackedNavLink
+                      external
                       href={link.url}
+                      location="footer"
+                      destination={link.platform}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={linkClass}
                     >
                       GitHub
-                    </a>
+                    </TrackedNavLink>
                   </li>
                 ))}
                 <li>
-                  <Link href="/comunidad" className={linkClass}>
+                  <TrackedNavLink
+                    href="/comunidad"
+                    location="footer"
+                    destination="comunidad"
+                    className={linkClass}
+                  >
                     Fotos
-                  </Link>
+                  </TrackedNavLink>
                 </li>
                 <li>
-                  <Link href="/dashboard" className={linkClass}>
+                  <SignupLink
+                    surface={SIGNUP_SURFACE.footer}
+                    className={linkClass}
+                  >
                     Agrega tu perfil
-                  </Link>
+                  </SignupLink>
                 </li>
               </Column>
             </div>

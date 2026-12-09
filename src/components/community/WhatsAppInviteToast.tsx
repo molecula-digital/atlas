@@ -9,11 +9,7 @@ import { WhatsAppIcon } from '@/components/icons/SocialIcons'
 import { WhatsAppJoinLink } from '@/components/community/WhatsAppJoinLink'
 import { ArrowChip } from '@/components/ui/ArrowChip'
 import { buttonVariants } from '@/components/ui/button-variants'
-import {
-  captureWhatsAppInviteDismissed,
-  captureWhatsAppInviteShown,
-  WHATSAPP_SURFACE,
-} from '@/lib/analytics'
+import { WHATSAPP_SURFACE } from '@/lib/analytics'
 
 const subscribe = () => () => {}
 
@@ -32,8 +28,8 @@ function useIsClient() {
  * rendered in a portal on `document.body`. It cannot live inside the hero,
  * whose stacking context would keep it under later sections. It shows on
  * every visit and remembers nothing: closing or following it only hides it
- * for that page view. Shown, dismissed and joined are separate events, so the
- * toast's conversion can be read on its own.
+ * for that page view. The only event is the join click, reported with its own
+ * `invite_toast` surface.
  */
 export function WhatsAppInviteToast({ delayMs = 0 }: { delayMs?: number }) {
   const [visible, setVisible] = useState(false)
@@ -42,7 +38,6 @@ export function WhatsAppInviteToast({ delayMs = 0 }: { delayMs?: number }) {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setVisible(true)
-      captureWhatsAppInviteShown()
     }, delayMs)
     return () => window.clearTimeout(timer)
   }, [delayMs])
@@ -88,10 +83,7 @@ export function WhatsAppInviteToast({ delayMs = 0 }: { delayMs?: number }) {
             <button
               type="button"
               aria-label="Cerrar invitación"
-              onClick={() => {
-                setVisible(false)
-                captureWhatsAppInviteDismissed()
-              }}
+              onClick={() => setVisible(false)}
               className={buttonVariants({
                 variant: 'ghost',
                 size: 'icon-sm',

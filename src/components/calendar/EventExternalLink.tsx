@@ -2,11 +2,7 @@
 
 import type { ReactNode } from 'react'
 import type { TechEvent } from '@/lib/events'
-import {
-  captureEventLinkClicked,
-  type EventLinkType,
-  type EventSurface,
-} from '@/lib/analytics'
+import { captureEventLinkClicked, type EventLinkType } from '@/lib/analytics'
 
 /**
  * An outbound link off an event, reported as it is followed.
@@ -22,13 +18,11 @@ import {
 export function EventExternalLink({
   event,
   linkType,
-  surface,
   className,
   children,
 }: {
   event: TechEvent
   linkType: EventLinkType
-  surface: EventSurface
   className?: string
   children: ReactNode
 }) {
@@ -46,7 +40,7 @@ export function EventExternalLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => captureEventLinkClicked(event, linkType, surface)}
+      onClick={() => captureEventLinkClicked(event, linkType)}
       className={className}
     >
       {children}

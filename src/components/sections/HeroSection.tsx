@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { ArrowRight, Plus } from 'lucide-react'
 import { AtlasLogo } from '@/components/layout/AtlasLogo'
 import { HeroMap } from '@/components/maps/HeroMap'
@@ -12,7 +11,13 @@ import { WhatsAppIcon } from '@/components/icons/SocialIcons'
 import { ArrowChip } from '@/components/ui/ArrowChip'
 import { LiveSearch } from '@/components/entries/LiveSearch'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { DIRECTORY_CTA, WHATSAPP_SURFACE } from '@/lib/analytics-events'
+import {
+  DIRECTORY_CTA,
+  SEARCH_SURFACE,
+  SIGNUP_SURFACE,
+  WHATSAPP_SURFACE,
+} from '@/lib/analytics-events'
+import { SignupLink } from '@/components/auth/SignupLink'
 import { HeroBlobs } from './HeroBlobs'
 
 /**
@@ -68,6 +73,7 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
 
             <StaggerItem className="mt-7 max-w-2xl">
               <LiveSearch
+                surface={SEARCH_SURFACE.hero}
                 label="Buscar en el directorio"
                 placeholder="Busca startups, consultoras, comunidades o personas…"
                 inputClassName="h-14 rounded-2xl pl-5 text-base"
@@ -75,14 +81,14 @@ export function HeroSection({ counts }: { counts: EntryCounts }) {
             </StaggerItem>
 
             <StaggerItem className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/dashboard"
+              <SignupLink
+                surface={SIGNUP_SURFACE.hero}
                 className={buttonVariants({ variant: 'primary', size: 'lg' })}
               >
                 <Plus className="size-4" aria-hidden="true" />
                 Agrega tu perfil
                 <ArrowChip />
-              </Link>
+              </SignupLink>
               <DirectoryCtaLink
                 cta={DIRECTORY_CTA.hero}
                 className={buttonVariants({ variant: 'accent', size: 'lg' })}

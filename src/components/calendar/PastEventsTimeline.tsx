@@ -5,7 +5,11 @@ import { ArrowRight, ChevronDown } from 'lucide-react'
 import type { TechEvent } from '@/lib/events'
 import { formatEventDateBadge, getEventPath } from '@/lib/events'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { EVENT_SURFACE, captureEventCardClicked } from '@/lib/analytics'
+import {
+  EVENT_SURFACE,
+  captureEventCardClicked,
+  capturePastEventsExpanded,
+} from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 import EventTypeBadge from './EventTypeBadge'
 import { EventSquareThumb } from './EventSquareThumb'
@@ -21,11 +25,7 @@ function TimelineRow({ event }: { event: TechEvent }) {
       <a
         href={getEventPath(event.slug)}
         onClick={() =>
-          captureEventCardClicked(
-            event,
-            EVENT_SURFACE.eventsPagePastTimeline,
-            'page',
-          )
+          captureEventCardClicked(event, EVENT_SURFACE.eventsPagePastTimeline)
         }
         className="group flex items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent md:px-6"
       >
@@ -113,7 +113,10 @@ export function PastEventsTimeline({ events }: { events: TechEvent[] }) {
         <div className="mt-6 flex justify-center">
           <button
             type="button"
-            onClick={() => setExpanded((v) => !v)}
+            onClick={() => {
+              if (!expanded) capturePastEventsExpanded()
+              setExpanded((v) => !v)
+            }}
             aria-expanded={expanded}
             className={buttonVariants({ variant: 'secondary', size: 'md' })}
           >

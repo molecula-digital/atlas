@@ -1,7 +1,7 @@
 'use client'
 
 import type { TechEvent } from '@/lib/events'
-import { EVENT_SURFACE } from '@/lib/analytics'
+import { EVENT_SURFACE, captureCalendarDaySelected } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 import { EventCardLink } from './EventCardLink'
 
@@ -22,7 +22,13 @@ export function CalendarDay({
   const hasEvents = events.length > 0
 
   return (
+    // Day cells have no keyboard action of their own; the event pills inside
+    // are the interactive elements, so only clicks outside them count.
     <div
+      onClick={(event) => {
+        if ((event.target as HTMLElement).closest('a, button')) return
+        captureCalendarDaySelected(hasEvents)
+      }}
       className={cn(
         CALENDAR_CELL,
         'flex flex-col transition-colors',

@@ -9,6 +9,7 @@ import { AtlasLogo } from '@/components/layout/AtlasLogo'
 import { SidebarNav } from '@/components/layout/SidebarNav'
 import { SiteFrame } from '@/components/layout/SiteFrame'
 import { MatrixBackground } from '@/components/layout/MatrixBackground'
+import { captureNavLinkClicked } from '@/lib/analytics'
 import { buttonVariants } from '@/components/ui/button-variants'
 
 /**
@@ -77,7 +78,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex h-14 shrink-0 items-center justify-between pr-3 pl-6">
               <Link
                 href="/"
-                onClick={() => setDrawerOpen(false)}
+                onClick={() => {
+                  captureNavLinkClicked('drawer', 'inicio')
+                  setDrawerOpen(false)
+                }}
                 aria-label="Tech Atlas — inicio"
                 className="flex items-center"
               >
@@ -97,6 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SidebarNav
                 typeCounts={typeCounts}
                 showLogo={false}
+                location="drawer"
                 onNavigate={() => setDrawerOpen(false)}
               />
             </div>
@@ -150,6 +155,7 @@ function TopBar() {
           </DialogPrimitive.Trigger>
           <Link
             href="/"
+            onClick={() => captureNavLinkClicked('topbar', 'inicio')}
             className="flex shrink-0 items-center lg:hidden"
             aria-label="Tech Atlas — inicio"
           >
@@ -174,6 +180,7 @@ function TopBarSearch() {
     <>
       <Link
         href="/directorio"
+        onClick={() => captureNavLinkClicked('topbar', 'busqueda')}
         aria-label="Buscar en el directorio"
         className="flex size-9 items-center justify-center rounded-full border border-border bg-card text-muted transition-colors hover:bg-elevated hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
