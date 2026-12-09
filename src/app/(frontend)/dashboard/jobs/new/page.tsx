@@ -20,7 +20,6 @@ import {
   TEXTAREA_CLASS,
 } from '@/components/forms/fields'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
 import { captureJobSubmitted, captureRequestFailed } from '@/lib/analytics'
 
 export default function NewJobPage() {
@@ -86,11 +85,7 @@ export default function NewJobPage() {
         })
       } catch (err) {
         // Never reached the server, so there is no status to report.
-        captureRequestFailed(
-          ANALYTICS_EVENTS.jobSubmitFailed,
-          { status: null },
-          jobProps,
-        )
+        captureRequestFailed('job_submit', { status: null }, jobProps)
         throw err
       }
 
@@ -98,7 +93,7 @@ export default function NewJobPage() {
         const err = await res.json().catch(() => ({}))
         const reason = typeof err.error === 'string' ? err.error : null
         captureRequestFailed(
-          ANALYTICS_EVENTS.jobSubmitFailed,
+          'job_submit',
           { status: res.status, reason },
           jobProps,
         )

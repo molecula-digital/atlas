@@ -1,11 +1,9 @@
 'use client'
 
-import { useState, useCallback, useRef, type FormEvent } from 'react'
+import { useState, useCallback, type FormEvent } from 'react'
 import { NEWSLETTER } from '@/config'
 import { useFormSubmission } from '@/hooks/useFormSubmission'
-import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
 import {
-  captureNewsletterFormStarted,
   captureNewsletterSubscribed,
   captureRequestFailed,
   readErrorReason,
@@ -18,7 +16,6 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 /** Email state and the subscribe request. The three visual variants stay in the component. */
 export function useNewsletterSignup(source: NewsletterSignupSource) {
   const [email, setEmailValue] = useState('')
-  const startedRef = useRef(false)
   const submission = useFormSubmission({
     getErrorMessage: (err) =>
       err instanceof Error ? err.message : NEWSLETTER.error,
@@ -27,16 +24,12 @@ export function useNewsletterSignup(source: NewsletterSignupSource) {
   // Typing again clears a settled result so the old message doesn't linger.
   const setEmail = useCallback(
     (value: string) => {
-      if (!startedRef.current && value) {
-        startedRef.current = true
-        captureNewsletterFormStarted(source)
-      }
       setEmailValue(value)
       if (submission.status === 'success' || submission.status === 'error') {
         submission.reset()
       }
     },
-    [source, submission],
+    [submission],
   )
 
   const submit = useCallback(
@@ -48,7 +41,7 @@ export function useNewsletterSignup(source: NewsletterSignupSource) {
         // would otherwise be invisible — signup drop-off caused by a typo
         // looks identical to nobody trying.
         captureRequestFailed(
-          ANALYTICS_EVENTS.newsletterSubscriptionFailed,
+          'newsletter',
           { status: null, reason: 'invalid_email', kind: 'validation' },
           { source },
         )
@@ -66,18 +59,14 @@ export function useNewsletterSignup(source: NewsletterSignupSource) {
           })
         } catch (err) {
           // The request never landed, so no status exists to report.
-          captureRequestFailed(
-            ANALYTICS_EVENTS.newsletterSubscriptionFailed,
-            { status: null },
-            { source },
-          )
+          captureRequestFailed('newsletter', { status: null }, { source })
           throw err
         }
 
         if (!res.ok) {
           const reason = await readErrorReason(res)
           captureRequestFailed(
-            ANALYTICS_EVENTS.newsletterSubscriptionFailed,
+            'newsletter',
             { status: res.status, reason },
             { source },
           )

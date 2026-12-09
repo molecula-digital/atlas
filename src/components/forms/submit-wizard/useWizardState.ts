@@ -5,12 +5,10 @@ import {
   uploadEntryImage,
   type EntryFormValues,
 } from '@/lib/entry-submission'
-import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
 import {
   captureDirectoryEntrySubmitted,
   captureRequestFailed,
   captureWizardStarted,
-  captureWizardStepCompleted,
   readErrorReason,
 } from '@/lib/analytics'
 
@@ -230,7 +228,6 @@ export function useWizardState() {
           startedRef.current = true
           captureWizardStarted(state.entryType)
         }
-        captureWizardStepCompleted(state.step + 1, state.entryType)
       }
       dispatch({ type: 'NEXT_STEP' })
     }
@@ -301,7 +298,7 @@ export function useWizardState() {
         dispatch({ type: 'SUBMIT_SUCCESS' })
       } else {
         captureRequestFailed(
-          ANALYTICS_EVENTS.directoryEntrySubmitFailed,
+          'entry_submit',
           { status: res.status, reason: await readErrorReason(res) },
           { entry_type: state.entryType || null, has_images: hasImages },
         )
@@ -309,7 +306,7 @@ export function useWizardState() {
       }
     } catch {
       captureRequestFailed(
-        ANALYTICS_EVENTS.directoryEntrySubmitFailed,
+        'entry_submit',
         { status: null },
         { entry_type: state.entryType || null, has_images: hasImages },
       )

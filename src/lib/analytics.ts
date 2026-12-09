@@ -11,6 +11,7 @@ import {
   type EntrySurface,
   type EventLinkType,
   type EventSurface,
+  type FailureForm,
   type MapPanelCta,
   type MapSurface,
   type NavLocation,
@@ -85,7 +86,7 @@ export type FailureKind = 'response' | 'network' | 'validation'
  * debugging. `status` and `kind` are the dimensions to build metrics on.
  */
 export function captureRequestFailed(
-  event: AnalyticsEvent,
+  form: FailureForm,
   {
     status,
     reason,
@@ -100,10 +101,11 @@ export function captureRequestFailed(
   properties?: TrackData,
 ) {
   if (reason && process.env.NODE_ENV !== 'production') {
-    console.debug('[analytics] failure reason', event, reason)
+    console.debug('[analytics] failure reason', form, reason)
   }
-  track(event, {
+  track(ANALYTICS_EVENTS.formFailed, {
     ...properties,
+    form,
     status: status ?? undefined,
     kind: kind ?? (status === null ? 'network' : 'response'),
   })
@@ -274,14 +276,6 @@ export function captureWizardStarted(entryType: string) {
   track(ANALYTICS_EVENTS.submitWizardStarted, { entry_type: entryType })
 }
 
-/** A wizard step was completed; the last step reached shows where people stop. */
-export function captureWizardStepCompleted(step: number, entryType: string) {
-  track(ANALYTICS_EVENTS.submitWizardStepCompleted, {
-    step,
-    entry_type: entryType,
-  })
-}
-
 /** An entry was accepted by the server (it still waits for review). */
 export function captureDirectoryEntrySubmitted(props: {
   entryType: string
@@ -295,32 +289,8 @@ export function captureDirectoryEntrySubmitted(props: {
   })
 }
 
-export function captureDirectoryEntryUpdated(entryType: string) {
-  track(ANALYTICS_EVENTS.directoryEntryUpdated, { entry_type: entryType })
-}
-
 export function captureJobSubmitted(props: TrackData) {
   track(ANALYTICS_EVENTS.jobSubmitted, props)
-}
-
-export function captureJobUpdated(props: TrackData) {
-  track(ANALYTICS_EVENTS.jobUpdated, props)
-}
-
-export function captureProfileUpdated(props: {
-  hasAvatar: boolean
-  hasBio: boolean
-  hasLinks: boolean
-}) {
-  track(ANALYTICS_EVENTS.profileUpdated, {
-    has_avatar: props.hasAvatar,
-    has_bio: props.hasBio,
-    has_links: props.hasLinks,
-  })
-}
-
-export function captureNewsletterFormStarted(source: string) {
-  track(ANALYTICS_EVENTS.newsletterFormStarted, { source })
 }
 
 export function captureNewsletterSubscribed(source: string) {

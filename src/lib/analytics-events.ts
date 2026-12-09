@@ -45,35 +45,23 @@ export const ANALYTICS_EVENTS = {
   communityPhotoOpened: 'community_photo_opened',
   navLinkClicked: 'nav_link_clicked',
   faqItemExpanded: 'faq_item_expanded',
-  newsletterFormStarted: 'newsletter_form_started',
 
   // Directory submissions.
   submitWizardStarted: 'submit_wizard_started',
-  submitWizardStepCompleted: 'submit_wizard_step_completed',
   directoryEntrySubmitted: 'directory_entry_submitted',
-  directoryEntrySubmitFailed: 'directory_entry_submit_failed',
-  directoryEntryUpdated: 'directory_entry_updated',
-  directoryEntryUpdateFailed: 'directory_entry_update_failed',
 
   // Jobs.
   jobApplicationStarted: 'job_application_started',
   jobSubmitted: 'job_submitted',
-  jobSubmitFailed: 'job_submit_failed',
-  jobUpdated: 'job_updated',
-  jobUpdateFailed: 'job_update_failed',
 
   // Account and community.
-  profileUpdated: 'profile_updated',
-  profileUpdateFailed: 'profile_update_failed',
   newsletterSubscribed: 'newsletter_subscribed',
-  newsletterSubscriptionFailed: 'newsletter_subscription_failed',
   newsletterUnsubscribed: 'newsletter_unsubscribed',
   contentShared: 'content_shared',
   whatsappCommunityJoinStarted: 'whatsapp_community_join_started',
 
-  // Shared by every form that uploads an image, captured in one place because
-  // a failed upload aborts the submission that contained it.
-  mediaUploadFailed: 'media_upload_failed',
+  // One event for every failed submission or upload, split by `form`.
+  formFailed: 'form_failed',
 } as const
 
 export type AnalyticsEvent =
@@ -216,3 +204,13 @@ export type UnsubscribeMethod = 'token' | 'form'
 
 /** Where a news card was clicked. */
 export type NewsSurface = 'home' | 'list' | 'related'
+
+/** Which form or upload a `form_failed` event came from. */
+export type FailureForm =
+  | 'entry_submit'
+  | 'entry_update'
+  | 'job_submit'
+  | 'job_update'
+  | 'profile_update'
+  | 'newsletter'
+  | 'media_upload'
