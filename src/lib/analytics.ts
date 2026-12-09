@@ -76,7 +76,7 @@ function eventData(event: TechEvent) {
  *   - `network`   the request never arrived (offline, DNS, blocked)
  *   - `validation` we rejected it ourselves, before any request
  */
-export type FailureKind = 'response' | 'network' | 'validation'
+type FailureKind = 'response' | 'network' | 'validation'
 
 /**
  * An action the user asked for did not complete.

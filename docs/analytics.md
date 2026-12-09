@@ -13,7 +13,7 @@ The site sends custom events to Umami through one wrapper, `track()` in `src/lib
 |---|---|
 | `src/lib/analytics-events.ts` | Event names, surface constants and types. No `'use client'`, so **server components import constants from here**. |
 | `src/lib/analytics.ts` | `'use client'`. The `capture*` helpers and `track()`. Never import constants for a server component from this file: they arrive as `undefined`. |
-| `SignupLink`, `TrackedNavLink`, `EntryExternalLink`, `NewsCardLink`, `NewsSourceLink`, `WhatsAppJoinLink` | Client link wrappers that fire an event, so server pages stay server components. |
+| `SignupLink`, `DirectoryCtaLink`, `TrackedNavLink`, `EntryExternalLink`, `NewsCardLink`, `NewsSourceLink`, `WhatsAppJoinLink` | Client link wrappers that fire an event, so server pages stay server components. |
 | `SignedInTracker` | Fires `signed_in` once per browser session (mounted in the dashboard layout). |
 
 To add an event: add the name to `ANALYTICS_EVENTS`, add a `capture*` helper, call it from the component, then add a row below.
@@ -36,11 +36,11 @@ To add an event: add the name to `ANALYTICS_EVENTS`, add a `capture*` helper, ca
 |---|---|---|
 | `submit_wizard_started` | The wizard moves past its first step | `entry_type` |
 | `directory_entry_submitted` | The server accepted a new entry | `entry_type`, `city`, `has_images` |
-| `job_submitted` | The server accepted a new job | job summary (modality, etc.) |
+| `job_submitted` | The server accepted a new job | `job_type`, `job_modality`, `has_city`, `has_compensation` |
 | `job_application_started` | "Apply" on a job is clicked | `job_slug`, `modality` |
 | `newsletter_subscribed` | Subscription succeeded | `source` |
 | `newsletter_unsubscribed` | Unsubscribed | `method`: `token` or `form` |
-| `form_failed` | Any submission or upload failed | `form`: `entry_submit`, `entry_update`, `job_submit`, `job_update`, `profile_update`, `newsletter`, `media_upload`; `status`; `kind` |
+| `form_failed` | Any submission or upload failed | `form`: `entry_submit`, `entry_update`, `job_submit`, `job_update`, `profile_update`, `newsletter`, `media_upload`; `status`; `kind` (`response`, `network`, `validation`); plus the form's own context when known (`entry_type`, `has_images`, `source`, `job_*`, and `stage`, `file_type`, `file_size` for uploads) |
 
 ### Directory, search and map
 
@@ -51,9 +51,9 @@ To add an event: add the name to `ANALYTICS_EVENTS`, add a `capture*` helper, ca
 | `entry_card_clicked` | An entry card is opened | `entry_slug`, `entry_type`, `city`, `surface` (`home_featured`, `home_latest`, `home_logo_wall`, `directory_list`, `search_dropdown`, `entry_related`) |
 | `entry_link_clicked` | An outbound link on an entry page | `link_type` (`website`, `hiring`, `linkedin`, `github`, `x`, `instagram`, `youtube`, `other`), `entry_slug`, `entry_type` |
 | `directory_cta_clicked` | "Go to the directory" link | `cta`: `hero`, `featured_header` |
-| `search_submitted` | A search returned (debounced) | `surface` (`hero`, `sidebar`, `directory`), `query_length`, `had_hits` |
+| `search_submitted` | Enter or the search button is pressed | `surface` (`hero`, `sidebar`), `query_length`, `had_hits` |
 | `search_result_clicked` | A search result is opened | `surface`, `hit_type`, `position` |
-| `search_no_results` | A search found nothing (once per query) | `surface`, `query_length` |
+| `search_no_results` | A search found nothing (once per query) | `surface` (`hero`, `sidebar`, `directory`), `query_length` |
 | `map_municipality_selected` | A municipality is picked | `municipality`, `surface` (`hero_map`, `map_page`, `municipality_grid`), `entries` |
 | `map_panel_cta_clicked` | The map panel button | `cta`: `view_directory`, `add_entry`; `municipality` |
 
