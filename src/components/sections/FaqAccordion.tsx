@@ -12,6 +12,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
+import { captureFaqItemExpanded } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
 const FAQ_ICONS: Record<string, LucideIcon> = {
@@ -40,13 +41,15 @@ export function FaqAccordion({ faqs }: { faqs: readonly Faq[] }) {
   const reduceMotion = useReducedMotion()
   const baseId = useId()
 
-  const toggle = (index: number) =>
+  const toggle = (index: number) => {
+    if (!open.has(index)) captureFaqItemExpanded(`q${index + 1}`)
     setOpen((current) => {
       const next = new Set(current)
       if (next.has(index)) next.delete(index)
       else next.add(index)
       return next
     })
+  }
 
   const duration = reduceMotion ? 0 : 0.22
 

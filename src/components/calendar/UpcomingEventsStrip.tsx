@@ -39,9 +39,7 @@ function EventRow({ ev }: { ev: TechEvent }) {
   return (
     <Link
       href={ev.id.startsWith('preview-') ? '/eventos' : getEventPath(ev.slug)}
-      onClick={() =>
-        captureEventCardClicked(ev, EVENT_SURFACE.homeStrip, 'page')
-      }
+      onClick={() => captureEventCardClicked(ev, EVENT_SURFACE.homeStrip)}
       className={cn(
         ROW_GRID,
         'group transition-colors hover:bg-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent',

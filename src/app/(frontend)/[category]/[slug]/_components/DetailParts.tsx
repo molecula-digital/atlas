@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { ArrowUpRight } from 'lucide-react'
 import { SocialLinkIcon } from '@/components/icons/SocialIcons'
+import { EntryExternalLink } from '@/components/entries/EntryExternalLink'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { cn } from '@/lib/utils'
 
@@ -17,6 +18,13 @@ export type DetailRow = {
   /** Color for the value's own icon (e.g. the entry type color). */
   ValueIcon?: LucideIcon
   valueIconClassName?: string
+}
+
+/** Which entry the links belong to, for click tracking. */
+export type DetailEntry = { slug: string; entryType: string }
+
+function detailLinkType(link: DetailLink) {
+  return link.label === 'Sitio web' ? ('website' as const) : undefined
 }
 
 export type DetailLink = {
@@ -92,9 +100,11 @@ export function DetailsCard({
 /** Every outbound link of the entry as hairline rows with an external arrow. */
 export function LinksCard({
   links,
+  entry,
   title = 'enlaces',
 }: {
   links: DetailLink[]
+  entry: DetailEntry
   title?: string
 }) {
   if (links.length === 0) return null
@@ -104,10 +114,10 @@ export function LinksCard({
       <ul>
         {links.map((link) => (
           <li key={link.label} className="border-t border-border">
-            <a
+            <EntryExternalLink
               href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              entry={entry}
+              linkType={detailLinkType(link)}
               className="group flex items-center gap-3 px-5 py-3 text-sm text-secondary transition-colors hover:bg-elevated hover:text-primary focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
             >
               <SocialLinkIcon
@@ -119,7 +129,7 @@ export function LinksCard({
                 className="size-3.5 shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 aria-hidden="true"
               />
-            </a>
+            </EntryExternalLink>
           </li>
         ))}
       </ul>
@@ -128,22 +138,28 @@ export function LinksCard({
 }
 
 /** Round icon-only pills for social profiles in the header actions row. */
-export function SocialIconLinks({ links }: { links: DetailLink[] }) {
+export function SocialIconLinks({
+  links,
+  entry,
+}: {
+  links: DetailLink[]
+  entry: DetailEntry
+}) {
   if (links.length === 0) return null
   return (
     <ul className="flex flex-wrap items-center gap-2" aria-label="Redes">
       {links.map((link) => (
         <li key={link.label}>
-          <a
+          <EntryExternalLink
             href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            entry={entry}
+            linkType={detailLinkType(link)}
             aria-label={link.label}
             title={link.label}
             className={buttonVariants({ variant: 'outline', size: 'icon-lg' })}
           >
             <SocialLinkIcon icon={link.icon} className="size-4" />
-          </a>
+          </EntryExternalLink>
         </li>
       ))}
     </ul>

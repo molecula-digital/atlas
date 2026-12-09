@@ -3,8 +3,11 @@
 import { useState, useCallback, type FormEvent } from 'react'
 import { NEWSLETTER } from '@/config'
 import { useFormSubmission } from '@/hooks/useFormSubmission'
-import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
-import { captureRequestFailed, readErrorReason } from '@/lib/analytics'
+import {
+  captureNewsletterSubscribed,
+  captureRequestFailed,
+  readErrorReason,
+} from '@/lib/analytics'
 
 export type NewsletterSignupSource = 'homepage' | 'footer'
 
@@ -38,7 +41,7 @@ export function useNewsletterSignup(source: NewsletterSignupSource) {
         // would otherwise be invisible — signup drop-off caused by a typo
         // looks identical to nobody trying.
         captureRequestFailed(
-          ANALYTICS_EVENTS.newsletterSubscriptionFailed,
+          'newsletter',
           { status: null, reason: 'invalid_email', kind: 'validation' },
           { source },
         )
@@ -56,23 +59,20 @@ export function useNewsletterSignup(source: NewsletterSignupSource) {
           })
         } catch (err) {
           // The request never landed, so no status exists to report.
-          captureRequestFailed(
-            ANALYTICS_EVENTS.newsletterSubscriptionFailed,
-            { status: null },
-            { source },
-          )
+          captureRequestFailed('newsletter', { status: null }, { source })
           throw err
         }
 
         if (!res.ok) {
           const reason = await readErrorReason(res)
           captureRequestFailed(
-            ANALYTICS_EVENTS.newsletterSubscriptionFailed,
+            'newsletter',
             { status: res.status, reason },
             { source },
           )
           throw new Error(reason || NEWSLETTER.error)
         }
+        captureNewsletterSubscribed(source)
         setEmailValue('')
       })
     },

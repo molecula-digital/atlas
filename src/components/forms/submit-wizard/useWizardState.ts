@@ -5,8 +5,12 @@ import {
   uploadEntryImage,
   type EntryFormValues,
 } from '@/lib/entry-submission'
-import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
-import { captureRequestFailed, readErrorReason } from '@/lib/analytics'
+import {
+  captureDirectoryEntrySubmitted,
+  captureRequestFailed,
+  captureWizardStarted,
+  readErrorReason,
+} from '@/lib/analytics'
 
 export interface WizardState {
   step: number
@@ -211,6 +215,7 @@ export function useWizardState() {
   const [state, dispatch] = useReducer(wizardReducer, initialState)
   const logoRef = useRef<HTMLInputElement>(null)
   const coverRef = useRef<HTMLInputElement>(null)
+  const startedRef = useRef(false)
 
   const setField = useCallback((field: string, value: unknown) => {
     dispatch({ type: 'SET_FIELD', field, value })
@@ -218,6 +223,12 @@ export function useWizardState() {
 
   const nextStep = useCallback(() => {
     if (canAdvance(state)) {
+      if (state.entryType) {
+        if (!startedRef.current) {
+          startedRef.current = true
+          captureWizardStarted(state.entryType)
+        }
+      }
       dispatch({ type: 'NEXT_STEP' })
     }
   }, [state])
@@ -279,10 +290,15 @@ export function useWizardState() {
       })
 
       if (res.ok) {
+        captureDirectoryEntrySubmitted({
+          entryType: state.entryType,
+          city: state.city || null,
+          hasImages,
+        })
         dispatch({ type: 'SUBMIT_SUCCESS' })
       } else {
         captureRequestFailed(
-          ANALYTICS_EVENTS.directoryEntrySubmitFailed,
+          'entry_submit',
           { status: res.status, reason: await readErrorReason(res) },
           { entry_type: state.entryType || null, has_images: hasImages },
         )
@@ -290,7 +306,7 @@ export function useWizardState() {
       }
     } catch {
       captureRequestFailed(
-        ANALYTICS_EVENTS.directoryEntrySubmitFailed,
+        'entry_submit',
         { status: null },
         { entry_type: state.entryType || null, has_images: hasImages },
       )

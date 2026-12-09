@@ -15,16 +15,12 @@ import { captureJobApplicationStarted } from '@/lib/analytics'
 export function JobApplyLink({
   href,
   slug,
-  title,
-  company,
   modality,
   size = 'md',
   className,
 }: {
   href: string
   slug: string
-  title: string
-  company?: string | null
   modality?: string | null
   size?: Extract<ButtonSize, 'sm' | 'md' | 'lg'>
   className?: string
@@ -34,9 +30,7 @@ export function JobApplyLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() =>
-        captureJobApplicationStarted({ slug, title, company, modality })
-      }
+      onClick={() => captureJobApplicationStarted({ slug, modality })}
       className={buttonVariants({ variant: 'accent', size, className })}
     >
       Aplicar

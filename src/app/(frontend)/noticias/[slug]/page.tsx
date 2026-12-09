@@ -15,6 +15,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader'
 import { buttonVariants } from '@/components/ui/button-variants'
 import ShareButton from '@/components/ui/ShareButton'
 import { NewsCard } from '@/components/news/NewsCard'
+import { NewsSourceLink } from '@/components/news/NewsSourceLink'
 import { NewsCover } from '@/components/news/NewsCover'
 import { NewsCategoryBadge } from '@/components/news/NewsCategoryBadge'
 import { Reveal, Stagger, StaggerItem } from '@/components/motion/Reveal'
@@ -204,14 +205,15 @@ export default async function NewsDetailPage({
               {source && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <a
+                  <NewsSourceLink
+                    category={article.category}
                     href={source.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-sm underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     {source.name}
-                  </a>
+                  </NewsSourceLink>
                 </>
               )}
             </p>
@@ -226,7 +228,8 @@ export default async function NewsDetailPage({
           )}
           {source && (
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a
+              <NewsSourceLink
+                category={article.category}
                 href={source.url}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -240,7 +243,7 @@ export default async function NewsDetailPage({
                   Leer nota completa en {source.name}
                 </span>
                 <ArrowChip external />
-              </a>
+              </NewsSourceLink>
             </div>
           )}
         </header>
@@ -302,7 +305,8 @@ export default async function NewsDetailPage({
                 )}
                 {source && (
                   <DetailRow label="fuente">
-                    <a
+                    <NewsSourceLink
+                      category={article.category}
                       href={source.url}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -310,7 +314,7 @@ export default async function NewsDetailPage({
                     >
                       {source.name}
                       <ExternalLink className="size-3.5" aria-hidden="true" />
-                    </a>
+                    </NewsSourceLink>
                   </DetailRow>
                 )}
                 {authorName && (
@@ -336,7 +340,8 @@ export default async function NewsDetailPage({
               <AsideTitle>acciones</AsideTitle>
               <div className="flex flex-wrap gap-2">
                 {source && (
-                  <a
+                  <NewsSourceLink
+                    category={article.category}
                     href={source.url}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -347,7 +352,7 @@ export default async function NewsDetailPage({
                   >
                     <ExternalLink className="size-4" aria-hidden="true" />
                     Leer nota original
-                  </a>
+                  </NewsSourceLink>
                 )}
                 <ShareButton
                   title={`${article.title} | Tech Atlas`}
@@ -383,7 +388,7 @@ export default async function NewsDetailPage({
           <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {more.map((item) => (
               <StaggerItem key={item.id} className="min-w-0">
-                <NewsCard article={item} titleAs="h3" />
+                <NewsCard article={item} titleAs="h3" surface="related" />
               </StaggerItem>
             ))}
           </Stagger>

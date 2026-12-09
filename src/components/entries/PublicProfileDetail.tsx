@@ -8,6 +8,7 @@ import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { Reveal } from '@/components/motion/Reveal'
 import { EntryBadge } from './EntryBadge'
+import { EntryExternalLink } from './EntryExternalLink'
 import { ProfileEditButton } from './ProfileEditButton'
 import {
   DetailsCard,
@@ -27,6 +28,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
   const photo = profile.photo?.trim() || null
   const subtitle = [profile.title, profile.company].filter(Boolean).join(' · ')
   const websiteHref = toExternalHref(profile.website)
+  const trackedEntry = { slug: profile.slug, entryType: 'person' }
   const links = (
     [
       [websiteHref, 'Sitio web', 'globe'],
@@ -94,17 +96,17 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
               {websiteHref && (
-                <a
+                <EntryExternalLink
                   href={websiteHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  entry={trackedEntry}
+                  linkType="website"
                   className={buttonVariants({ variant: 'accent', size: 'lg' })}
                 >
                   Visitar sitio
                   <ArrowChip external />
-                </a>
+                </EntryExternalLink>
               )}
-              <SocialIconLinks links={socialLinks} />
+              <SocialIconLinks links={socialLinks} entry={trackedEntry} />
               <ProfileEditButton userId={profile.userId} />
             </div>
           </div>
@@ -146,7 +148,7 @@ export function PublicProfileDetail({ profile }: { profile: PublicProfile }) {
           >
             <Reveal delay={0.06} className="space-y-4">
               <DetailsCard rows={detailRows} />
-              <LinksCard links={links} />
+              <LinksCard links={links} entry={trackedEntry} />
             </Reveal>
           </aside>
         )}

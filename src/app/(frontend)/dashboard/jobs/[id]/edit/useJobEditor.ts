@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useFormSubmission } from '@/hooks/useFormSubmission'
-import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
 import { captureRequestFailed } from '@/lib/analytics'
 
 export interface JobData {
@@ -149,11 +148,7 @@ export function useJobEditor(id: string) {
           }),
         })
       } catch (err) {
-        captureRequestFailed(
-          ANALYTICS_EVENTS.jobUpdateFailed,
-          { status: null },
-          jobProps,
-        )
+        captureRequestFailed('job_update', { status: null }, jobProps)
         throw err
       }
 
@@ -161,7 +156,7 @@ export function useJobEditor(id: string) {
         const data = await res.json().catch(() => ({}))
         const reason = typeof data.error === 'string' ? data.error : null
         captureRequestFailed(
-          ANALYTICS_EVENTS.jobUpdateFailed,
+          'job_update',
           { status: res.status, reason },
           jobProps,
         )

@@ -3,8 +3,10 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
+import { SignupLink } from '@/components/auth/SignupLink'
 import { EASE } from '@/components/motion/Reveal'
 import { typeBreakdown, type CityStat } from '@/lib/city-stats'
+import { SIGNUP_SURFACE, captureMapPanelCtaClicked } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 import styles from './hero-map.module.css'
 
@@ -90,6 +92,9 @@ export function MunicipalityPanel({
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">
                     <Link
                       href={`/directorio/${city.id}`}
+                      onClick={() =>
+                        captureMapPanelCtaClicked('view_directory', city.id)
+                      }
                       className="group inline-flex items-center gap-1 text-xs font-medium text-secondary transition-colors hover:text-primary"
                     >
                       Ver su directorio
@@ -113,12 +118,15 @@ export function MunicipalityPanel({
                 <>
                   <p className="mt-2 text-xs leading-relaxed text-secondary">
                     Todavía nadie lo ha registrado.{' '}
-                    <Link
-                      href="/dashboard"
+                    <SignupLink
+                      surface={SIGNUP_SURFACE.mapPanel}
+                      onClick={() =>
+                        captureMapPanelCtaClicked('add_entry', city.id)
+                      }
                       className="font-medium text-accent hover:underline"
                     >
                       Agrega el primero
-                    </Link>
+                    </SignupLink>
                   </p>
                   {onClear && (
                     <button

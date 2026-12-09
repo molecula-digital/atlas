@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { Lightbox } from '@/components/ui/Lightbox'
+import { captureCommunityPhotoOpened } from '@/lib/analytics'
 import type { CommunityPhoto } from '@/lib/community-photos'
 
 interface CommunityPhotoGridProps {
@@ -25,7 +26,10 @@ export function CommunityPhotoGrid({ photos }: CommunityPhotoGridProps) {
           <button
             key={photo.src}
             type="button"
-            onClick={() => setLightboxIndex(index)}
+            onClick={() => {
+              captureCommunityPhotoOpened('grid')
+              setLightboxIndex(index)
+            }}
             className="group mb-3 block w-full cursor-zoom-in break-inside-avoid overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-secondary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:mb-4"
             aria-label={`Ver ${photo.alt}`}
           >

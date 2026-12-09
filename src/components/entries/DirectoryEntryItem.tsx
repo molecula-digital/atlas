@@ -1,4 +1,5 @@
 import type { Entry, Media } from '@/payload-types'
+import { ENTRY_SURFACE } from '@/lib/analytics-events'
 import { EntryCard } from './EntryCard'
 
 type DirectoryEntry = Entry & { kind?: string; href?: string; userId?: string }
@@ -34,6 +35,7 @@ export function DirectoryEntryItem({
         href={isUserProfile ? entry.href : undefined}
         hideCity={isUserProfile}
         hideTypeBadge={hideTypeBadge}
+        surface={ENTRY_SURFACE.directoryList}
       />
     </div>
   )

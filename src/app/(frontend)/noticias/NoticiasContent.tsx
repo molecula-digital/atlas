@@ -10,6 +10,7 @@ import { newsCategoryIcon } from '@/components/news/NewsCategoryBadge'
 import { Stagger, StaggerItem } from '@/components/motion/Reveal'
 import { NEWS_CATEGORIES, isNewsCategory } from '@/lib/news-categories'
 import type { NewsCardData } from '@/lib/news'
+import { captureNewsCategoryFiltered } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
 const PAGE_SIZE = 13 // lead story + four rows of three
@@ -76,6 +77,7 @@ export default function NoticiasContent({
   })
 
   const selectCategory = (value: string) => {
+    if (value !== category) captureNewsCategoryFiltered(value || 'all')
     setCategory(value)
     const url = new URL(window.location.href)
     url.searchParams.delete('page')

@@ -61,7 +61,6 @@ export function EventSidebarActions({
         <EventExternalLink
           event={event}
           linkType="website"
-          surface={surface}
           className={actionRowClass}
         >
           <ExternalLink className="shrink-0" />
@@ -72,7 +71,6 @@ export function EventSidebarActions({
           <EventExternalLink
             event={event}
             linkType="maps"
-            surface={surface}
             className={actionRowClass}
           >
             <Map className="shrink-0" />
@@ -83,7 +81,6 @@ export function EventSidebarActions({
         <EventExternalLink
           event={event}
           linkType="meet"
-          surface={surface}
           className={actionRowClass}
         >
           <Video className="shrink-0" />

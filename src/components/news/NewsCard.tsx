@@ -1,10 +1,11 @@
-import Link from 'next/link'
 import { cn } from '@/lib/utils'
+import type { NewsSurface } from '@/lib/analytics-events'
 import { getNewsPath, type NewsCardData } from '@/lib/news'
 import { ArrowChip } from '@/components/ui/ArrowChip'
 import { buttonVariants } from '@/components/ui/button-variants'
 import { NewsCategoryBadge, NewsCategoryIconTile } from './NewsCategoryBadge'
 import { NewsCover } from './NewsCover'
+import { NewsCardLink } from './NewsCardLink'
 import { formatNewsDate } from './format'
 
 const CARD_CLASS =
@@ -43,11 +44,14 @@ export function NewsCard({
   article,
   featured = false,
   titleAs: Title = 'h2',
+  surface = 'list',
   className,
 }: {
   article: NewsCardData
   featured?: boolean
   titleAs?: 'h2' | 'h3'
+  /** Where the card is shown, for analytics. */
+  surface?: NewsSurface
   className?: string
 }) {
   const href = getNewsPath(article.slug)
@@ -55,8 +59,10 @@ export function NewsCard({
   if (featured && !article.coverUrl) {
     // Text-led lead story: no empty placeholder panel, the headline carries it.
     return (
-      <Link
+      <NewsCardLink
         href={href}
+        category={article.category}
+        surface={surface}
         className={cn(CARD_CLASS, 'flex-col p-5 md:p-10', className)}
       >
         <div className="flex flex-wrap items-center gap-3">
@@ -81,14 +87,16 @@ export function NewsCard({
             <ArrowChip />
           </span>
         </div>
-      </Link>
+      </NewsCardLink>
     )
   }
 
   if (featured) {
     return (
-      <Link
+      <NewsCardLink
         href={href}
+        category={article.category}
+        surface={surface}
         className={cn(
           CARD_CLASS,
           'flex-col gap-2 md:grid md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-0',
@@ -126,12 +134,17 @@ export function NewsCard({
             </span>
           </div>
         </div>
-      </Link>
+      </NewsCardLink>
     )
   }
 
   return (
-    <Link href={href} className={cn(CARD_CLASS, 'flex-col', className)}>
+    <NewsCardLink
+      href={href}
+      category={article.category}
+      surface={surface}
+      className={cn(CARD_CLASS, 'flex-col', className)}
+    >
       {article.coverUrl && (
         <NewsCover
           coverUrl={article.coverUrl}
@@ -167,6 +180,6 @@ export function NewsCard({
           <NewsMeta article={article} />
         </div>
       </div>
-    </Link>
+    </NewsCardLink>
   )
 }

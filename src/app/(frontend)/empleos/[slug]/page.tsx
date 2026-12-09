@@ -251,8 +251,6 @@ export default async function JobDetailPage({
               <JobApplyLink
                 href={applyHref}
                 slug={job.slug as string}
-                title={job.title as string}
-                company={entryName}
                 modality={job.modality as string | null}
               />
             </div>
@@ -339,8 +337,6 @@ export default async function JobDetailPage({
               <JobApplyLink
                 href={applyHref}
                 slug={job.slug as string}
-                title={job.title as string}
-                company={entryName}
                 modality={job.modality as string | null}
               />
             </div>

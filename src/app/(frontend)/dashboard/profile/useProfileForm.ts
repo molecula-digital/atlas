@@ -7,7 +7,6 @@ import { slugifyProfile } from '@/lib/profile-fields'
 import { uploadMediaFile, validateImageFile } from '@/lib/media-upload'
 import { replaceObjectUrl, revokeObjectUrl } from '@/lib/object-url'
 import { useFormSubmission } from '@/hooks/useFormSubmission'
-import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
 import { captureRequestFailed } from '@/lib/analytics'
 
 export interface ProfileData {
@@ -147,7 +146,7 @@ export function useProfileForm() {
     const validationError = validateImageFile(file)
     if (validationError) {
       captureRequestFailed(
-        ANALYTICS_EVENTS.mediaUploadFailed,
+        'media_upload',
         { status: null, reason: validationError, kind: 'validation' },
         { stage: 'validation', file_type: file.type, file_size: file.size },
       )
@@ -216,7 +215,7 @@ export function useProfileForm() {
         if (renamed.error) {
           const message =
             renamed.error.message || 'No se pudo actualizar el nombre'
-          captureRequestFailed(ANALYTICS_EVENTS.profileUpdateFailed, {
+          captureRequestFailed('profile_update', {
             status: renamed.error.status ?? null,
             reason: message,
           })
@@ -245,7 +244,7 @@ export function useProfileForm() {
           }),
         })
       } catch (err) {
-        captureRequestFailed(ANALYTICS_EVENTS.profileUpdateFailed, {
+        captureRequestFailed('profile_update', {
           status: null,
         })
         throw err
@@ -259,7 +258,7 @@ export function useProfileForm() {
             : null) ||
           (!parsed.ok ? parsed.error : null) ||
           'No se pudo guardar'
-        captureRequestFailed(ANALYTICS_EVENTS.profileUpdateFailed, {
+        captureRequestFailed('profile_update', {
           status: res.status,
           reason: msg,
         })
@@ -270,7 +269,7 @@ export function useProfileForm() {
       if (typeof savedProfile.error === 'string') {
         // A 200 that still reports an error in the body — worth separating from
         // an outright rejection, since only one of the two shows up in logs.
-        captureRequestFailed(ANALYTICS_EVENTS.profileUpdateFailed, {
+        captureRequestFailed('profile_update', {
           status: res.status,
           reason: savedProfile.error,
         })

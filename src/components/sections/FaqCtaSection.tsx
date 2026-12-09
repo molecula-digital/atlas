@@ -7,6 +7,8 @@ import {
 } from '@/components/ui/SectionHeader'
 import { ArrowChip } from '@/components/ui/ArrowChip'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { SignupLink } from '@/components/auth/SignupLink'
+import { SIGNUP_SURFACE } from '@/lib/analytics-events'
 import { Reveal } from '@/components/motion/Reveal'
 import { FAQS } from '@/config'
 
@@ -48,13 +50,13 @@ export function FaqCtaSection({ total }: { total: number }) {
               abierto.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Link
-                href="/dashboard"
+              <SignupLink
+                surface={SIGNUP_SURFACE.faqCta}
                 className={buttonVariants({ variant: 'accent', size: 'lg' })}
               >
                 Agregar registro
                 <ArrowChip />
-              </Link>
+              </SignupLink>
               <Link href="/directorio" className={SECTION_LINK_CLASS}>
                 Ver quién ya está
                 <ArrowRight

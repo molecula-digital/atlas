@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { captureCalendarMonthChanged } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 
 const MONTH_NAMES = [
@@ -79,7 +80,10 @@ export function CalendarMonthHeader({
         </button>
         <button
           type="button"
-          onClick={onPrev}
+          onClick={() => {
+            captureCalendarMonthChanged('prev')
+            onPrev()
+          }}
           className={buttonVariants({ variant: 'outline', size: 'icon-sm' })}
           aria-label="Mes anterior"
         >
@@ -87,7 +91,10 @@ export function CalendarMonthHeader({
         </button>
         <button
           type="button"
-          onClick={onNext}
+          onClick={() => {
+            captureCalendarMonthChanged('next')
+            onNext()
+          }}
           className={buttonVariants({ variant: 'outline', size: 'icon-sm' })}
           aria-label="Mes siguiente"
         >

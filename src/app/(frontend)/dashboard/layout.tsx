@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SignedInTracker } from '@/components/auth/SignedInTracker'
 
 export const metadata: Metadata = {
   title: 'Dashboard',
@@ -10,5 +11,10 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  return <>{children}</>
+  return (
+    <>
+      <SignedInTracker />
+      {children}
+    </>
+  )
 }

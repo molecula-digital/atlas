@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { Lightbox } from '@/components/ui/Lightbox'
+import { captureCommunityPhotoOpened } from '@/lib/analytics'
 import type { CommunityPhoto } from '@/lib/community-photos'
 import { cn } from '@/lib/utils'
 
@@ -72,7 +73,10 @@ export function CommunityPhotoMosaic({
               {photo ? (
                 <button
                   type="button"
-                  onClick={() => setIndex(i)}
+                  onClick={() => {
+                    captureCommunityPhotoOpened('mosaic')
+                    setIndex(i)
+                  }}
                   aria-label={`Ver ${photo.alt}`}
                   className="group absolute inset-0 block cursor-zoom-in overflow-hidden rounded-xl bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >

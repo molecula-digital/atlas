@@ -20,8 +20,7 @@ import {
   TEXTAREA_CLASS,
 } from '@/components/forms/fields'
 import { buttonVariants } from '@/components/ui/button-variants'
-import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
-import { captureRequestFailed } from '@/lib/analytics'
+import { captureJobSubmitted, captureRequestFailed } from '@/lib/analytics'
 
 export default function NewJobPage() {
   const router = useRouter()
@@ -86,11 +85,7 @@ export default function NewJobPage() {
         })
       } catch (err) {
         // Never reached the server, so there is no status to report.
-        captureRequestFailed(
-          ANALYTICS_EVENTS.jobSubmitFailed,
-          { status: null },
-          jobProps,
-        )
+        captureRequestFailed('job_submit', { status: null }, jobProps)
         throw err
       }
 
@@ -98,13 +93,14 @@ export default function NewJobPage() {
         const err = await res.json().catch(() => ({}))
         const reason = typeof err.error === 'string' ? err.error : null
         captureRequestFailed(
-          ANALYTICS_EVENTS.jobSubmitFailed,
+          'job_submit',
           { status: res.status, reason },
           jobProps,
         )
         throw new Error(reason || 'Submission failed')
       }
 
+      captureJobSubmitted(jobProps)
       router.push('/dashboard?submitted=job')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al enviar')

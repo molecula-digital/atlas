@@ -1,6 +1,5 @@
 /** Client helper for authenticated uploads to Payload media (S3 / Cloudflare R2). */
 
-import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
 import { captureRequestFailed } from '@/lib/analytics'
 
 export type UploadedMedia = {
@@ -44,7 +43,7 @@ export async function uploadMediaFile(file: File): Promise<UploadedMedia> {
     // Rejected before any request — recorded so the size and type limits can be
     // judged against how often they actually turn people away.
     captureRequestFailed(
-      ANALYTICS_EVENTS.mediaUploadFailed,
+      'media_upload',
       { status: null, reason: validationError, kind: 'validation' },
       { stage: 'validation', file_type: file.type, file_size: file.size },
     )
@@ -64,11 +63,7 @@ export async function uploadMediaFile(file: File): Promise<UploadedMedia> {
   try {
     res = await fetch('/api/media/upload', { method: 'POST', body: formData })
   } catch (err) {
-    captureRequestFailed(
-      ANALYTICS_EVENTS.mediaUploadFailed,
-      { status: null },
-      uploadProps,
-    )
+    captureRequestFailed('media_upload', { status: null }, uploadProps)
     throw err
   }
 
@@ -80,7 +75,7 @@ export async function uploadMediaFile(file: File): Promise<UploadedMedia> {
 
   if (!res.ok) {
     captureRequestFailed(
-      ANALYTICS_EVENTS.mediaUploadFailed,
+      'media_upload',
       { status: res.status, reason: data.error ?? null },
       uploadProps,
     )
@@ -89,7 +84,7 @@ export async function uploadMediaFile(file: File): Promise<UploadedMedia> {
 
   if (typeof data.id !== 'number' || !data.url) {
     captureRequestFailed(
-      ANALYTICS_EVENTS.mediaUploadFailed,
+      'media_upload',
       { status: res.status, reason: 'missing_public_url' },
       uploadProps,
     )

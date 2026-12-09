@@ -28,7 +28,7 @@ export function EventCardLink({
   return (
     <Link
       href={getEventPath(event.slug)}
-      onClick={() => captureEventCardClicked(event, surface, 'page')}
+      onClick={() => captureEventCardClicked(event, surface)}
       className={className}
       title={title}
       aria-label={ariaLabel}

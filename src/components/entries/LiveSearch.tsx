@@ -8,6 +8,12 @@ import {
   MAX_QUERY_LENGTH,
   normalizeQuery,
 } from '@/components/entries/useDirectoryFilters'
+import {
+  captureSearchNoResults,
+  captureSearchResultClicked,
+  captureSearchSubmitted,
+  type SearchSurface,
+} from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 import { LiveSearchResults } from './LiveSearchResults'
 import { hitHref, type SearchHit } from './search-hit'
@@ -23,12 +29,14 @@ export function LiveSearch({
   className,
   inputClassName,
   variant = 'field',
+  surface,
 }: {
   placeholder?: string
   label?: string
   className?: string
   inputClassName?: string
   variant?: 'field' | 'topbar'
+  surface: SearchSurface
 }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -53,6 +61,8 @@ export function LiveSearch({
   // after that, so mounting empty does not wipe a `q` already in the URL,
   // and deleting back to one character or nothing does clear it.
   const sentQuery = useRef<string | null>(null)
+  // Last query reported as empty, so a settled query is counted once.
+  const reportedEmpty = useRef<string | null>(null)
 
   useEffect(() => {
     if (!listing) return
@@ -89,8 +99,14 @@ export function LiveSearch({
         if (!response.ok) throw new Error('search failed')
         const body = (await response.json()) as { docs?: SearchHit[] }
         if (controller.signal.aborted) return
-        setHits(Array.isArray(body.docs) ? body.docs : [])
+        const docs = Array.isArray(body.docs) ? body.docs : []
+        setHits(docs)
         setActive(-1)
+        // On a listing page the listing reports its own empty state.
+        if (!listing && docs.length === 0 && reportedEmpty.current !== query) {
+          reportedEmpty.current = query
+          captureSearchNoResults(surface, query)
+        }
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return
         if (!controller.signal.aborted) setHits([])
@@ -102,6 +118,8 @@ export function LiveSearch({
       clearTimeout(timer)
       controller.abort()
     }
+    // `surface` is a constant per mount; it must not re-run the search.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query])
 
   useEffect(() => {
@@ -114,6 +132,7 @@ export function LiveSearch({
 
   const goToDirectory = () => {
     setOpen(false)
+    captureSearchSubmitted(surface, query, hits.length > 0)
     const unhandled = window.dispatchEvent(
       new CustomEvent<string>(DIRECTORY_SEARCH_EVENT, {
         detail: query,
@@ -130,6 +149,12 @@ export function LiveSearch({
   const goToHit = (hit: SearchHit) => {
     const href = hitHref(hit)
     if (!href) return
+    const position = hits.indexOf(hit) + 1
+    captureSearchResultClicked(
+      surface,
+      hit.entryType ?? 'news',
+      position > 0 ? position : 1,
+    )
     setOpen(false)
     setValue('')
     router.push(href)

@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { LayoutDashboard, Plus } from 'lucide-react'
 import ThemeToggle from '@/components/ui/ThemeToggle'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { SignupLink } from '@/components/auth/SignupLink'
+import { SIGNUP_SURFACE } from '@/lib/analytics-events'
 import { cn } from '@/lib/utils'
 import { NAV_ROW } from './NavRow'
 
@@ -75,8 +77,8 @@ export function SidebarAccount({
           </span>
         </Link>
       ) : (
-        <Link
-          href="/dashboard"
+        <SignupLink
+          surface={SIGNUP_SURFACE.sidebarCard}
           onClick={onNavigate}
           className={buttonVariants({
             variant: 'secondary',
@@ -86,7 +88,7 @@ export function SidebarAccount({
         >
           <Plus className="size-4" aria-hidden="true" />
           Agrega tu perfil
-        </Link>
+        </SignupLink>
       )}
     </div>
   )

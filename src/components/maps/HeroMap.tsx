@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { EASE } from '@/components/motion/Reveal'
 import { type CityStat } from '@/lib/city-stats'
+import { MAP_SURFACE } from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 import { ChoroplethMap } from './ChoroplethMap'
 import { MunicipalityPanel } from './MunicipalityPanel'
@@ -55,6 +56,7 @@ export function HeroMap({ cities, total, className }: HeroMapProps) {
             cities={cities}
             active={active}
             onActive={setActive}
+            trackSurface={MAP_SURFACE.heroMap}
             // Stacked, the map hugs the right edge so the Pacific on its
             // left leaves room for the info panel.
             className="ml-auto w-[88%] max-w-[22rem] sm:mx-auto sm:w-full sm:max-w-[20rem] xl:mx-auto xl:w-[88%]"

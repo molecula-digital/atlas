@@ -5,6 +5,10 @@ import { useRouter } from 'next/navigation'
 import { motion } from 'motion/react'
 import { EASE } from '@/components/motion/Reveal'
 import { pluralize, type CityStat } from '@/lib/city-stats'
+import {
+  captureMapMunicipalitySelected,
+  type MapSurface,
+} from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 import { MAP_HEIGHT, MAP_WIDTH, MUNICIPALITY_SHAPES } from './sinaloa-shapes'
 import styles from './hero-map.module.css'
@@ -27,6 +31,8 @@ interface ChoroplethMapProps {
   onSelect?: (id: string) => void
   /** Breakpoint from which the floating labels show. */
   labelsFrom?: 'lg' | 'xl' | 'never'
+  /** Reports a click on a municipality that opens its directory. */
+  trackSurface?: MapSurface
   className?: string
 }
 
@@ -40,6 +46,7 @@ export function ChoroplethMap({
   onActive,
   onSelect,
   labelsFrom = 'xl',
+  trackSurface,
   className,
 }: ChoroplethMapProps) {
   const byId = new Map(cities.map((city) => [city.id, city]))
@@ -113,6 +120,13 @@ export function ChoroplethMap({
                   <a
                     href={`/directorio/${shape.id}`}
                     onClick={(event) => {
+                      if (trackSurface) {
+                        captureMapMunicipalitySelected(
+                          shape.id,
+                          trackSurface,
+                          city.total,
+                        )
+                      }
                       // An SVG <a> is not a next/link: navigate client-side,
                       // but leave modified clicks (new tab, etc.) to the browser.
                       if (

@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import { ArrowUpDown, SearchX } from 'lucide-react'
 import Link from 'next/link'
 import type { Entry } from '@/payload-types'
@@ -9,6 +10,7 @@ import {
   type PaginatedSummary,
 } from '@/components/ui/PaginatedView'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { SEARCH_SURFACE, captureSearchNoResults } from '@/lib/analytics'
 import { DirectoryEntryItem } from './DirectoryEntryItem'
 import { EntryCardSkeleton } from './EntryCardSkeleton'
 import { FilterDropdown } from './FilterDropdown'
@@ -24,6 +26,21 @@ const SORT_FILTER_OPTIONS = SORT_OPTIONS.map((o) => ({
   value: o.value,
   label: o.label,
 }))
+
+/**
+ * Reports an empty search once per query. The ref outlives the effect's
+ * development double-run, and it is the only place a listing page reports:
+ * the search box skips it there so one search is not counted twice.
+ */
+function NoResultsReport({ query }: { query: string }) {
+  const reported = useRef<string | null>(null)
+  useEffect(() => {
+    if (reported.current === query) return
+    reported.current = query
+    captureSearchNoResults(SEARCH_SURFACE.directory, query)
+  }, [query])
+  return null
+}
 
 export function DirectoryListing({
   filters,
@@ -81,20 +98,23 @@ export function DirectoryListing({
   )
 
   const emptyState = appliedQuery ? (
-    <EmptyState
-      icon={SearchX}
-      title={`Sin resultados para “${appliedQuery}”`}
-      subtitle="Prueba con otra palabra o quita algún filtro."
-      action={
-        <button
-          type="button"
-          onClick={clearQuery}
-          className={buttonVariants({ variant: 'secondary', size: 'md' })}
-        >
-          Limpiar búsqueda
-        </button>
-      }
-    />
+    <>
+      <NoResultsReport query={appliedQuery} />
+      <EmptyState
+        icon={SearchX}
+        title={`Sin resultados para “${appliedQuery}”`}
+        subtitle="Prueba con otra palabra o quita algún filtro."
+        action={
+          <button
+            type="button"
+            onClick={clearQuery}
+            className={buttonVariants({ variant: 'secondary', size: 'md' })}
+          >
+            Limpiar búsqueda
+          </button>
+        }
+      />
+    </>
   ) : (
     <EmptyState
       icon={SearchX}

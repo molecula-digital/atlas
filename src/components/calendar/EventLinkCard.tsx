@@ -17,7 +17,7 @@ export function EventLinkCard({ event }: { event: TechEvent }) {
     <ListCard
       href={getEventPath(event.slug)}
       onClick={() =>
-        captureEventCardClicked(event, EVENT_SURFACE.detailRelated, 'page')
+        captureEventCardClicked(event, EVENT_SURFACE.detailRelated)
       }
       title={event.title}
       description={

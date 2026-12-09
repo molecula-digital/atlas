@@ -8,7 +8,6 @@ import {
   type EntryFormValues,
 } from '@/lib/entry-submission'
 import { replaceObjectUrl, revokeObjectUrl } from '@/lib/object-url'
-import { ANALYTICS_EVENTS } from '@/lib/analytics-events'
 import { captureRequestFailed } from '@/lib/analytics'
 
 export interface EntryData {
@@ -325,7 +324,7 @@ export function useEntryEditor(id: string) {
         const data = await res.json().catch(() => ({}))
         const reason = typeof data.error === 'string' ? data.error : null
         captureRequestFailed(
-          ANALYTICS_EVENTS.directoryEntryUpdateFailed,
+          'entry_update',
           { status: res.status, reason },
           { entry_type: entry.entryType },
         )
@@ -333,7 +332,7 @@ export function useEntryEditor(id: string) {
       }
     } catch {
       captureRequestFailed(
-        ANALYTICS_EVENTS.directoryEntryUpdateFailed,
+        'entry_update',
         { status: null },
         { entry_type: entry.entryType },
       )

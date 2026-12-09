@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AtlasLogo } from '@/components/layout/AtlasLogo'
 import { LiveSearch } from '@/components/entries/LiveSearch'
+import { SEARCH_SURFACE } from '@/lib/analytics'
 import { useSession } from '@/lib/auth-client'
 import {
   CATEGORY_NAV,
@@ -12,6 +13,7 @@ import {
   isNavActive,
   isNavExact,
 } from '@/components/layout/nav'
+import { captureNavLinkClicked } from '@/lib/analytics'
 import { GroupLabel, NavRow } from './NavRow'
 import { SidebarAccount } from './SidebarAccount'
 
@@ -24,12 +26,15 @@ export function SidebarNav({
   typeCounts,
   onNavigate,
   showLogo = true,
+  location = 'sidebar',
 }: {
   /** Published entries per type; null hides the counts. */
   typeCounts: Record<string, number> | null
   /** Called on any link click (the drawer closes itself). */
   onNavigate?: () => void
   showLogo?: boolean
+  /** Which chrome this instance is, for analytics. */
+  location?: 'sidebar' | 'drawer'
 }) {
   const pathname = usePathname()
   const { data: session, isPending } = useSession()
@@ -49,7 +54,10 @@ export function SidebarNav({
         <div className="flex h-14 shrink-0 items-center px-6">
           <Link
             href="/"
-            onClick={onNavigate}
+            onClick={() => {
+              captureNavLinkClicked(location, 'inicio')
+              onNavigate?.()
+            }}
             className="flex items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             aria-label="Tech Atlas — inicio"
           >
@@ -61,6 +69,7 @@ export function SidebarNav({
       {showLogo && (
         <div className="px-3 pb-2">
           <LiveSearch
+            surface={SEARCH_SURFACE.sidebar}
             label="Buscar en el directorio"
             placeholder="Buscar"
             inputClassName="h-9 rounded-lg border-transparent bg-elevated pl-3 text-sm focus:bg-card"
@@ -80,6 +89,7 @@ export function SidebarNav({
               item={item}
               active={isNavActive(item.href, pathname)}
               exact={isNavExact(item.href, pathname)}
+              location={location}
               onNavigate={onNavigate}
             />
           ))}
@@ -95,6 +105,7 @@ export function SidebarNav({
                 active={isNavActive(item.href, pathname)}
                 exact={isNavExact(item.href, pathname)}
                 count={typeCounts ? (typeCounts[item.type] ?? 0) : null}
+                location={location}
                 onNavigate={onNavigate}
               />
             ))}
