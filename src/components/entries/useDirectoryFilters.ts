@@ -8,6 +8,10 @@ import {
   isStartupLike,
   type AtlasEntryType,
 } from '@/config'
+import {
+  captureDirectoryFilterApplied,
+  captureDirectorySortChanged,
+} from '@/lib/analytics'
 
 export interface CityInfo {
   id: string
@@ -258,6 +262,11 @@ export function useDirectoryFilters({
   const selectType = useCallback(
     (type: string) => {
       const next = type === activeType ? '' : type
+      captureDirectoryFilterApplied(
+        'entry_type',
+        next || type,
+        next ? 'set' : 'remove',
+      )
       // Sector only applies to startup-like types — drop it when leaving them.
       const keepSectors = !next || isStartupLike(next) ? selectedSectors : []
       navigate(next, '', keepSectors)
@@ -268,21 +277,37 @@ export function useDirectoryFilters({
   const selectCity = useCallback(
     (id: string) => {
       const next = id === activeCity ? '' : id
+      captureDirectoryFilterApplied('city', next || id, next ? 'set' : 'remove')
       navigate('', next)
     },
     [navigate, activeCity],
   )
 
-  const setSectors = useCallback((sectors: string[]) => {
-    setSelectedSectors(sectors)
-    writeSectorsToURL(sectors)
-  }, [])
+  const setSectors = useCallback(
+    (sectors: string[]) => {
+      for (const sector of sectors) {
+        if (!selectedSectors.includes(sector)) {
+          captureDirectoryFilterApplied('sector', sector, 'add')
+        }
+      }
+      for (const sector of selectedSectors) {
+        if (!sectors.includes(sector)) {
+          captureDirectoryFilterApplied('sector', sector, 'remove')
+        }
+      }
+      setSelectedSectors(sectors)
+      writeSectorsToURL(sectors)
+    },
+    [selectedSectors],
+  )
 
   const clearFilters = useCallback(() => {
+    captureDirectoryFilterApplied('all', 'all', 'remove')
     navigate('', '', [], { keepSearch: false })
   }, [navigate])
 
   const setSort = useCallback((sort: SortOption) => {
+    captureDirectorySortChanged(sort)
     setCurrentSort(sort)
     const url = new URL(window.location.href)
     url.searchParams.delete('page')

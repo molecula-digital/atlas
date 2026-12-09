@@ -25,12 +25,12 @@ import {
 import { extractImageUrl } from '@/lib/format'
 import { EntryBadge } from '@/components/entries/EntryBadge'
 import { EntryCard } from '@/components/entries/EntryCard'
+import { EntryExternalLink } from '@/components/entries/EntryExternalLink'
 import { EntryLogoLightbox } from '@/components/entries/EntryLogoLightbox'
 import { LogoTile } from '@/components/entries/LogoTile'
 import { ArrowChip } from '@/components/ui/ArrowChip'
 import { Badge } from '@/components/ui/Badge'
 import { Breadcrumb } from '@/components/ui/Breadcrumb'
-import { ExternalLink } from '@/components/ui/ExternalLink'
 import { MarkdownContent } from '@/components/ui/MarkdownContent'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import ShareButton from '@/components/ui/ShareButton'
@@ -55,7 +55,7 @@ import type { LucideIcon } from 'lucide-react'
 import { ENTRY_TYPE_ICON_CLASS, ENTRY_TYPE_ICON_MAP } from '@/lib/icons'
 import { isStartupLike } from '@/config'
 import { WhatsAppCta } from '@/components/sections/WhatsAppCta'
-import { WHATSAPP_SURFACE } from '@/lib/analytics-events'
+import { ENTRY_SURFACE, WHATSAPP_SURFACE } from '@/lib/analytics-events'
 import { LivePreviewRefresh } from '@/components/payload/LivePreviewRefresh'
 import { safeStaticParams } from '@/lib/static-params'
 import { Reveal, Stagger, StaggerItem } from '@/components/motion/Reveal'
@@ -242,6 +242,10 @@ export default async function EntryDetailPage({
 
   /* ---------- Links for sidebar ---------- */
   const entrySlug = entry.slug as string
+  const trackedEntry = {
+    slug: entrySlug,
+    entryType: entry.entryType as string,
+  }
   const track = (url: string | null | undefined) =>
     url ? buildTrackedUrl(url, entrySlug) : undefined
   const websiteHref = toExternalHref(entry.website as string | null)
@@ -515,17 +519,21 @@ export default async function EntryDetailPage({
 
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
               {websiteUrl && (
-                <ExternalLink
+                <EntryExternalLink
                   href={websiteUrl}
+                  entry={trackedEntry}
+                  linkType="website"
                   className={buttonVariants({ variant: 'accent', size: 'lg' })}
                 >
                   Visitar sitio
                   <ArrowChip external />
-                </ExternalLink>
+                </EntryExternalLink>
               )}
               {startupLike && hiringUrl && (
-                <ExternalLink
+                <EntryExternalLink
                   href={hiringUrl}
+                  entry={trackedEntry}
+                  linkType="hiring"
                   className={buttonVariants({
                     variant: 'secondary',
                     size: 'lg',
@@ -536,7 +544,7 @@ export default async function EntryDetailPage({
                     aria-hidden="true"
                   />
                   Contratando
-                </ExternalLink>
+                </EntryExternalLink>
               )}
               <ShareButton
                 title={`${entryName} | Tech Atlas`}
@@ -546,7 +554,7 @@ export default async function EntryDetailPage({
                 contentType="entry"
                 contentId={entry.slug as string}
               />
-              <SocialIconLinks links={socialLinks} />
+              <SocialIconLinks links={socialLinks} entry={trackedEntry} />
             </div>
           </div>
         </header>
@@ -622,7 +630,7 @@ export default async function EntryDetailPage({
         >
           <Reveal delay={0.06} className="space-y-4">
             <DetailsCard rows={detailRows} />
-            <LinksCard links={links} />
+            <LinksCard links={links} entry={trackedEntry} />
           </Reveal>
         </aside>
       </div>
@@ -657,6 +665,7 @@ export default async function EntryDetailPage({
                     s.coverImage as { url: string; alt?: string } | null
                   }
                   city={s.city as string}
+                  surface={ENTRY_SURFACE.related}
                 />
               </StaggerItem>
             ))}

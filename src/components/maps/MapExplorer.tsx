@@ -4,6 +4,11 @@ import { useState } from 'react'
 import { Map, MapPin } from 'lucide-react'
 import { ENTRY_TYPES } from '@/config'
 import type { CityStat } from '@/lib/city-stats'
+import {
+  MAP_SURFACE,
+  captureMapMunicipalitySelected,
+  type MapSurface,
+} from '@/lib/analytics'
 import { cn } from '@/lib/utils'
 import { ChoroplethMap } from './ChoroplethMap'
 import { MunicipalityGrid } from './MunicipalityGrid'
@@ -32,10 +37,15 @@ export function MapExplorer({ cities, total, unlocated }: MapExplorerProps) {
   const detailCity = cities.find((city) => city.id === detailId) ?? null
   const liveCount = cities.filter((city) => city.total > 0).length
 
-  function selectCity(id: string) {
+  function selectCity(id: string, surface: MapSurface) {
     const next = selected === id ? null : id
     setSelected(next)
     if (!next) return
+    captureMapMunicipalitySelected(
+      id,
+      surface,
+      cities.find((city) => city.id === id)?.total ?? 0,
+    )
     if (typeof window === 'undefined') return
     // On small screens the panel sits below the map. Bring it into view so
     // choosing a municipality has a visible response.
@@ -100,7 +110,7 @@ export function MapExplorer({ cities, total, unlocated }: MapExplorerProps) {
               cities={cities}
               active={detailId}
               onActive={setHovered}
-              onSelect={selectCity}
+              onSelect={(id) => selectCity(id, MAP_SURFACE.mapPage)}
               labelsFrom="never"
               className="mx-auto w-full max-w-[17rem]"
             />
@@ -150,7 +160,7 @@ export function MapExplorer({ cities, total, unlocated }: MapExplorerProps) {
           cities={cities}
           selected={selected}
           detailId={detailId}
-          onSelect={selectCity}
+          onSelect={(id) => selectCity(id, MAP_SURFACE.municipalityGrid)}
           onHover={setHovered}
         />
 
