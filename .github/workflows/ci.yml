@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "ojoanalogo/atlas-health"]
   pull_request:
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   quality:
     name: Lint and type-check
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, hermes]
     timeout-minutes: 10
 
     steps:
