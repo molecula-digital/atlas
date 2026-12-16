@@ -142,24 +142,21 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    if (existing._status !== 'draft') {
-      return NextResponse.json(
-        { error: 'Only draft jobs can be edited' },
-        { status: 400 },
-      )
-    }
-
     const data = pickAllowedFields(body, JOB_EDIT_FIELDS)
+
+    // Only the first publication needs moderation: once a job has been
+    // approved, its poster's edits go live without another review.
+    const status = existing._status === 'published' ? 'published' : 'draft'
 
     await payload.update({
       collection: 'jobs',
       id,
       data: {
         ...data,
-        _status: 'draft',
+        _status: status,
       } as Partial<Job>,
     })
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true, status })
   } catch (error) {
     console.error('Job update failed:', error)
     return NextResponse.json({ error: 'Update failed' }, { status: 500 })
