@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { AtlasLogo } from '@/components/layout/AtlasLogo'
 import { SignInButton } from '@/components/auth/SignInButton'
 
@@ -7,6 +8,9 @@ export const metadata: Metadata = {
   description: 'Inicia sesión en Tech Atlas para administrar tus registros.',
   robots: { index: false },
 }
+
+const legalLinkClass =
+  'underline decoration-muted/50 underline-offset-2 transition-colors hover:text-accent hover:decoration-accent'
 
 export default function SignInPage() {
   return (
@@ -25,7 +29,15 @@ export default function SignInPage() {
       </div>
 
       <p className="mt-6 font-mono text-xs lowercase text-muted">
-        Al iniciar sesión, aceptas nuestros términos de uso.
+        Al iniciar sesión, aceptas nuestros{' '}
+        <Link href="/terminos" className={legalLinkClass}>
+          Términos de uso
+        </Link>{' '}
+        y nuestro{' '}
+        <Link href="/privacidad" className={legalLinkClass}>
+          Aviso de privacidad
+        </Link>
+        .
       </p>
     </div>
   )
