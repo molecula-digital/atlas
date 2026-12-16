@@ -160,9 +160,34 @@ export function Footer() {
           </Watermark>
 
           <div className="mt-6 flex flex-col gap-3 border-t border-border pt-4 font-mono text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              &copy; {new Date().getFullYear()} {SITE_TITLE} · Hecho en Sinaloa
-            </p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3 sm:gap-y-1">
+              <p>
+                &copy; {new Date().getFullYear()} {SITE_TITLE} · Hecho en
+                Sinaloa
+              </p>
+              <span className="hidden text-border sm:inline" aria-hidden="true">
+                ·
+              </span>
+              <TrackedNavLink
+                href="/terminos"
+                location="footer"
+                destination="terminos"
+                className="transition-colors hover:text-accent"
+              >
+                Términos de uso
+              </TrackedNavLink>
+              <span className="hidden text-border sm:inline" aria-hidden="true">
+                ·
+              </span>
+              <TrackedNavLink
+                href="/privacidad"
+                location="footer"
+                destination="privacidad"
+                className="transition-colors hover:text-accent"
+              >
+                Aviso de privacidad
+              </TrackedNavLink>
+            </div>
             <a
               href="https://molecula.digital"
               target="_blank"

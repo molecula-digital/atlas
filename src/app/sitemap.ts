@@ -25,6 +25,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/noticias`, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${SITE_URL}/empleos`, changeFrequency: 'daily', priority: 0.7 },
     { url: `${SITE_URL}/comunidad`, changeFrequency: 'weekly', priority: 0.6 },
+    {
+      url: `${SITE_URL}/terminos`,
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
+      url: `${SITE_URL}/privacidad`,
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
   ]
 
   // Category pages
