@@ -55,9 +55,17 @@ export default buildConfig({
         Logo: '/src/components/payload/brand/AdminLogo',
         Icon: '/src/components/payload/brand/AdminIcon',
       },
+      afterNavLinks: [
+        '/src/components/payload/site-users/SiteUsersNavLink#SiteUsersNavLink',
+      ],
       views: {
         dashboard: {
           Component: '/src/components/payload/Dashboard',
+        },
+        siteUsers: {
+          Component: '/src/components/payload/site-users/SiteUsersView',
+          path: '/usuarios',
+          meta: { title: 'Usuarios del sitio' },
         },
       },
     },
