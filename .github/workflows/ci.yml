@@ -15,7 +15,7 @@ concurrency:
 jobs:
   quality:
     name: Lint and type-check
-    runs-on: [self-hosted, hermes]
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
