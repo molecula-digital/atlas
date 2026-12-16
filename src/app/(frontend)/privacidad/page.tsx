@@ -7,6 +7,8 @@ const TITLE = 'Aviso de privacidad'
 const DESCRIPTION = `Aviso de privacidad integral de ${SITE_TITLE}, conforme a la LFPDPPP. Cómo tratamos tus datos personales.`
 const UPDATED_AT = '16 de diciembre de 2026'
 const CANONICAL = `${SITE_URL}/privacidad`
+const RESPONSABLE = 'SOFTWARE LABS MD, S.A.S. (RFC SLM240720233)'
+const CONTACT_EMAIL = 'contacto@molecula.digital'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -36,13 +38,13 @@ export default function PrivacidadPage() {
 
       <h2>1. Responsable del tratamiento</h2>
       <p>
-        El responsable es <strong>[RESPONSABLE PENDIENTE]</strong>, con
-        domicilio en <strong>[DOMICILIO PENDIENTE]</strong>.
+        El responsable del tratamiento es <strong>{RESPONSABLE}</strong>.
       </p>
       <p>
         Para ejercer tus derechos ARCO, revocar el consentimiento, oponerse al
         uso de tu correo para noticias de la comunidad, o plantear dudas sobre
-        este aviso, escribe a <strong>[CORREO DE CONTACTO PENDIENTE]</strong>.
+        este aviso, escribe a{' '}
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
 
       <h2>2. Datos que recabamos</h2>
@@ -191,11 +193,11 @@ export default function PrivacidadPage() {
       </p>
       <p>
         Para ejercerlo, escribe a{' '}
-        <strong>[CORREO DE CONTACTO PENDIENTE]</strong> indicando tu nombre, el
-        derecho que solicitas y, si aplica, la información a corregir. Te
-        responderemos en los plazos que marca la ley. También puedes editar o
-        eliminar mucha de tu información desde tu cuenta (perfil, entradas y
-        vacantes).
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> indicando tu
+        nombre, el derecho que solicitas y, si aplica, la información a
+        corregir. Te responderemos en los plazos que marca la ley. También
+        puedes editar o eliminar mucha de tu información desde tu cuenta
+        (perfil, entradas y vacantes).
       </p>
 
       <h3>Correos de la comunidad</h3>
@@ -203,8 +205,8 @@ export default function PrivacidadPage() {
         Puedes dejar de recibir noticias de la comunidad desactivando la
         preferencia en tu perfil, usando el enlace de cancelación del boletín (
         <Link href="/newsletter/unsubscribe">cancelar suscripción</Link>) o
-        escribiendo a <strong>[CORREO DE CONTACTO PENDIENTE]</strong>. Eso no
-        afecta correos estrictamente necesarios sobre tu cuenta.
+        escribiendo a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        Eso no afecta correos estrictamente necesarios sobre tu cuenta.
       </p>
 
       <h2>6. Cookies y tecnologías similares</h2>

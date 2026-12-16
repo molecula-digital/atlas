@@ -7,6 +7,8 @@ const TITLE = 'Términos de uso'
 const DESCRIPTION = `Condiciones para usar ${SITE_TITLE}, el directorio abierto del ecosistema tech de Sinaloa.`
 const UPDATED_AT = '16 de diciembre de 2026'
 const CANONICAL = `${SITE_URL}/terminos`
+const RESPONSABLE = 'SOFTWARE LABS MD, S.A.S. (RFC SLM240720233)'
+const CONTACT_EMAIL = 'contacto@molecula.digital'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -38,10 +40,9 @@ export default function TerminosPage() {
 
       <h2>2. Quién opera el sitio</h2>
       <p>
-        El responsable del sitio es <strong>[RESPONSABLE PENDIENTE]</strong>,
-        con domicilio en <strong>[DOMICILIO PENDIENTE]</strong>. Para dudas
+        El responsable del sitio es <strong>{RESPONSABLE}</strong>. Para dudas
         sobre estos términos, escribe a{' '}
-        <strong>[CORREO DE CONTACTO PENDIENTE]</strong>.
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
 
       <h2>3. Cómo iniciar sesión</h2>
@@ -110,7 +111,7 @@ export default function TerminosPage() {
       <h2>9. Contacto</h2>
       <p>
         Para preguntas sobre estos términos o sobre el directorio:{' '}
-        <strong>[CORREO DE CONTACTO PENDIENTE]</strong>.
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
       <p>
         El tratamiento de datos personales se explica en el{' '}
