@@ -196,8 +196,9 @@ export function EditEntryForm() {
                     title="Cambios guardados"
                     role="status"
                   >
-                    Tu entrada ha sido actualizada y será revisada nuevamente
-                    por el equipo de moderación.
+                    {entry._status === 'published'
+                      ? 'Tu entrada ha sido actualizada y los cambios ya están publicados.'
+                      : 'Tu entrada ha sido actualizada y será revisada por el equipo de moderación antes de publicarse.'}
                   </Notice>
                 )}
               </div>

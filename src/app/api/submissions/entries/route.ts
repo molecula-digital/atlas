@@ -157,15 +157,19 @@ export async function PATCH(request: NextRequest) {
 
     const data = pickAllowedFields(body, ENTRY_ALLOWED_FIELDS)
 
+    // Only the first publication needs moderation: once an entry has been
+    // approved, its owner's edits go live without another review.
+    const status = existing._status === 'published' ? 'published' : 'draft'
+
     await payload.update({
       collection: 'entries',
       id,
       data: {
         ...data,
-        _status: 'draft',
+        _status: status,
       } as Partial<Entry>,
     })
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true, status })
   } catch (error) {
     console.error('Entry update failed:', error)
     return NextResponse.json({ error: 'Update failed' }, { status: 500 })
