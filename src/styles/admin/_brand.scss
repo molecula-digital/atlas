@@ -58,4 +58,10 @@
   .login__brand {
     margin-bottom: calc(var(--base) * 1.6);
   }
+
+  // Payload spaces the submit button from content below it; in the card it
+  // is the last thing, so that margin only padded the bottom.
+  .template-minimal__wrap .form-submit .btn {
+    margin-bottom: 0;
+  }
 }
