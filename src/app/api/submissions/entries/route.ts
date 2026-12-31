@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getServerSession } from '@/lib/auth'
+import { validationErrorResponse } from '@/lib/api-route'
 import { getPayloadClient } from '@/lib/payload'
 import { pickAllowedFields } from '@/lib/pick-allowed-fields'
 import { withRateLimit } from '@/lib/rate-limit'
@@ -26,6 +27,44 @@ const ENTRY_ALLOWED_FIELDS = [
   'github',
   'youtube',
   'publishDate',
+  'body',
+  'foundedYear',
+  'stage',
+  'teamSize',
+  'sector',
+  'technologies',
+  'hiringUrl',
+  'businessModel',
+  'memberCount',
+  'meetupFrequency',
+  'discord',
+  'telegram',
+  'role',
+  'company',
+  'availableForHire',
+  'availableForMentoring',
+  'email',
+  'portfolio',
+] as const
+
+/**
+ * Fields the dashboard edit form may change: what `toEntrySubmission` sends,
+ * plus new images. Slug, type and publish date stay as moderation set them,
+ * so a live edit cannot break the entry's URL or move it to another directory.
+ */
+const ENTRY_EDIT_FIELDS = [
+  'name',
+  'tagline',
+  'city',
+  'logo',
+  'coverImage',
+  'tags',
+  'website',
+  'x',
+  'instagram',
+  'linkedin',
+  'github',
+  'youtube',
   'body',
   'foundedYear',
   'stage',
@@ -146,16 +185,19 @@ export async function PATCH(request: NextRequest) {
 
     const payload = await getPayloadClient()
 
+    // The main document, not the latest version: it says whether the record is
+    // live. A draft an editor saved on top of a published record must not make
+    // the owner's next edit take it offline.
     const existing = await payload.findByID({
       collection: 'entries',
       id,
-      draft: true,
+      draft: false,
     })
     if (!existing || existing.owner !== session.user.id) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
-    const data = pickAllowedFields(body, ENTRY_ALLOWED_FIELDS)
+    const data = pickAllowedFields(body, ENTRY_EDIT_FIELDS)
 
     // Only the first publication needs moderation: once an entry has been
     // approved, its owner's edits go live without another review.
@@ -171,6 +213,8 @@ export async function PATCH(request: NextRequest) {
     })
     return NextResponse.json({ success: true, status })
   } catch (error) {
+    const invalid = validationErrorResponse(error)
+    if (invalid) return invalid
     console.error('Entry update failed:', error)
     return NextResponse.json({ error: 'Update failed' }, { status: 500 })
   }

@@ -162,6 +162,12 @@ export function useJobEditor(id: string) {
         )
         throw new Error(reason || 'Error al guardar')
       }
+
+      // The save message reads the status the API kept, not the one loaded.
+      const data = await res.json().catch(() => ({}))
+      if (data.status === 'published' || data.status === 'draft') {
+        setJob((prev) => prev && { ...prev, _status: data.status })
+      }
     })
   }, [job, values, submission])
 

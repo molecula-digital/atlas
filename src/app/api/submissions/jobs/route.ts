@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getServerSession } from '@/lib/auth'
+import { validationErrorResponse } from '@/lib/api-route'
 import { getPayloadClient } from '@/lib/payload'
 import { pickAllowedFields } from '@/lib/pick-allowed-fields'
 import { withRateLimit } from '@/lib/rate-limit'
@@ -22,7 +23,11 @@ const JOB_ALLOWED_FIELDS = [
   'expiresAt',
 ] as const
 
-/** Fields editable via PATCH (excludes slug and expiresAt) */
+/**
+ * Fields editable via PATCH. Excludes slug and expiresAt, and the linked
+ * company (`entry`): edits to a published job go live without review, so the
+ * poster cannot attach it to someone else's company page.
+ */
 const JOB_EDIT_FIELDS = [
   'title',
   'description',
@@ -32,7 +37,6 @@ const JOB_EDIT_FIELDS = [
   'compensation',
   'tags',
   'contactUrl',
-  'entry',
 ] as const
 
 export async function GET(request: NextRequest) {
@@ -133,10 +137,13 @@ export async function PATCH(request: NextRequest) {
 
     const payload = await getPayloadClient()
 
+    // The main document, not the latest version: it says whether the record is
+    // live. A draft an editor saved on top of a published record must not make
+    // the owner's next edit take it offline.
     const existing = await payload.findByID({
       collection: 'jobs',
       id,
-      draft: true,
+      draft: false,
     })
     if (!existing || existing.postedBy !== session.user.id) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
@@ -158,6 +165,8 @@ export async function PATCH(request: NextRequest) {
     })
     return NextResponse.json({ success: true, status })
   } catch (error) {
+    const invalid = validationErrorResponse(error)
+    if (invalid) return invalid
     console.error('Job update failed:', error)
     return NextResponse.json({ error: 'Update failed' }, { status: 500 })
   }
