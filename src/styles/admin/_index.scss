@@ -1,2 +1,3 @@
-// Order matters only for readability: every partial writes to `@layer payload`.
+// Every partial writes to `@layer payload`; the order is only for reading.
 @forward 'tokens';
+@forward 'brand';
