@@ -56,7 +56,7 @@ export default buildConfig({
         Icon: '/src/components/payload/brand/AdminIcon',
       },
       afterNavLinks: [
-        '/src/components/payload/site-users/SiteUsersNavLink#SiteUsersNavLink',
+        '/src/components/payload/site-users/SiteUsersNavGroup#SiteUsersNavGroup',
       ],
       views: {
         dashboard: {
