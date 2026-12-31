@@ -1,0 +1,290 @@
+// Classes for our own admin views (dashboard and other custom views). The
+// admin has no Tailwind, so these mirror the site's components from DESIGN.md
+// on top of the tokens in `_tokens.scss`.
+
+@layer payload {
+  // Payload's own views start right under the app header; match them.
+  .atlas-view {
+    padding-top: calc(var(--base) * 0.4);
+    padding-bottom: calc(var(--base) * 2.4);
+  }
+
+  // PageHeader: one card with a mono label, a tight title, a muted
+  // description and optional actions.
+  .atlas-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+    padding: 28px 32px;
+    background: var(--atlas-card);
+    border: 1px solid var(--atlas-border);
+    border-radius: var(--style-radius-l);
+  }
+
+  .atlas-header__text {
+    min-width: 0;
+  }
+
+  .atlas-label {
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    text-transform: lowercase;
+    color: var(--atlas-muted);
+  }
+
+  .atlas-title {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    color: var(--atlas-primary);
+  }
+
+  .atlas-description {
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 21px;
+    color: var(--atlas-muted);
+  }
+
+  .atlas-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  // Pill links, like the site's buttonVariants.
+  .atlas-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--atlas-primary);
+    background: var(--atlas-elevated);
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+
+    &:hover {
+      background: color-mix(
+        in srgb,
+        var(--atlas-primary) 10%,
+        var(--atlas-elevated)
+      );
+    }
+
+    &:focus-visible {
+      outline: var(--accessibility-outline);
+      outline-offset: 2px;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  .atlas-pill--accent {
+    color: var(--atlas-on-accent);
+    background: var(--atlas-accent);
+
+    &:hover {
+      background: var(--atlas-accent-hover);
+    }
+  }
+
+  // Section title with the accent icon tile (SectionHeader).
+  .atlas-section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+  }
+
+  .atlas-section-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .atlas-icon-tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    color: var(--atlas-accent);
+    background: var(--atlas-accent-soft);
+  }
+
+  .atlas-card {
+    background: var(--atlas-card);
+    border: 1px solid var(--atlas-border);
+    border-radius: var(--style-radius-l);
+    overflow: hidden;
+  }
+
+  // Stat tiles: icon, mono label, number. The whole tile is the link.
+  .atlas-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .atlas-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px;
+    text-decoration: none;
+    color: var(--atlas-primary);
+    background: var(--atlas-card);
+    border: 1px solid var(--atlas-border);
+    border-radius: var(--style-radius-l);
+    transition: border-color 120ms ease;
+
+    &:hover {
+      border-color: var(--atlas-input-border);
+    }
+
+    &:focus-visible {
+      outline: var(--accessibility-outline);
+      outline-offset: 2px;
+    }
+  }
+
+  .atlas-stat__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .atlas-stat__value {
+    display: block;
+    margin: 0;
+    font-size: 30px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .atlas-stat__hint {
+    display: block;
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--atlas-muted);
+  }
+
+  // Schedule rows: mono meta, sans title, badge on the right.
+  .atlas-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .atlas-row {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 18px;
+    text-decoration: none;
+    color: var(--atlas-primary);
+    border-bottom: 1px solid var(--atlas-border);
+    transition: background-color 120ms ease;
+
+    &:hover {
+      background: var(--atlas-elevated);
+    }
+
+    &:focus-visible {
+      outline: var(--accessibility-outline);
+      outline-offset: -2px;
+    }
+  }
+
+  .atlas-rows > li:last-child .atlas-row {
+    border-bottom: 0;
+  }
+
+  .atlas-row__title {
+    overflow: hidden;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .atlas-meta {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 16px;
+    text-transform: lowercase;
+    color: var(--atlas-muted);
+  }
+
+  // Badge: neutral chip; accent and warning only for status.
+  .atlas-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 16px;
+    white-space: nowrap;
+    color: var(--atlas-secondary);
+    background: var(--atlas-elevated);
+  }
+
+  .atlas-badge--success {
+    color: var(--atlas-accent);
+    background: var(--atlas-accent-soft);
+  }
+
+  .atlas-badge--warning {
+    color: var(--theme-warning-800);
+    background: var(--theme-warning-100);
+  }
+
+  .atlas-empty {
+    margin: 0;
+    padding: 28px 18px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--atlas-muted);
+  }
+
+  @media (max-width: 768px) {
+    .atlas-header {
+      padding: 22px;
+    }
+
+    .atlas-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      .atlas-meta {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+    }
+  }
+}
