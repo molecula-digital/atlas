@@ -3,13 +3,13 @@ import { Geist, Geist_Mono, Space_Mono } from 'next/font/google'
 // Geist sets the body and every heading (globals.css points --font-display
 // at --font-sans), Geist Mono the metadata. Space Mono only survives in the
 // footer, through --font-footer.
-const geist = Geist({
+export const geist = Geist({
   subsets: ['latin'],
   variable: '--font-sans',
   display: 'swap',
 })
 
-const geistMono = Geist_Mono({
+export const geistMono = Geist_Mono({
   subsets: ['latin'],
   variable: '--font-mono',
   display: 'swap',

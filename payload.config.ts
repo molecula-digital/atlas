@@ -39,6 +39,7 @@ export default buildConfig({
       defaultTimezone: 'America/Mazatlan',
     },
     components: {
+      providers: ['/src/components/payload/theme/AdminTheme'],
       views: {
         dashboard: {
           Component: '/src/components/payload/Dashboard',
