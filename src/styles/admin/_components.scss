@@ -66,7 +66,10 @@
     gap: 6px;
     height: 34px;
     padding: 0 14px;
+    border: 0;
     border-radius: 9999px;
+    font-family: inherit;
+    cursor: pointer;
     font-size: 13px;
     font-weight: 500;
     line-height: 1;
@@ -271,6 +274,204 @@
     text-align: center;
     font-size: 14px;
     color: var(--atlas-muted);
+  }
+
+  .atlas-section {
+    margin-bottom: 32px;
+  }
+
+  .atlas-link {
+    color: var(--atlas-primary);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // Data table inside an `.atlas-card`: mono lowercase headers, hairline rows.
+  .atlas-table-wrap {
+    overflow-x: auto;
+  }
+
+  .atlas-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+
+    th {
+      padding: 12px 18px;
+      text-align: left;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 400;
+      text-transform: lowercase;
+      color: var(--atlas-muted);
+      border-bottom: 1px solid var(--atlas-border);
+    }
+
+    td {
+      padding: 12px 18px;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--atlas-border);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr {
+      transition: background-color 120ms ease;
+
+      &:hover {
+        background: var(--atlas-elevated);
+      }
+    }
+
+    .is-numeric {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .is-meta {
+      white-space: nowrap;
+      color: var(--atlas-muted);
+    }
+  }
+
+  // Avatar with the name and email next to it.
+  .atlas-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    text-decoration: none;
+    color: var(--atlas-primary);
+
+    &:hover .atlas-user__name {
+      text-decoration: underline;
+    }
+  }
+
+  .atlas-user__name {
+    display: block;
+    font-weight: 500;
+  }
+
+  .atlas-user__email {
+    display: block;
+    font-size: 13px;
+    color: var(--atlas-muted);
+  }
+
+  .atlas-avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    object-fit: cover;
+    font-weight: 600;
+    color: var(--atlas-secondary);
+    background: var(--atlas-elevated);
+  }
+
+  .atlas-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  // Search form above a list.
+  .atlas-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .atlas-input {
+    flex: 1;
+    max-width: 420px;
+    height: 34px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--atlas-primary);
+    background: var(--atlas-card);
+    border: 1px solid var(--atlas-border);
+    border-radius: var(--style-radius-s);
+
+    &::placeholder {
+      color: var(--atlas-muted);
+    }
+
+    &:focus {
+      outline: 0;
+      border-color: var(--atlas-accent);
+    }
+  }
+
+  .atlas-count {
+    margin: 0 0 12px;
+  }
+
+  .atlas-pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .atlas-pill--disabled {
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  // Definition grid for record details.
+  .atlas-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 18px 24px;
+    margin: 0;
+    padding: 22px 24px;
+  }
+
+  .atlas-field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .atlas-field__label {
+    margin-bottom: 4px;
+  }
+
+  .atlas-field__value {
+    margin: 0;
+    font-size: 14px;
+    line-height: 21px;
+    word-break: break-word;
+    color: var(--atlas-primary);
+
+    a {
+      color: inherit;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+  }
+
+  .atlas-note {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--atlas-muted);
+
+    a {
+      color: var(--atlas-primary);
+    }
   }
 
   @media (max-width: 768px) {

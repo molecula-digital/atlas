@@ -5,18 +5,6 @@ import { socialProfileUrl, toExternalHref } from '@/lib/external-url'
 import type { SiteUserDetail as SiteUserData } from '@/lib/site-users'
 import { Avatar } from './Avatar'
 import { formatDate, formatDateTime } from './format'
-import {
-  card,
-  headRow,
-  link,
-  muted,
-  row,
-  sectionTitle,
-  table,
-  tag,
-  td,
-  th,
-} from './styles'
 
 const PROVIDER_LABELS: Record<string, string> = {
   google: 'Google',
@@ -40,11 +28,9 @@ function InfoItem({
   wide?: boolean
 }) {
   return (
-    <div style={wide ? { gridColumn: '1 / -1' } : undefined}>
-      <dt style={{ ...muted, fontSize: '0.75rem', marginBottom: '2px' }}>
-        {label}
-      </dt>
-      <dd style={{ margin: 0, fontSize: '0.9rem', wordBreak: 'break-word' }}>
+    <div className={wide ? 'atlas-field--wide' : undefined}>
+      <dt className="atlas-meta atlas-field__label">{label}</dt>
+      <dd className="atlas-field__value">
         {isEmpty(children) ? '—' : children}
       </dd>
     </div>
@@ -60,14 +46,25 @@ function externalLink(raw: string | null, href: string | undefined): ReactNode {
   if (!text) return null
   if (!href) return text
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      style={{ color: 'var(--theme-text)' }}
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer">
       {text}
     </a>
+  )
+}
+
+function StatusBadge({ status }: { status: string | null | undefined }) {
+  return status === 'published' ? (
+    <span className="atlas-badge atlas-badge--success">Publicado</span>
+  ) : (
+    <span className="atlas-badge atlas-badge--warning">Borrador</span>
+  )
+}
+
+function SectionTitle({ children }: { children: ReactNode }) {
+  return (
+    <div className="atlas-section-header">
+      <h2 className="atlas-section-title">{children}</h2>
+    </div>
   )
 }
 
@@ -82,20 +79,10 @@ function TruncationNote({
 }) {
   if (total <= shown) return null
   return (
-    <p style={{ ...muted, fontSize: '0.8rem', margin: '8px 0 0' }}>
+    <p className="atlas-note">
       Mostrando los {shown} más recientes de {total}.{' '}
-      <a href={href} style={{ color: 'var(--theme-text)' }}>
-        Ver todos
-      </a>
+      <a href={href}>Ver todos</a>
     </p>
-  )
-}
-
-function StatusTag({ status }: { status: string | null | undefined }) {
-  return status === 'published' ? (
-    <span style={tag('success')}>Publicado</span>
-  ) : (
-    <span style={tag('warning')}>Borrador</span>
   )
 }
 
@@ -143,171 +130,153 @@ export async function SiteUserDetail({
 
   return (
     <>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '16px',
-          background: 'var(--theme-elevation-50)',
-          borderRadius: '10px',
-          padding: '24px 28px',
-          marginBottom: '28px',
-        }}
-      >
-        <Avatar name={siteUser.name} image={siteUser.image} size={56} />
-        <div style={{ minWidth: 0 }}>
-          <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 600 }}>
-            {siteUser.name}
-          </h1>
-          <p style={{ ...muted, margin: '4px 0 0', fontSize: '0.9rem' }}>
-            {siteUser.email}
-          </p>
+      <header className="atlas-header" style={{ alignItems: 'center' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <Avatar name={siteUser.name} image={siteUser.image} size={56} />
+          <div className="atlas-header__text">
+            <p className="atlas-label">usuario del sitio</p>
+            <h1 className="atlas-title">{siteUser.name}</h1>
+            <p className="atlas-description">{siteUser.email}</p>
+          </div>
         </div>
         {profile?.isPublic && profile.slug && (
           <a
             href={`/personas/${profile.slug}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn--style-secondary btn--size-small"
-            style={{ marginLeft: 'auto', marginBlock: 0 }}
+            className="atlas-pill"
           >
-            Ver perfil público
+            Ver perfil público ↗
           </a>
         )}
-      </div>
+      </header>
 
-      <section style={{ marginBottom: '32px' }}>
-        <h2 style={sectionTitle}>Cuenta</h2>
-        <dl
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-            gap: '16px',
-            margin: 0,
-          }}
-        >
-          <InfoItem label="Alta">{formatDateTime(siteUser.createdAt)}</InfoItem>
-          <InfoItem label="Última sesión">
-            {formatDateTime(siteUser.lastSeenAt)}
-          </InfoItem>
-          <InfoItem label="Correo verificado">
-            {siteUser.emailVerified ? 'Sí' : 'No'}
-          </InfoItem>
-          <InfoItem label="Inicio de sesión">
-            {siteUser.providers.map((p) => PROVIDER_LABELS[p] ?? p).join(', ')}
-          </InfoItem>
-          <InfoItem label="ID">
-            <code style={{ fontSize: '0.8rem' }}>{siteUser.id}</code>
-          </InfoItem>
-        </dl>
-      </section>
-
-      <section style={{ marginBottom: '32px' }}>
-        <h2 style={sectionTitle}>Perfil</h2>
-        {profile ? (
-          <dl
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-              gap: '16px',
-              margin: 0,
-            }}
-          >
-            <InfoItem label="Visibilidad">
-              {profile.isPublic ? (
-                <span style={tag('success')}>Público</span>
-              ) : (
-                <span style={tag('neutral')}>Privado</span>
-              )}
+      <section className="atlas-section">
+        <SectionTitle>Cuenta</SectionTitle>
+        <div className="atlas-card">
+          <dl className="atlas-fields">
+            <InfoItem label="Alta">
+              {formatDateTime(siteUser.createdAt)}
             </InfoItem>
-            <InfoItem label="Newsletter">
-              {profile.newsletterEnabled ? 'Suscrito' : 'No suscrito'}
+            <InfoItem label="Última sesión">
+              {formatDateTime(siteUser.lastSeenAt)}
             </InfoItem>
-            <InfoItem label="Slug">{profile.slug}</InfoItem>
-            <InfoItem label="Puesto">{profile.title}</InfoItem>
-            <InfoItem label="Empresa">{profile.company}</InfoItem>
-            <InfoItem label="Correo de contacto">{profile.email}</InfoItem>
-            <InfoItem label="Teléfono">{profile.phone}</InfoItem>
-            <InfoItem label="Sitio web">
-              {externalLink(profile.website, toExternalHref(profile.website))}
+            <InfoItem label="Correo verificado">
+              {siteUser.emailVerified ? 'Sí' : 'No'}
             </InfoItem>
-            <InfoItem label="LinkedIn">
-              {externalLink(
-                profile.linkedin,
-                socialProfileUrl('linkedin', profile.linkedin),
-              )}
+            <InfoItem label="Inicio de sesión">
+              {siteUser.providers
+                .map((p) => PROVIDER_LABELS[p] ?? p)
+                .join(', ')}
             </InfoItem>
-            <InfoItem label="X">
-              {externalLink(profile.x, socialProfileUrl('x', profile.x))}
+            <InfoItem label="ID">
+              <code>{siteUser.id}</code>
             </InfoItem>
-            <InfoItem label="GitHub">
-              {externalLink(
-                profile.github,
-                socialProfileUrl('github', profile.github),
-              )}
-            </InfoItem>
-            <InfoItem label="Perfil actualizado">
-              {formatDateTime(profile.updatedAt)}
-            </InfoItem>
-            {profile.bio && (
-              <InfoItem label="Bio" wide>
-                <span style={{ whiteSpace: 'pre-line' }}>{profile.bio}</span>
-              </InfoItem>
-            )}
           </dl>
-        ) : (
-          <p style={{ ...muted, fontSize: '0.9rem', margin: 0 }}>
-            Este usuario aún no ha llenado su perfil.
-          </p>
-        )}
+        </div>
       </section>
 
-      <section style={{ marginBottom: '32px' }}>
-        <h2 style={sectionTitle}>Registros ({entries.totalDocs})</h2>
-        {entries.docs.length === 0 ? (
-          <p style={{ ...muted, fontSize: '0.9rem', margin: 0 }}>
-            Sin registros.
-          </p>
-        ) : (
-          <div style={card}>
-            <table style={table}>
-              <thead>
-                <tr style={headRow}>
-                  <th style={th}>Nombre</th>
-                  <th style={th}>Tipo</th>
-                  <th style={th}>Estado</th>
-                  <th style={th}>Actualizado</th>
-                </tr>
-              </thead>
-              <tbody>
-                {entries.docs.map((entry) => (
-                  <tr key={entry.id} style={row}>
-                    <td style={td}>
-                      <a
-                        href={`/admin/collections/entries/${entry.id}`}
-                        style={link}
-                      >
-                        {entry.name}
-                      </a>
-                    </td>
-                    <td style={td}>
-                      <span style={tag('neutral')}>
-                        {ENTRY_TYPE_CONFIG[entry.entryType]?.label ??
-                          entry.entryType}
-                      </span>
-                    </td>
-                    <td style={td}>
-                      <StatusTag status={entry._status} />
-                    </td>
-                    <td style={{ ...td, ...muted }}>
-                      {formatDate(entry.updatedAt)}
-                    </td>
+      <section className="atlas-section">
+        <SectionTitle>Perfil</SectionTitle>
+        <div className="atlas-card">
+          {profile ? (
+            <dl className="atlas-fields">
+              <InfoItem label="Visibilidad">
+                {profile.isPublic ? (
+                  <span className="atlas-badge atlas-badge--success">
+                    Público
+                  </span>
+                ) : (
+                  <span className="atlas-badge">Privado</span>
+                )}
+              </InfoItem>
+              <InfoItem label="Newsletter">
+                {profile.newsletterEnabled ? 'Suscrito' : 'No suscrito'}
+              </InfoItem>
+              <InfoItem label="Slug">{profile.slug}</InfoItem>
+              <InfoItem label="Puesto">{profile.title}</InfoItem>
+              <InfoItem label="Empresa">{profile.company}</InfoItem>
+              <InfoItem label="Correo de contacto">{profile.email}</InfoItem>
+              <InfoItem label="Teléfono">{profile.phone}</InfoItem>
+              <InfoItem label="Sitio web">
+                {externalLink(profile.website, toExternalHref(profile.website))}
+              </InfoItem>
+              <InfoItem label="LinkedIn">
+                {externalLink(
+                  profile.linkedin,
+                  socialProfileUrl('linkedin', profile.linkedin),
+                )}
+              </InfoItem>
+              <InfoItem label="X">
+                {externalLink(profile.x, socialProfileUrl('x', profile.x))}
+              </InfoItem>
+              <InfoItem label="GitHub">
+                {externalLink(
+                  profile.github,
+                  socialProfileUrl('github', profile.github),
+                )}
+              </InfoItem>
+              <InfoItem label="Perfil actualizado">
+                {formatDateTime(profile.updatedAt)}
+              </InfoItem>
+              {profile.bio && (
+                <InfoItem label="Bio" wide>
+                  <span style={{ whiteSpace: 'pre-line' }}>{profile.bio}</span>
+                </InfoItem>
+              )}
+            </dl>
+          ) : (
+            <p className="atlas-empty">
+              Este usuario aún no ha llenado su perfil.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="atlas-section">
+        <SectionTitle>Registros ({entries.totalDocs})</SectionTitle>
+        <div className="atlas-card">
+          {entries.docs.length === 0 ? (
+            <p className="atlas-empty">Sin registros.</p>
+          ) : (
+            <div className="atlas-table-wrap">
+              <table className="atlas-table">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Actualizado</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {entries.docs.map((entry) => (
+                    <tr key={entry.id}>
+                      <td>
+                        <a
+                          href={`/admin/collections/entries/${entry.id}`}
+                          className="atlas-link"
+                        >
+                          {entry.name}
+                        </a>
+                      </td>
+                      <td>
+                        <span className="atlas-badge">
+                          {ENTRY_TYPE_CONFIG[entry.entryType]?.label ??
+                            entry.entryType}
+                        </span>
+                      </td>
+                      <td>
+                        <StatusBadge status={entry._status} />
+                      </td>
+                      <td className="is-meta">{formatDate(entry.updatedAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
         <TruncationNote
           shown={entries.docs.length}
           total={entries.totalDocs}
@@ -315,49 +284,45 @@ export async function SiteUserDetail({
         />
       </section>
 
-      <section>
-        <h2 style={sectionTitle}>Empleos ({jobs.totalDocs})</h2>
-        {jobs.docs.length === 0 ? (
-          <p style={{ ...muted, fontSize: '0.9rem', margin: 0 }}>
-            Sin empleos.
-          </p>
-        ) : (
-          <div style={card}>
-            <table style={table}>
-              <thead>
-                <tr style={headRow}>
-                  <th style={th}>Título</th>
-                  <th style={th}>Estado</th>
-                  <th style={th}>Expira</th>
-                  <th style={th}>Actualizado</th>
-                </tr>
-              </thead>
-              <tbody>
-                {jobs.docs.map((job) => (
-                  <tr key={job.id} style={row}>
-                    <td style={td}>
-                      <a
-                        href={`/admin/collections/jobs/${job.id}`}
-                        style={link}
-                      >
-                        {job.title}
-                      </a>
-                    </td>
-                    <td style={td}>
-                      <StatusTag status={job._status} />
-                    </td>
-                    <td style={{ ...td, ...muted }}>
-                      {formatDate(job.expiresAt)}
-                    </td>
-                    <td style={{ ...td, ...muted }}>
-                      {formatDate(job.updatedAt)}
-                    </td>
+      <section className="atlas-section">
+        <SectionTitle>Empleos ({jobs.totalDocs})</SectionTitle>
+        <div className="atlas-card">
+          {jobs.docs.length === 0 ? (
+            <p className="atlas-empty">Sin empleos.</p>
+          ) : (
+            <div className="atlas-table-wrap">
+              <table className="atlas-table">
+                <thead>
+                  <tr>
+                    <th>Título</th>
+                    <th>Estado</th>
+                    <th>Expira</th>
+                    <th>Actualizado</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                </thead>
+                <tbody>
+                  {jobs.docs.map((job) => (
+                    <tr key={job.id}>
+                      <td>
+                        <a
+                          href={`/admin/collections/jobs/${job.id}`}
+                          className="atlas-link"
+                        >
+                          {job.title}
+                        </a>
+                      </td>
+                      <td>
+                        <StatusBadge status={job._status} />
+                      </td>
+                      <td className="is-meta">{formatDate(job.expiresAt)}</td>
+                      <td className="is-meta">{formatDate(job.updatedAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
         <TruncationNote
           shown={jobs.docs.length}
           total={jobs.totalDocs}

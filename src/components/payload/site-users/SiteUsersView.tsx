@@ -72,30 +72,21 @@ export default async function SiteUsersView({
     >
       <SetStepNav nav={nav} />
       <Gutter>
-        <div style={{ paddingTop: 'var(--gutter-h)', paddingBottom: '48px' }}>
+        <div className="atlas-view">
           {siteUser ? (
             <SiteUserDetail siteUser={siteUser} payload={req.payload} />
           ) : (
             <>
-              <h1
-                style={{
-                  margin: '0 0 4px',
-                  fontSize: '1.5rem',
-                  fontWeight: 600,
-                }}
-              >
-                Usuarios del sitio
-              </h1>
-              <p
-                style={{
-                  margin: '0 0 24px',
-                  color: 'var(--theme-elevation-600)',
-                  fontSize: '0.9rem',
-                }}
-              >
-                Personas con cuenta en Atlas (inicio de sesión con Google). Solo
-                lectura.
-              </p>
+              <header className="atlas-header">
+                <div className="atlas-header__text">
+                  <p className="atlas-label">comunidad</p>
+                  <h1 className="atlas-title">Usuarios del sitio</h1>
+                  <p className="atlas-description">
+                    Personas con cuenta en Atlas (inicio de sesión con Google).
+                    Solo lectura.
+                  </p>
+                </div>
+              </header>
               <SiteUsersList query={query} page={page} />
             </>
           )}

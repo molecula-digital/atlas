@@ -53,24 +53,19 @@ export function Avatar({
   image: string | null
   size?: number
 }) {
-  const style = {
-    width: size,
-    height: size,
-    borderRadius: '50%',
-    flexShrink: 0,
-  } as const
-
   const src = allowedAvatarSrc(image)
+  const box = { width: size, height: size }
 
   if (src) {
     return (
       <img
+        className="atlas-avatar"
         src={src}
         alt=""
         width={size}
         height={size}
         referrerPolicy="no-referrer"
-        style={{ ...style, objectFit: 'cover' }}
+        style={box}
       />
     )
   }
@@ -78,16 +73,8 @@ export function Avatar({
   return (
     <span
       aria-hidden="true"
-      style={{
-        ...style,
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'var(--theme-elevation-150)',
-        color: 'var(--theme-elevation-700)',
-        fontSize: size * 0.4,
-        fontWeight: 600,
-      }}
+      className="atlas-avatar"
+      style={{ ...box, fontSize: size * 0.4 }}
     >
       {name.trim().charAt(0).toUpperCase() || '?'}
     </span>
