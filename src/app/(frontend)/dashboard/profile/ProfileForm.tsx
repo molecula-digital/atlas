@@ -214,7 +214,7 @@ export function ProfileForm() {
       <FormSection
         className="md:p-5"
         title="Contacto y redes"
-        description="Correo y teléfono para tu tarjeta Wallet (no se publican en /personas). Los enlaces sí aparecen en tu perfil."
+        description="El correo y el teléfono no se publican en /personas; los enlaces sí aparecen en tu perfil."
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
