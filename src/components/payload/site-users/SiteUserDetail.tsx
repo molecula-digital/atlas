@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react'
 import type { Payload } from 'payload'
-import { notFound } from 'next/navigation'
 import { ENTRY_TYPE_CONFIG } from '@/config'
-import { getSiteUser } from '@/lib/site-users'
+import { socialProfileUrl, toExternalHref } from '@/lib/external-url'
+import type { SiteUserDetail as SiteUserData } from '@/lib/site-users'
 import { Avatar } from './Avatar'
+import { formatDate, formatDateTime } from './format'
 import {
   card,
-  formatDate,
-  formatDateTime,
   headRow,
   link,
   muted,
@@ -24,31 +23,71 @@ const PROVIDER_LABELS: Record<string, string> = {
   credential: 'Correo y contraseña',
 }
 
-function InfoItem({ label, children }: { label: string; children: ReactNode }) {
+/** Rows the detail tables show; the heading still counts every document. */
+const RELATED_LIMIT = 100
+
+function isEmpty(value: ReactNode): boolean {
+  return value == null || value === false || value === ''
+}
+
+function InfoItem({
+  label,
+  children,
+  wide = false,
+}: {
+  label: string
+  children: ReactNode
+  wide?: boolean
+}) {
   return (
-    <div>
+    <div style={wide ? { gridColumn: '1 / -1' } : undefined}>
       <dt style={{ ...muted, fontSize: '0.75rem', marginBottom: '2px' }}>
         {label}
       </dt>
       <dd style={{ margin: 0, fontSize: '0.9rem', wordBreak: 'break-word' }}>
-        {children || '—'}
+        {isEmpty(children) ? '—' : children}
       </dd>
     </div>
   )
 }
 
-function ExternalLink({ href }: { href: string | null }) {
-  if (!href) return null
-  const url = /^https?:\/\//i.test(href) ? href : `https://${href}`
+/**
+ * Stored value as a link when it resolves to a URL, as plain text when it
+ * doesn't, and null when empty so InfoItem shows its placeholder.
+ */
+function externalLink(raw: string | null, href: string | undefined): ReactNode {
+  const text = raw?.trim()
+  if (!text) return null
+  if (!href) return text
   return (
     <a
-      href={url}
+      href={href}
       target="_blank"
       rel="noopener noreferrer"
       style={{ color: 'var(--theme-text)' }}
     >
-      {href}
+      {text}
     </a>
+  )
+}
+
+function TruncationNote({
+  shown,
+  total,
+  href,
+}: {
+  shown: number
+  total: number
+  href: string
+}) {
+  if (total <= shown) return null
+  return (
+    <p style={{ ...muted, fontSize: '0.8rem', margin: '8px 0 0' }}>
+      Mostrando los {shown} más recientes de {total}.{' '}
+      <a href={href} style={{ color: 'var(--theme-text)' }}>
+        Ver todos
+      </a>
+    </p>
   )
 }
 
@@ -61,21 +100,20 @@ function StatusTag({ status }: { status: string | null | undefined }) {
 }
 
 export async function SiteUserDetail({
-  id,
+  siteUser,
   payload,
 }: {
-  id: string
+  siteUser: SiteUserData
   payload: Payload
 }) {
-  const siteUser = await getSiteUser(id)
-  if (!siteUser) notFound()
+  const { id } = siteUser
 
   const [entries, jobs] = await Promise.all([
     payload.find({
       collection: 'entries',
       where: { owner: { equals: id } },
       sort: '-updatedAt',
-      limit: 100,
+      limit: RELATED_LIMIT,
       depth: 0,
       select: {
         name: true,
@@ -89,7 +127,7 @@ export async function SiteUserDetail({
       collection: 'jobs',
       where: { postedBy: { equals: id } },
       sort: '-updatedAt',
-      limit: 100,
+      limit: RELATED_LIMIT,
       depth: 0,
       select: {
         title: true,
@@ -191,26 +229,30 @@ export async function SiteUserDetail({
             <InfoItem label="Correo de contacto">{profile.email}</InfoItem>
             <InfoItem label="Teléfono">{profile.phone}</InfoItem>
             <InfoItem label="Sitio web">
-              <ExternalLink href={profile.website} />
+              {externalLink(profile.website, toExternalHref(profile.website))}
             </InfoItem>
             <InfoItem label="LinkedIn">
-              <ExternalLink href={profile.linkedin} />
+              {externalLink(
+                profile.linkedin,
+                socialProfileUrl('linkedin', profile.linkedin),
+              )}
             </InfoItem>
             <InfoItem label="X">
-              <ExternalLink href={profile.x} />
+              {externalLink(profile.x, socialProfileUrl('x', profile.x))}
             </InfoItem>
             <InfoItem label="GitHub">
-              <ExternalLink href={profile.github} />
+              {externalLink(
+                profile.github,
+                socialProfileUrl('github', profile.github),
+              )}
             </InfoItem>
             <InfoItem label="Perfil actualizado">
               {formatDateTime(profile.updatedAt)}
             </InfoItem>
             {profile.bio && (
-              <div style={{ gridColumn: '1 / -1' }}>
-                <InfoItem label="Bio">
-                  <span style={{ whiteSpace: 'pre-line' }}>{profile.bio}</span>
-                </InfoItem>
-              </div>
+              <InfoItem label="Bio" wide>
+                <span style={{ whiteSpace: 'pre-line' }}>{profile.bio}</span>
+              </InfoItem>
             )}
           </dl>
         ) : (
@@ -266,6 +308,11 @@ export async function SiteUserDetail({
             </table>
           </div>
         )}
+        <TruncationNote
+          shown={entries.docs.length}
+          total={entries.totalDocs}
+          href={`/admin/collections/entries?where[owner][equals]=${encodeURIComponent(id)}`}
+        />
       </section>
 
       <section>
@@ -311,6 +358,11 @@ export async function SiteUserDetail({
             </table>
           </div>
         )}
+        <TruncationNote
+          shown={jobs.docs.length}
+          total={jobs.totalDocs}
+          href={`/admin/collections/jobs?where[postedBy][equals]=${encodeURIComponent(id)}`}
+        />
       </section>
     </>
   )

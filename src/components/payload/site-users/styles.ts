@@ -1,28 +1,5 @@
 import type { CSSProperties } from 'react'
 
-export const ADMIN_TIMEZONE = 'America/Mazatlan'
-
-const dateFormat = new Intl.DateTimeFormat('es-MX', {
-  dateStyle: 'medium',
-  timeZone: ADMIN_TIMEZONE,
-})
-
-const dateTimeFormat = new Intl.DateTimeFormat('es-MX', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: ADMIN_TIMEZONE,
-})
-
-export function formatDate(value: Date | string | null | undefined): string {
-  return value ? dateFormat.format(new Date(value)) : '—'
-}
-
-export function formatDateTime(
-  value: Date | string | null | undefined,
-): string {
-  return value ? dateTimeFormat.format(new Date(value)) : '—'
-}
-
 export const card: CSSProperties = {
   border: '1px solid var(--theme-elevation-150)',
   borderRadius: '10px',

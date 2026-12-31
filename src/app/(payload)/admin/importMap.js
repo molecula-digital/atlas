@@ -22,7 +22,7 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { SiteUsersNavLink as SiteUsersNavLink_8493175d6264463429240f5d89c54b77 } from '../../../../src/components/payload/site-users/SiteUsersNavLink'
+import { SiteUsersNavGroup as SiteUsersNavGroup_1f295864bfcd0978e2089031ba1378a6 } from '../../../../src/components/payload/site-users/SiteUsersNavGroup'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { default as default_de3cd58bbb61b7e49c10665d935eaef1 } from '../../../../src/components/payload/Dashboard'
 import { default as default_f01fa1889b72be7d8e433b1b22471def } from '../../../../src/components/payload/site-users/SiteUsersView'
@@ -54,7 +54,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "/src/components/payload/site-users/SiteUsersNavLink#SiteUsersNavLink": SiteUsersNavLink_8493175d6264463429240f5d89c54b77,
+  "/src/components/payload/site-users/SiteUsersNavGroup#SiteUsersNavGroup": SiteUsersNavGroup_1f295864bfcd0978e2089031ba1378a6,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "/src/components/payload/Dashboard#default": default_de3cd58bbb61b7e49c10665d935eaef1,
   "/src/components/payload/site-users/SiteUsersView#default": default_f01fa1889b72be7d8e433b1b22471def,

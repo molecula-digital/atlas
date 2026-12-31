@@ -1,18 +1,7 @@
 import { listSiteUsers } from '@/lib/site-users'
 import { Avatar } from './Avatar'
-import {
-  card,
-  formatDate,
-  formatDateTime,
-  headRow,
-  link,
-  muted,
-  row,
-  table,
-  tag,
-  td,
-  th,
-} from './styles'
+import { formatDate, formatDateTime } from './format'
+import { card, headRow, link, muted, row, table, tag, td, th } from './styles'
 
 const BASE = '/admin/usuarios'
 
