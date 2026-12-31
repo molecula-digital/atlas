@@ -1,1 +1,3 @@
-/* Add any custom Payload admin styles here */
+// Tech Atlas look for the Payload admin. Payload imports this file from the
+// generated admin layout; the styles live in src/styles/admin.
+@use '../../styles/admin';

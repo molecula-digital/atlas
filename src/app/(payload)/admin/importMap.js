@@ -22,8 +22,13 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { default as default_01bdb894fa3aeb5705b795bdfe819425 } from '../../../../src/components/payload/brand/AdminIcon'
+import { default as default_34489c5dc4080a1f604687950d8a27ef } from '../../../../src/components/payload/brand/AdminLogo'
+import { SiteUsersNavGroup as SiteUsersNavGroup_1f295864bfcd0978e2089031ba1378a6 } from '../../../../src/components/payload/site-users/SiteUsersNavGroup'
+import { default as default_7307df3b290feebd634059fa71bee0c1 } from '../../../../src/components/payload/theme/AdminTheme'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 import { default as default_de3cd58bbb61b7e49c10665d935eaef1 } from '../../../../src/components/payload/Dashboard'
+import { default as default_f01fa1889b72be7d8e433b1b22471def } from '../../../../src/components/payload/site-users/SiteUsersView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -52,7 +57,12 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/src/components/payload/brand/AdminIcon#default": default_01bdb894fa3aeb5705b795bdfe819425,
+  "/src/components/payload/brand/AdminLogo#default": default_34489c5dc4080a1f604687950d8a27ef,
+  "/src/components/payload/site-users/SiteUsersNavGroup#SiteUsersNavGroup": SiteUsersNavGroup_1f295864bfcd0978e2089031ba1378a6,
+  "/src/components/payload/theme/AdminTheme#default": default_7307df3b290feebd634059fa71bee0c1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24,
   "/src/components/payload/Dashboard#default": default_de3cd58bbb61b7e49c10665d935eaef1,
+  "/src/components/payload/site-users/SiteUsersView#default": default_f01fa1889b72be7d8e433b1b22471def,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

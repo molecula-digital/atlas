@@ -35,13 +35,37 @@ export default buildConfig({
         'src/app/(payload)/admin/importMap.js',
       ),
     },
+    meta: {
+      // The root layout's title template already appends "| Tech Atlas".
+      titleSuffix: '',
+      defaultOGImageType: 'off',
+      robots: { index: false, follow: false },
+      icons: [
+        { rel: 'icon', url: '/favicon.ico', sizes: '48x48' },
+        { rel: 'icon', url: '/favicon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', url: '/apple-touch-icon.png' },
+      ],
+    },
     timezones: {
       defaultTimezone: 'America/Mazatlan',
     },
     components: {
+      providers: ['/src/components/payload/theme/AdminTheme'],
+      graphics: {
+        Logo: '/src/components/payload/brand/AdminLogo',
+        Icon: '/src/components/payload/brand/AdminIcon',
+      },
+      afterNavLinks: [
+        '/src/components/payload/site-users/SiteUsersNavGroup#SiteUsersNavGroup',
+      ],
       views: {
         dashboard: {
           Component: '/src/components/payload/Dashboard',
+        },
+        siteUsers: {
+          Component: '/src/components/payload/site-users/SiteUsersView',
+          path: '/usuarios',
+          meta: { title: 'Usuarios del sitio' },
         },
       },
     },
