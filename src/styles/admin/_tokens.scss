@@ -1,0 +1,161 @@
+// Tech Atlas tokens for the Payload admin (see DESIGN.md).
+//
+// Payload paints almost everything from a 21-step neutral scale
+// (`--theme-elevation-0…1000`, reversed in dark mode), a success scale and a
+// few font and radius variables. This file remaps them onto the site's warm
+// neutrals and Atlas green, so Payload's own components follow without any
+// per-component CSS.
+//
+// The scales interpolate between the site tokens in src/styles/globals.css:
+// step 0 is `background`, 50 `elevated`, 150 `border`, 400/450 `muted`,
+// 600/650 `secondary` and 1000 `primary`. Step 400 is the one Payload uses for
+// small labels, so it was tuned to clear 4.5:1 on the page in both themes.
+//
+// Everything sits in `@layer payload`, which Payload declares after its own
+// `payload-default`, so these win without fighting specificity. Dark values
+// need their own `html[data-theme='dark']` block: a plain `:root` override
+// in this layer would beat Payload's dark block too.
+
+@layer payload {
+  :root {
+    // Site tokens, for the admin's own components (`_components.scss`).
+    --atlas-background: #f6f6f3;
+    --atlas-card: #ffffff;
+    --atlas-elevated: #efefeb;
+    --atlas-border: #e4e3de;
+    --atlas-input-border: #85857f;
+    --atlas-primary: #121212;
+    --atlas-secondary: #4b4b47;
+    --atlas-muted: #6d6d68;
+    --atlas-accent: #2a7238;
+    --atlas-accent-hover: #1f5a2b;
+    --atlas-on-accent: #ffffff;
+    --atlas-accent-soft: rgb(42 114 56 / 0.1);
+    --atlas-grid-line: rgba(120, 120, 120, 0.22);
+
+    --theme-elevation-0: #f6f6f3;
+    --theme-elevation-50: #efefeb;
+    --theme-elevation-100: #e9e8e4;
+    --theme-elevation-150: #e4e3de;
+    --theme-elevation-200: #d7d6d0;
+    --theme-elevation-250: #c9c8c2;
+    --theme-elevation-300: #b3b3ad;
+    --theme-elevation-350: #9d9d97;
+    --theme-elevation-400: #70706b;
+    --theme-elevation-450: #6d6d68;
+    --theme-elevation-500: #62625d;
+    --theme-elevation-550: #565652;
+    --theme-elevation-600: #4b4b47;
+    --theme-elevation-650: #40403d;
+    --theme-elevation-700: #353533;
+    --theme-elevation-750: #2a2a28;
+    --theme-elevation-800: #1f1f1e;
+    --theme-elevation-850: #1c1c1b;
+    --theme-elevation-900: #191918;
+    --theme-elevation-950: #151515;
+    --theme-elevation-1000: #121212;
+
+    // Payload flips this scale for dark mode itself (`--theme-success-*`).
+    --color-success-50: #eef7ee;
+    --color-success-100: #dff0e0;
+    --color-success-150: #cfe9d1;
+    --color-success-200: #b4e1b6;
+    --color-success-250: #98d99c;
+    --color-success-300: #7dd181;
+    --color-success-350: #68bf6f;
+    --color-success-400: #54ac5e;
+    --color-success-450: #3f9a4c;
+    --color-success-500: #388d45;
+    --color-success-550: #317f3f;
+    --color-success-600: #2a7238;
+    --color-success-650: #266a34;
+    --color-success-700: #23622f;
+    --color-success-750: #1f5a2b;
+    --color-success-800: #1b4f26;
+    --color-success-850: #184521;
+    --color-success-900: #143a1c;
+    --color-success-950: #0f2614;
+
+    --theme-text: var(--atlas-primary);
+    --theme-input-bg: var(--atlas-card);
+    --theme-overlay: rgb(18 18 18 / 0.45);
+
+    // Fonts come from AdminTheme (next/font); the fallbacks match globals.css.
+    --font-body:
+      var(--atlas-font-sans, ui-sans-serif), ui-sans-serif, system-ui,
+      sans-serif;
+    --font-mono:
+      var(--atlas-font-mono, ui-monospace), ui-monospace, SFMono-Regular, Menlo,
+      monospace;
+
+    // Inputs and small controls, cards, panels.
+    --style-radius-s: 10px;
+    --style-radius-m: 14px;
+    --style-radius-l: 18px;
+
+    // Body text is 14px (Payload ships 13px). `--base` is Payload's spacing
+    // unit, `base-px / base-body-size` rem: bumping both keeps it at 20px, so
+    // only the text grows and the layout keeps its rhythm.
+    --base-body-size: 14;
+
+    --accessibility-outline: 2px solid var(--atlas-accent);
+  }
+
+  html[data-theme='dark'] {
+    --atlas-background: #111111;
+    --atlas-card: #1a1a1a;
+    --atlas-elevated: #222222;
+    --atlas-border: #2a2a2a;
+    --atlas-input-border: #74746f;
+    --atlas-primary: #f5f5f2;
+    --atlas-secondary: #a9a9a4;
+    --atlas-muted: #8a8a85;
+    --atlas-accent: #7dd181;
+    --atlas-accent-hover: #6bbf6f;
+    --atlas-on-accent: #0a120c;
+    --atlas-accent-soft: rgb(125 209 129 / 0.12);
+    --atlas-grid-line: rgba(63, 63, 70, 0.22);
+
+    --theme-elevation-0: #111111;
+    --theme-elevation-50: #1a1a1a;
+    --theme-elevation-100: #222222;
+    --theme-elevation-150: #2a2a2a;
+    --theme-elevation-200: #343433;
+    --theme-elevation-250: #3d3d3b;
+    --theme-elevation-300: #545451;
+    --theme-elevation-350: #6a6a66;
+    --theme-elevation-400: #80807b;
+    --theme-elevation-450: #8a8a85;
+    --theme-elevation-500: #92928d;
+    --theme-elevation-550: #9a9a95;
+    --theme-elevation-600: #a1a19c;
+    --theme-elevation-650: #a9a9a4;
+    --theme-elevation-700: #b7b7b3;
+    --theme-elevation-750: #c6c6c1;
+    --theme-elevation-800: #d4d4d0;
+    --theme-elevation-850: #e2e2de;
+    --theme-elevation-900: #e8e8e5;
+    --theme-elevation-950: #efefeb;
+    --theme-elevation-1000: #f5f5f2;
+
+    --theme-text: var(--atlas-primary);
+    --theme-input-bg: var(--atlas-card);
+    --theme-overlay: rgb(5 5 5 / 0.7);
+  }
+
+  html {
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  @media (max-width: 1024px) {
+    html {
+      font-size: 13px;
+    }
+  }
+
+  ::selection {
+    background: var(--atlas-accent-soft);
+    color: inherit;
+  }
+}

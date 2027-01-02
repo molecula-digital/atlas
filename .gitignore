@@ -35,8 +35,5 @@ next-env.d.ts
 .vercel
 .superpowers/
 
-# Wallet certificates
-certs/
-
 # Sentry Config File
 .env.sentry-build-plugin

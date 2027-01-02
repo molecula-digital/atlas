@@ -1,0 +1,209 @@
+// Payload's own components restyled after the site (DESIGN.md).
+//
+// These target Payload class names, which can change between versions. After
+// a Payload upgrade, check these screens: sidebar, list view, edit view,
+// login. Wherever Payload exposes a CSS variable (buttons), override that
+// instead of the property, so its hover and disabled states keep working.
+
+@layer payload {
+  // Headings: tight and heavy, like the site's page titles.
+  h1,
+  h2,
+  .list-header__title,
+  .doc-header__title {
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sidebar: rows like the site's NavRow. The active row gets the elevated
+  // fill and, in place of Payload's bar, a green dot (the site turns the
+  // active row's icon green; Payload's rows have no icon).
+  // ---------------------------------------------------------------------------
+
+  .nav {
+    background: var(--atlas-background);
+    border-right-color: var(--atlas-border);
+  }
+
+  .nav-group {
+    margin-bottom: calc(var(--base) * 0.8);
+  }
+
+  .nav-group__toggle {
+    padding-inline: 12px;
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 18px;
+    text-transform: lowercase;
+    color: var(--theme-elevation-400);
+  }
+
+  .nav__link {
+    gap: 10px;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--style-radius-m);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--atlas-secondary);
+    transition:
+      background-color 120ms ease,
+      color 120ms ease;
+  }
+
+  .nav a.nav__link:hover,
+  .nav a.nav__link:focus-visible {
+    text-decoration: none;
+    background: color-mix(in srgb, var(--atlas-elevated) 60%, transparent);
+    color: var(--atlas-primary);
+  }
+
+  .nav__link.active,
+  .nav__link:has(.nav__link-indicator) {
+    padding-left: 12px;
+    font-weight: 500;
+    background: var(--atlas-elevated);
+    color: var(--atlas-primary);
+  }
+
+  .nav__link-indicator {
+    position: static;
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--atlas-accent);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Buttons: pills. Primary is the green CTA (publish, save, sign in).
+  // ---------------------------------------------------------------------------
+
+  .btn,
+  .btn--withPopup .popup-button {
+    border-radius: 9999px;
+  }
+
+  .btn--withPopup .btn {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  html:not([dir='RTL']) .btn--withPopup .popup-button {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .btn--style-primary:not(.btn--disabled) {
+    --color: var(--atlas-on-accent);
+    --bg-color: var(--atlas-accent);
+    --hover-bg: var(--atlas-accent-hover);
+    --hover-color: var(--atlas-on-accent);
+  }
+
+  .btn--style-primary {
+    --btn-font-weight: 500;
+  }
+
+  .btn--style-secondary:not(.btn--disabled) {
+    --btn-border: 1px solid var(--atlas-input-border);
+    --hover-btn-border: 1px solid var(--atlas-primary);
+    --hover-color: var(--atlas-primary);
+  }
+
+  // Pills ("Crear" next to a title, list filters) and small chips.
+  .pill,
+  .btn--style-pill {
+    border-radius: 9999px;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Form controls
+  // ---------------------------------------------------------------------------
+
+  // The input radius would turn the checkbox into a circle.
+  .checkbox-input__input {
+    border-radius: 6px;
+  }
+
+  .field-type :is(input, textarea):focus,
+  .rs__control--is-focused {
+    border-color: var(--atlas-accent) !important;
+  }
+
+  // ---------------------------------------------------------------------------
+  // List view: one card with hairline rows instead of zebra stripes.
+  // ---------------------------------------------------------------------------
+
+  .search-bar {
+    background: var(--atlas-card);
+    border: 1px solid var(--atlas-border);
+  }
+
+  .collection-list .table {
+    background: var(--atlas-card);
+    border: 1px solid var(--atlas-border);
+    border-radius: var(--style-radius-l);
+  }
+
+  .table thead th {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: lowercase;
+    color: var(--theme-elevation-400);
+    border-bottom: 1px solid var(--atlas-border);
+  }
+
+  .table tbody tr:nth-child(odd) {
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .table tbody tr td {
+    border-bottom: 1px solid var(--atlas-border);
+    transition: background-color 120ms ease;
+  }
+
+  .table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .table tbody tr:hover td {
+    background: var(--atlas-elevated);
+  }
+
+  .table td a {
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Surfaces: cards and menus step by fill; only menus get a shadow.
+  // ---------------------------------------------------------------------------
+
+  .card {
+    background: var(--atlas-card);
+    border-color: var(--atlas-border);
+    border-radius: var(--style-radius-l);
+  }
+
+  .popup__content {
+    border-radius: var(--style-radius-m);
+    box-shadow:
+      0 20px 25px -5px rgb(0 0 0 / 0.12),
+      0 8px 10px -6px rgb(0 0 0 / 0.1);
+  }
+
+  // Breadcrumbs: mono metadata, like the site's breadcrumbs.
+  .step-nav {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+}

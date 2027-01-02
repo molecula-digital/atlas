@@ -1,0 +1,67 @@
+// Brand marks and the full-page screens (login, forgot password, first user).
+
+@layer payload {
+  .atlas-logo {
+    display: inline-flex;
+  }
+
+  .atlas-logo__img {
+    width: auto;
+    height: 34px;
+  }
+
+  .atlas-logo__img--dark,
+  html[data-theme='dark'] .atlas-logo__img--light {
+    display: none;
+  }
+
+  html[data-theme='dark'] .atlas-logo__img--dark {
+    display: block;
+  }
+
+  .atlas-icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+  }
+
+  // Minimal template: the site's hairline grid behind a card, like the
+  // site's PageHeader panels.
+  .template-minimal {
+    position: relative;
+    isolation: isolate;
+    background-color: var(--atlas-background);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.6;
+      background-image:
+        linear-gradient(to right, var(--atlas-grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--atlas-grid-line) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+    }
+  }
+
+  .template-minimal__wrap {
+    background: var(--atlas-card);
+    border: 1px solid var(--atlas-border);
+    border-radius: var(--style-radius-l);
+    padding: calc(var(--base) * 2) calc(var(--base) * 1.6);
+  }
+
+  .login__brand {
+    margin-bottom: calc(var(--base) * 1.6);
+  }
+
+  // Payload spaces the submit button from content below it; in the card it
+  // is the last thing, so that margin only padded the bottom.
+  .template-minimal__wrap .form-submit .btn {
+    margin-bottom: 0;
+  }
+}
