@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowLeft, CalendarDays, FolderOpen, Newspaper } from 'lucide-react'
 import { ArrowChip } from '@/components/ui/ArrowChip'
 import { buttonVariants } from '@/components/ui/button-variants'
+import { DeerRun } from '@/components/not-found/DeerRun'
 
 const NAV_LINKS = [
   {
@@ -26,8 +27,8 @@ const NAV_LINKS = [
 
 /**
  * The 404 body, shared by the frontend route group and the root not-found
- * page. A calm big number, one line of copy, two pill actions and a
- * hairline-ruled grid of the main sections.
+ * page. A calm big number, one line of copy, two pill actions, a
+ * small endless runner and a hairline-ruled grid of the main sections.
  */
 export function NotFoundContent() {
   return (
@@ -63,7 +64,11 @@ export function NotFoundContent() {
         </Link>
       </div>
 
-      <nav aria-label="Secciones del sitio" className="mt-14 md:mt-20">
+      <div className="mt-12 md:mt-14">
+        <DeerRun />
+      </div>
+
+      <nav aria-label="Secciones del sitio" className="mt-8 md:mt-10">
         <ul className="grid overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-3">
           {NAV_LINKS.map(({ href, label, hint, icon: Icon }, index) => (
             <li
