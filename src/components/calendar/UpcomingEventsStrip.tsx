@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { CalendarDays, MapPin } from 'lucide-react'
 import { SectionHeader } from '@/components/ui/SectionHeader'
@@ -32,6 +33,47 @@ function weekdayOf(dateStr: string) {
 const ROW_GRID =
   'grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 px-4 py-5 sm:grid-cols-[6rem_minmax(0,1fr)] md:grid-cols-[8.5rem_minmax(0,1fr)_minmax(0,14rem)] md:items-center md:gap-x-6 md:px-5'
 
+/** Thumbnail size, shared by the row and its skeleton. */
+const THUMB = 'size-12 shrink-0 rounded-lg md:size-14'
+
+/**
+ * Square cover next to the title (event art is almost always 1:1, see
+ * EventCoverImage). Events without art get a quiet calendar tile so the
+ * titles still line up.
+ */
+function EventThumb({ ev }: { ev: TechEvent }) {
+  if (!ev.image) {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn(
+          THUMB,
+          'flex items-center justify-center border border-border bg-elevated text-muted',
+        )}
+      >
+        <CalendarDays className="size-5" />
+      </span>
+    )
+  }
+
+  return (
+    <span
+      className={cn(
+        THUMB,
+        'relative overflow-hidden border border-border bg-elevated',
+      )}
+    >
+      <Image
+        src={ev.image}
+        alt=""
+        fill
+        sizes="56px"
+        className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+      />
+    </span>
+  )
+}
+
 function EventRow({ ev }: { ev: TechEvent }) {
   const { day, month } = formatEventDateBadge(ev.date)
   const timeRange = formatEventTimeRange(ev.startTime, ev.endTime)
@@ -58,15 +100,18 @@ function EventRow({ ev }: { ev: TechEvent }) {
         )}
       </span>
 
-      <span className="min-w-0">
-        <h3 className="line-clamp-2 text-lg font-semibold leading-tight tracking-[-0.02em] text-primary md:text-xl">
-          {ev.title}
-        </h3>
-        {ev.organizer && (
-          <span className="mt-1 block truncate text-sm text-secondary">
-            {ev.organizer}
-          </span>
-        )}
+      <span className="flex min-w-0 items-center gap-3 md:gap-4">
+        <EventThumb ev={ev} />
+        <span className="min-w-0">
+          <h3 className="line-clamp-2 text-lg font-semibold leading-tight tracking-[-0.02em] text-primary md:text-xl">
+            {ev.title}
+          </h3>
+          {ev.organizer && (
+            <span className="mt-1 block truncate text-sm text-secondary">
+              {ev.organizer}
+            </span>
+          )}
+        </span>
       </span>
 
       <span className="col-start-2 flex min-w-0 flex-wrap items-center gap-2 md:col-start-3 md:justify-end">
@@ -90,9 +135,12 @@ function SkeletonRow() {
         <div className="h-4 w-12 animate-pulse rounded bg-elevated" />
         <div className="h-3 w-8 animate-pulse rounded bg-elevated" />
       </div>
-      <div className="space-y-2">
-        <div className="h-5 w-3/4 animate-pulse rounded bg-elevated" />
-        <div className="h-3.5 w-1/3 animate-pulse rounded bg-elevated" />
+      <div className="flex items-center gap-3 md:gap-4">
+        <div className={cn(THUMB, 'animate-pulse bg-elevated')} />
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="h-5 w-3/4 animate-pulse rounded bg-elevated" />
+          <div className="h-3.5 w-1/3 animate-pulse rounded bg-elevated" />
+        </div>
       </div>
       <div className="col-start-2 h-4 w-24 animate-pulse rounded bg-elevated md:col-start-3 md:justify-self-end" />
     </div>
