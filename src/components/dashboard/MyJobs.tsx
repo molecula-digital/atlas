@@ -149,7 +149,7 @@ export function MyJobs() {
               actions={
                 job._status === 'draft' || (published && !isExpired) ? (
                   <>
-                    {job._status === 'draft' && (
+                    {(job._status === 'draft' || !isExpired) && (
                       <Link
                         href={`/dashboard/jobs/${job.id}/edit`}
                         className={buttonVariants({

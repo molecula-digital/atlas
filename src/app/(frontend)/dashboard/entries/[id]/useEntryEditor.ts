@@ -319,6 +319,11 @@ export function useEntryEditor(id: string) {
       })
 
       if (res.ok) {
+        // The save message reads the status the API kept, not the one loaded.
+        const data = await res.json().catch(() => ({}))
+        if (data.status === 'published' || data.status === 'draft') {
+          setEntry((prev) => prev && { ...prev, _status: data.status })
+        }
         setSaved(true)
       } else {
         const data = await res.json().catch(() => ({}))

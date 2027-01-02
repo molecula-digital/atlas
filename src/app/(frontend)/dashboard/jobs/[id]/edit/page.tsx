@@ -107,8 +107,9 @@ export default function EditJobPage() {
                     title="Cambios guardados"
                     role="status"
                   >
-                    Tu empleo ha sido actualizado y será revisado nuevamente por
-                    el equipo de moderación.
+                    {job._status === 'published'
+                      ? 'Tu empleo ha sido actualizado y los cambios ya están publicados.'
+                      : 'Tu empleo ha sido actualizado y será revisado por el equipo de moderación antes de publicarse.'}
                   </Notice>
                 )}
               </div>

@@ -1,3 +1,5 @@
+import { NextResponse } from 'next/server'
+import { ValidationError } from 'payload'
 import type { PaginatedResponse } from '@/lib/api'
 
 interface PaginationOptions {
@@ -43,4 +45,27 @@ export function toPaginatedResponse<T>(result: {
     hasNextPage: result.hasNextPage,
     hasPrevPage: result.hasPrevPage,
   }
+}
+
+/**
+ * Turns a Payload ValidationError into a 400 the dashboard forms can show.
+ * Publishing validates required fields (saving a draft does not), so an owner
+ * edit to a published record can fail here. Returns null for other errors.
+ */
+export function validationErrorResponse(error: unknown): NextResponse | null {
+  if (!(error instanceof ValidationError)) return null
+  const fields = error.data.errors.map(({ label, path }) => {
+    // Labels arrive resolved ("General > Nombre"), as a locale map, or unset.
+    const text =
+      typeof label === 'string'
+        ? label
+        : label && typeof label === 'object'
+          ? (label.es ?? Object.values(label)[0])
+          : undefined
+    return text?.split(' > ').pop() || path
+  })
+  return NextResponse.json(
+    { error: `Revisa estos campos: ${fields.join(', ')}` },
+    { status: 400 },
+  )
 }

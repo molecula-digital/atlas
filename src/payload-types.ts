@@ -578,7 +578,7 @@ export interface LumaCalendar {
    */
   name: string;
   /**
-   * ID público del calendario Luma, p. ej. cal-Pf2My2TlVNz1N89 (sale en la URL /calendar/cal-…).
+   * Pega el enlace del calendario en Luma (luma.com/tu-calendario) o su ID cal-…. Al guardar se convierte en el ID.
    */
   calendarId: string;
   /**
@@ -595,7 +595,7 @@ export interface LumaCalendar {
   autoPublish?: boolean | null;
   lastSyncedAt?: string | null;
   /**
-   * Resumen de la última corrida. Para forzar sync: POST /api/luma-calendars/:id/sync (sesión admin).
+   * Resumen de la última corrida.
    */
   lastSyncStatus?: string | null;
   /**
