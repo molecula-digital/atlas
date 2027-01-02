@@ -4,6 +4,7 @@ import {
   revalidateEntry,
   revalidateEntryDelete,
 } from './hooks/revalidateOnPublish'
+import { notifyModeration } from './hooks/notifyModeration'
 import {
   CITY_SELECT_OPTIONS,
   ENTRY_TYPES,
@@ -54,7 +55,7 @@ export const Entries: CollectionConfig = {
     },
   },
   hooks: {
-    afterChange: [revalidateEntry],
+    afterChange: [revalidateEntry, notifyModeration],
     afterDelete: [revalidateEntryDelete],
   },
   fields: [

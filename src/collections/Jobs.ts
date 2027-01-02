@@ -4,6 +4,7 @@ import {
   revalidateEntry,
   revalidateEntryDelete,
 } from './hooks/revalidateOnPublish'
+import { notifyModeration } from './hooks/notifyModeration'
 import { CITY_SELECT_OPTIONS } from '../config'
 import { getPayloadPreviewUrl } from '../lib/payload-preview'
 import { slugify } from '../lib/slug'
@@ -30,7 +31,7 @@ export const Jobs: CollectionConfig = {
     },
   },
   hooks: {
-    afterChange: [revalidateEntry],
+    afterChange: [revalidateEntry, notifyModeration],
     afterDelete: [revalidateEntryDelete],
   },
   fields: [

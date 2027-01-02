@@ -48,8 +48,9 @@ El panel de administracion de Payload esta disponible en `/admin`.
 1. Un usuario inicia sesion con su cuenta de Google
 2. Desde su dashboard, envia un registro a traves del formulario wizard seleccionando el tipo (startup, empresa, comunidad, etc.)
 3. El registro se guarda como **borrador** en la base de datos via Payload
-4. Un moderador revisa el registro desde el panel de admin (`/admin`) y lo publica o lo rechaza con una nota de retroalimentacion
-5. Al publicarse, el contenido aparece automaticamente en el directorio publico
+4. Los admins y editores del CMS reciben un correo con el enlace al registro (si `SMTP_PASS` esta configurada)
+5. Un moderador revisa el registro desde el panel de admin (`/admin`) y lo publica o lo rechaza con una nota de retroalimentacion
+6. Al publicarse, el contenido aparece automaticamente en el directorio publico
 
 Las imagenes (logos, portadas) se suben a almacenamiento S3 compatible (Cloudflare R2 en produccion, Garage en desarrollo local).
 
@@ -78,6 +79,20 @@ Copia `.env.example` y configura segun tu entorno:
 | `S3_ACCESS_KEY_ID` / `S3_SECRET_ACCESS_KEY` | Credenciales de acceso al bucket                                                                                                                                                   |
 | `S3_REGION`                                 | Region (`us-east-1` para Garage local, `auto` para R2)                                                                                                                             |
 | `MEDIA_URL`                                 | URL publica (CDN) donde se sirven las imagenes. Local: `http://localhost:9000/atlas-media`. Produccion: `https://cdn.atlas-sinaloa.tech` — no usar el endpoint R2                  |
+
+**Correo (SMTP):**
+
+El correo se activa cuando `SMTP_PASS` tiene valor. Las demas variables son opcionales y por defecto apuntan a Cloudflare Email Service en la cuenta de Molécula Digital, asi que en produccion basta con `SMTP_PASS`. Sin `SMTP_PASS` (local), Payload imprime los correos en consola. Los avisos de moderacion van a los usuarios admin y editor del CMS.
+
+| Variable            | Default                           | Descripcion                                                                       |
+| ------------------- | --------------------------------- | --------------------------------------------------------------------------------- |
+| `SMTP_PASS`         | —                                 | Contrasena SMTP. Con Cloudflare: token de API con permiso **Email Sending: Edit** |
+| `SMTP_HOST`         | `smtp.mx.cloudflare.net`          | Servidor SMTP                                                                     |
+| `SMTP_PORT`         | `465`                             | Puerto                                                                            |
+| `SMTP_SECURE`       | `true` solo en 465                | `true` = TLS implicito; `false` = STARTTLS (p. ej. puerto 587)                    |
+| `SMTP_USER`         | `api_token`                       | Usuario SMTP (en Cloudflare siempre es el literal `api_token`)                    |
+| `SMTP_FROM_ADDRESS` | `atlas@internal.molecula.digital` | Remitente. El dominio debe estar dado de alta en el proveedor                     |
+| `SMTP_FROM_NAME`    | `Atlas`                           | Nombre del remitente                                                              |
 
 **Analytics:**
 
