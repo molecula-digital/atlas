@@ -1,8 +1,39 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 import { isAdminOrEditor } from '../access/roles'
+import { LumaApiError, resolveCalendarId } from '../lib/luma/client'
 import { syncLumaCalendar } from '../lib/luma/sync'
+import type { LumaCalendar } from '../payload-types'
 
 const CALENDAR_ID_PATTERN = /^cal-[A-Za-z0-9]+$/
+
+/**
+ * A calendar that was just added (or pointed at another Luma calendar) is
+ * imported right away instead of waiting for the next cron run. It runs in the
+ * background: a calendar with many past events takes a while, and the save
+ * should not wait for it. The result lands in `lastSyncStatus`.
+ */
+const syncNewCalendar: CollectionAfterChangeHook<LumaCalendar> = ({
+  doc,
+  previousDoc,
+  operation,
+  req,
+}) => {
+  const changedCalendar =
+    operation === 'create' || previousDoc?.calendarId !== doc.calendarId
+  if (!changedCalendar || !doc.enabled) return doc
+
+  void syncLumaCalendar(req.payload, {
+    id: doc.id,
+    name: doc.name,
+    calendarId: doc.calendarId,
+    enabled: doc.enabled,
+    syncPast: doc.syncPast,
+    autoPublish: doc.autoPublish,
+  }).catch((err) =>
+    req.payload.logger.error({ err, msg: `Luma sync failed for ${doc.name}` }),
+  )
+  return doc
+}
 
 export const LumaCalendars: CollectionConfig = {
   slug: 'luma-calendars',
@@ -20,6 +51,9 @@ export const LumaCalendars: CollectionConfig = {
     description:
       'Calendarios públicos de Luma a sincronizar con Eventos. Puedes conectar varios; cada uno se importa por su calendar id (cal-…).',
     group: 'Integraciones',
+  },
+  hooks: {
+    afterChange: [syncNewCalendar],
   },
   access: {
     create: isAdminOrEditor,
@@ -77,27 +111,40 @@ export const LumaCalendars: CollectionConfig = {
     },
     {
       name: 'calendarId',
-      label: 'Calendar ID',
+      label: 'Calendario de Luma',
       type: 'text',
       required: true,
       unique: true,
       index: true,
       admin: {
         description:
-          'ID público del calendario Luma, p. ej. cal-Pf2My2TlVNz1N89 (sale en la URL /calendar/cal-…).',
+          'Pega el enlace del calendario en Luma (luma.com/tu-calendario) o su ID cal-…. Al guardar se convierte en el ID.',
       },
       validate: (value: unknown) => {
         if (typeof value !== 'string' || !value.trim()) {
-          return 'El Calendar ID es obligatorio'
+          return 'El calendario es obligatorio'
         }
         if (!CALENDAR_ID_PATTERN.test(value.trim())) {
-          return 'Debe verse como cal-… (solo letras y números después del prefijo)'
+          return 'No encontramos ese calendario en Luma. Revisa el enlace (luma.com/…) o usa su ID cal-…'
         }
         return true
       },
       hooks: {
+        // Runs before validate, so a pasted URL or slug is already the
+        // cal-… id when the pattern check above sees it.
         beforeValidate: [
-          ({ value }) => (typeof value === 'string' ? value.trim() : value),
+          async ({ value }) => {
+            if (typeof value !== 'string' || !value.trim()) return value
+            const trimmed = value.trim()
+            if (CALENDAR_ID_PATTERN.test(trimmed)) return trimmed
+            try {
+              return (await resolveCalendarId(trimmed))?.calendarId ?? trimmed
+            } catch (err) {
+              // Luma unreachable: keep the input so validation explains it.
+              if (err instanceof LumaApiError) return trimmed
+              throw err
+            }
+          },
         ],
       },
     },
@@ -150,8 +197,17 @@ export const LumaCalendars: CollectionConfig = {
       admin: {
         position: 'sidebar',
         readOnly: true,
-        description:
-          'Resumen de la última corrida. Para forzar sync: POST /api/luma-calendars/:id/sync (sesión admin).',
+        description: 'Resumen de la última corrida.',
+      },
+    },
+    {
+      name: 'syncNow',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: '/src/components/payload/LumaSyncButton#LumaSyncButton',
+        },
       },
     },
     {

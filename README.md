@@ -103,7 +103,7 @@ En produccion el layout carga [Umami](https://analytics.molecula.digital) desde 
 Los eventos publicos de uno o mas calendarios de [Luma](https://luma.com) se pueden importar automaticamente a la coleccion **Eventos** de Payload.
 
 1. En el admin (`/admin`), abre **Integraciones → Calendarios Luma**
-2. La migracion siembra **Gina**, **La Cripto Plebada** y **Cursor Culiacan, Mexico**; agrega mas filas para otros calendarios
+2. La migracion siembra **Gina**, **La Cripto Plebada** y **Cursor Culiacan, Mexico**. Para agregar otro, pega el enlace del calendario (`luma.com/tu-calendario`) o su ID `cal-…`; al guardar se convierte en el ID y sus eventos se importan en segundo plano
 3. Configura `CRON_SECRET` (`openssl rand -hex 32`) en Infisical / Coolify
 4. Programa un cron en Coolify (por ejemplo `0 */12 * * *`, 5:00 AM y 5:00 PM hora de Mazatlan) que llame a la ruta. Tambien puedes lanzarlo a mano:
 
@@ -113,7 +113,7 @@ curl -fsS -X POST \
   "https://atlas-sinaloa.tech/api/cron/luma-sync"
 ```
 
-Tambien puedes forzar un calendario con `POST /api/luma-calendars/:id/sync` (sesion admin).
+Para forzar un calendario usa el boton **Sincronizar ahora** en su pagina del admin (o `POST /api/luma-calendars/:id/sync` con sesion del CMS).
 
 La sync corre en runtime contra la app desplegada (no en el build). Usa el feed publico de Luma; marca **Bloquear sync** en un evento para proteger ediciones manuales.
 
