@@ -1,7 +1,7 @@
 import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
 import { isAdminOrEditor } from '../access/roles'
 import { LumaApiError, resolveCalendarId } from '../lib/luma/client'
-import { syncLumaCalendar } from '../lib/luma/sync'
+import { syncAllEnabledLumaCalendars, syncLumaCalendar } from '../lib/luma/sync'
 import type { LumaCalendar } from '../payload-types'
 
 const CALENDAR_ID_PATTERN = /^cal-[A-Za-z0-9]+$/
@@ -51,6 +51,11 @@ export const LumaCalendars: CollectionConfig = {
     description:
       'Calendarios públicos de Luma a sincronizar con Eventos. Puedes conectar varios; cada uno se importa por su calendar id (cal-…).',
     group: 'Integraciones',
+    components: {
+      beforeListTable: [
+        '/src/components/payload/LumaSyncAllButton#LumaSyncAllButton',
+      ],
+    },
   },
   hooks: {
     afterChange: [syncNewCalendar],
@@ -62,6 +67,20 @@ export const LumaCalendars: CollectionConfig = {
     delete: isAdminOrEditor,
   },
   endpoints: [
+    {
+      // Same run as the Coolify cron, but from a CMS session instead of
+      // CRON_SECRET, for the "Sincronizar todos" button on the list.
+      path: '/sync-all',
+      method: 'post',
+      handler: async (req) => {
+        const role = (req.user as { role?: string } | null)?.role
+        if (role !== 'admin' && role !== 'editor') {
+          return Response.json({ error: 'Forbidden' }, { status: 403 })
+        }
+        const result = await syncAllEnabledLumaCalendars(req.payload)
+        return Response.json({ ok: result.totals.failed === 0, ...result })
+      },
+    },
     {
       path: '/:id/sync',
       method: 'post',

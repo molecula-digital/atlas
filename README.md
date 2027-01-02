@@ -113,7 +113,7 @@ curl -fsS -X POST \
   "https://atlas-sinaloa.tech/api/cron/luma-sync"
 ```
 
-Para forzar un calendario usa el boton **Sincronizar ahora** en su pagina del admin (o `POST /api/luma-calendars/:id/sync` con sesion del CMS).
+Para no esperar al cron, usa **Sincronizar todos** arriba de la lista de calendarios, o **Sincronizar ahora** en la pagina de un calendario (rutas `POST /api/luma-calendars/sync-all` y `POST /api/luma-calendars/:id/sync`, con sesion del CMS).
 
 La sync corre en runtime contra la app desplegada (no en el build). Usa el feed publico de Luma; marca **Bloquear sync** en un evento para proteger ediciones manuales.
 
