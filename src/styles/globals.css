@@ -127,10 +127,6 @@ html {
 
 /* Home hero blobs (HeroBlobs): blurred accent circles on slow, offset loops.
    Opacity is per theme because the light accent is a much darker green. */
-.hero-blobs {
-  mask-image: linear-gradient(to bottom, #000 55%, transparent);
-}
-
 .hero-blob {
   position: absolute;
   border-radius: 9999px;
